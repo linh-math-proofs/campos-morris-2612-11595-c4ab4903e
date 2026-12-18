@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this work or its formalization, please cite it as below."
+title: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+version: "1.0.0"
+type: software
+authors:
+  - given-names: "Linh V. H."
+    family-names: "Le"
+    orcid: "https://orcid.org/0009-0009-4743-5806"
+abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with active vertex count N = max(2, |V_act(F)|), every q > 0, and every p ∈ (0, 1) satisfying p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-(2(-ln(1 - p)) / (3q)) τ_q(F)) ≤ exp(-(2p / (3q)) τ_q(F)), where τ_q(F) is the minimum q-weight of a cover of F. This eliminates both the δ⁻¹ log(1/δ) overhead and the q < δ < 1/2 floor from the Campos–Cheng inequality. Combined with Lemmas 2.9 and 2.10 of Campos, Morris, Morris, and Riordan (arXiv:2612.11595), this resolves their spanning 1-density universality conjecture (Conjecture 5.1) for all Δ ≥ 2, λ ≥ 1, and ε > 0, pinning down spanning universality thresholds in G(n, p) up to n^(o(1)) for bounded-degree, bipartite bounded-degree, and K_s-free bounded-degree graphs (including an exact characterization of the K_s-free maximum 1-density and its strict separation from the Turán ceiling for s ≥ 4). Without external preprints, the same inequality implies vertex-resilient polylogarithmic almost-spanning 1-density universality in random k-uniform hypergraphs G^(k)(n, p), individual Janson-type and simultaneous universal exponential lower tails across the m₁-to-m_(k) window reaching the log-free Poisson rate exp(-Ω(n^k p)), a (q₀, W)-spread large-deviation inequality via weak LP duality, exponential progress on Question 7.1 of Campos and Samotij with K(N, r) = min(2r, 4 × 10⁵ (ln N)² ln(e r)), and a δ-floor-free hypergraph container bound."
+license: "Apache-2.0"
+repository-code: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
+date-released: "2026-12-18"
+doi: "10.5281/zenodo.25362255"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25362255"
+    description: "Zenodo Concept DOI (always resolves to the latest version)"
+keywords:
+  - "mathematics"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+  - "random graphs"
+  - "universality"
+  - "hypergraph containers"
+  - "Kahn-Kalai conjecture"
+  - "Park-Pham theorem"
+  - "1-density"
+references:
+  - type: article
+    title: "Universality in random graphs via containers"
+    authors:
+      - given-names: "Marcelo"
+        family-names: "Campos"
+      - given-names: "Patrick"
+        family-names: "Morris"
+      - given-names: "Robert"
+        family-names: "Morris"
+      - given-names: "Oliver"
+        family-names: "Riordan"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2612.11595"
+        description: "arXiv identifier of the source problem"
+    url: "https://arxiv.org/abs/2612.11595"
