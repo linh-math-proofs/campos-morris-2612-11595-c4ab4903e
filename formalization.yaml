@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
-  description: "We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with N = max(2, |⋃_E ∈ F E|) active vertices, every q > 0, and every p ∈ (0, 1) satisfying p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-2(-ln(1 - p)) τ_q(F) / (3q)), and hence at most exp(-2p τ_q(F) / (3q)), where τ_q(F) denotes the minimum q-weight of a cover of F. Bypassing container fingerprinting, the proof tracks a hard-core potential through γ-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with two pre-embedding lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p) and determines thresholds up to n^(o(1)) for bounded-degree, bipartite, and K_s-free graphs. Without external preprints, it also yields hypergraph 1-density universality, Poisson-rate lower tails, spread large deviations, progress on Question 7.1 of Campos and Samotij, and δ-floor-free containers."
+  description: "We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with N = max(2, |⋃_{E ∈ F} E|) active vertices, q > 0, and p ∈ (0, 1) with p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-2(-ln(1 - p)) τ_q(F) / (3q)) ≤ exp(-2p τ_q(F) / (3q)), where τ_q(F) is the minimum q-weight of a cover of F. Bypassing container fingerprinting, the proof tracks a hard-core potential through γ-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p); paired with self-contained extremal 1-density calculations and first-moment lower bounds, it determines thresholds up to n^(o(1)) for bounded-degree, bipartite, and K_s-free graphs (with strict separation from the Turán ceiling for every s ≥ 4 and even q ≥ 4 at Δ = (s - 2)(q + 1) - 1). Without external preprints, it also yields hypergraph universality, Poisson-rate lower tails, spread large deviations, progress on Question 7.1 of Campos and Samotij, and δ-floor-free containers."
   authors:
     - "Linh V. H. Le"
   license: "Apache-2.0"
@@ -15,15 +15,6 @@ classification:
   msc2020: ["05C80", "05C65", "05D40", "60C05"]
 
 sources:
-  - title: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
-    authors:
-      - "Linh V. H. Le"
-    id: "url:https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
-    type: "original-proof"
-    location: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/blob/main/RESEARCH_NOTE.pdf"
-    relationship: "other"
-    note: "Accompanying self-contained mathematical note RESEARCH_NOTE.pdf at repository root."
-    license: "Apache-2.0"
   - title: "Universality in random graphs via containers"
     authors:
       - "Marcelo Campos"
@@ -32,21 +23,42 @@ sources:
       - "Oliver Riordan"
     id: "arxiv:2612.11595"
     type: "paper"
-    location: "https://arxiv.org/abs/2612.11595"
-    relationship: "background"
-    note: "Resolves Conjecture 5.1 of arXiv:2612.11595 via a self-contained δ-free polylogarithmic and linear-r hypergraph cover-probability inequality eliminating the δ-dependence of Campos–Cheng (arXiv:2612.07914, Theorem 1.2)."
+    location: "Conjecture 5.1 and Lemmas 2.9–2.10 (https://arxiv.org/abs/2612.11595)"
+    relationship: "adapts"
+    note: "The Comparator-checked theorem OneDensityUniversality.main_target adapts Conjecture 5.1 of arXiv:2612.11595 into a conditional Lean formulation whose explicit hypothesis CMMRCoverWeightLowerBound packages Lemmas 2.9–2.10 (pre-embedding and fragment-cover weight lower bound) of this paper."
     license: "unknown"
+  - title: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+    authors:
+      - "Linh V. H. Le"
+    id: "url:https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
+    type: "original-proof"
+    location: "Theorem 1.1 and Section 5.1 (Theorem 1.2(a)) in RESEARCH_NOTE.pdf (https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/blob/main/RESEARCH_NOTE.pdf)"
+    relationship: "formalizes"
+    note: "Accompanying mathematical note RESEARCH_NOTE.pdf at repository root, providing the self-contained δ-free hypergraph cover-probability inequality (Theorem 1.1, Lean-proved in MainCover.lean as OneDensityUniversality.polylog_cover_probability_ineq) and the Section 5.1 deduction (Theorem 1.2(a)) that combines it with Lemmas 2.9–2.10 of arXiv:2612.11595 to prove OneDensityUniversality.main_target."
+    license: "Apache-2.0"
 
 related_formalizations: []
 
 status:
-  scope: "Full Lean formalization of Theorem 1.1 (OneDensityUniversality.polylog_cover_probability_ineq and OneDensityUniversality.polylog_cover_probability_ineq_exp in MainCover.lean, proved unconditionally across HypergraphBase, HardCore, SmallEdge, ParkPham, Thinning, CliffSwitching, OuterTree, BackwardInd, and MainCover) and Theorem 1.2(a) (OneDensityUniversality.main_target in Solution.lean / Universality.lean, proved conditional on the explicit Prop hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595). Independently verified by the Lean kernel and Comparator using only the three standard Lean axioms (propext, Quot.sound, Classical.choice). Theorem 1.2(b), Corollaries 1.3–1.5, and Proposition 8.1 are proved from first principles in RESEARCH_NOTE.pdf and are not formalized in Lean."
+  scope: "Comparator independently verified only the conditional spanning 1-density universality theorem OneDensityUniversality.main_target (Theorem 1.2(a) / Conjecture 5.1 of arXiv:2612.11595, in Solution.lean / Universality.lean) against Challenge.lean under the explicit Prop hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms (propext, Quot.sound, Classical.choice). The δ-free hypergraph cover-probability inequality of Theorem 1.1 (OneDensityUniversality.polylog_cover_probability_ineq and OneDensityUniversality.polylog_cover_probability_ineq_exp in MainCover.lean, proved unconditionally across HypergraphBase, HardCore, SmallEdge, ParkPham, Thinning, CliffSwitching, OuterTree, BackwardInd, and MainCover) is a Lean-proved ingredient used in the proof of OneDensityUniversality.main_target and verified by lake build and leanchecker (not separately listed in comparator.json). Outside the Lean archive, RESEARCH_NOTE.pdf proves Theorem 1.2(b)—whose spanning universality upper bounds inherit Lemmas 2.9–2.10 of arXiv:2612.11595 through Theorem 1.2(a), while its extremal 1-density calculations (including the K_r-free characterization and strict separation from the Turán ceiling for every r ≥ 4 and every even q ≥ 4 at Δ = (r - 2)(q + 1) - 1) and first-moment lower bounds are self-contained—together with Corollaries 1.3–1.5 and Proposition 8.1, which are proved from first principles."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
+  main_results:
+    - declaration: "OneDensityUniversality.main_target"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: "Lemmas 2.9–2.10 (pre-embedding and fragment-cover weight lower bound, packaged as the explicit hypothesis OneDensityUniversality.CMMRCoverWeightLowerBound)"
+          source: "arxiv:2612.11595"
 
 automation:
   methods:
@@ -71,15 +83,20 @@ review:
   status: "self-assessed"
   reviewers:
     - "Linh V. H. Le"
-  notes: "Audited against the source problem statement and checked by Comparator."
+  notes: "Audited against the source problem statement; OneDensityUniversality.main_target (conditional on CMMRCoverWeightLowerBound) checked against Challenge.lean by Comparator, and all proof modules verified by lake build and leanchecker."
 
 alignment:
   namespace: "OneDensityUniversality"
   statements:
-    - source: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+    - source: "Conjecture 5.1 under Lemmas 2.9–2.10 of Campos–Morris–Morris–Riordan (arxiv:2612.11595); Theorem 1.2(a) of RESEARCH_NOTE.pdf"
       lean: "OneDensityUniversality.main_target"
       module: "Challenge"
       status: "proved"
-      note: "Mechanically checked in Lean 4 via Comparator."
+      note: "Independently verified against Challenge.lean by Comparator under the explicit hypothesis CMMRCoverWeightLowerBound; its proof uses the Lean-proved cover-probability inequality OneDensityUniversality.polylog_cover_probability_ineq (Theorem 1.1 of RESEARCH_NOTE.pdf, in MainCover.lean)."
+    - source: "Theorem 1.1 of RESEARCH_NOTE.pdf (δ-free hypergraph cover-probability inequality)"
+      lean: "OneDensityUniversality.polylog_cover_probability_ineq"
+      module: "MainCover"
+      status: "proved"
+      note: "Unconditional Lean-proved ingredient used in the proof of OneDensityUniversality.main_target (verified by lake build and leanchecker; not separately listed in comparator.json)."
 
 acknowledgements: "Built on Lean 4 and Mathlib."

@@ -58,7 +58,7 @@ For a $k$-uniform hypergraph (or *$k$-graph*) $H$ with $k \ge 2$ (simple graphs 
   m_{(k)}(H) &:= \max\left\{\frac{e(F) - 1}{v(F) - k} : F \subseteq H,\; e(F) \ge 2\right\},
 \end{aligned}
 \end{equation}
-so that $m_{(2)}(H) = m_2(H)$ for every simple graph $H$ with $e(H) \ge 2$. Write $t_{r-1}(v)$ for the number of edges in the $(r-1)$-partite Tur\'an graph $T(v, r-1)$ on $v$ vertices. Combining Theorem~(thm:main-cover) with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan~\cite{CMMR26} settles their Conjecture~5.1 unconditionally and pins down the sharp spanning thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_r$-free graphs.
+so that $m_{(2)}(H) = m_2(H)$ for every simple graph $H$ with $e(H) \ge 2$. Write $t_{r-1}(v)$ for the number of edges in the $(r-1)$-partite Tur\'an graph $T(v, r-1)$ on $v$ vertices. Combining Theorem~(thm:main-cover) with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan~\cite{CMMR26} settles their Conjecture~5.1 (Theorem~(thm:spanning)(a)), and pairing Theorem~(thm:spanning)(a) with self-contained extremal $1$-density calculations and first-moment lower bounds pins down the sharp spanning thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_r$-free graphs (Theorem~(thm:spanning)(b)).
 
 **Theorem (Spanning $1$-density universality and sharp thresholds).** \hfill
 

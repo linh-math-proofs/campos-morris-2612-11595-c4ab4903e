@@ -67,7 +67,7 @@
 \begin{document}
 
 \begin{abstract}
-We prove a self-contained, $\delta$-free hypergraph cover-probability inequality: for every $r$-bounded hypergraph $\mathcal{F}$ on a finite set $V_0$ with $N = \max(2, |\bigcup_{E \in \mathcal{F}} E|)$ active vertices, every $q > 0$, and every $p \in (0, 1)$ satisfying $p \ge \min(30\,r, \allowbreak 4 \times 10^5 (\ln N)^2 \ln(e r))\,q$, the $p$-random subset $V_p \subseteq V_0$ is independent in $\mathcal{F}$ with probability at most $\exp(-2(-\ln(1-p))\tau_q(\mathcal{F})/(3q))$, and hence at most $\exp(-2p\tau_q(\mathcal{F})/(3q))$, where $\tau_q(\mathcal{F})$ denotes the minimum $q$-weight of a cover of $\mathcal{F}$. Bypassing container fingerprinting, the proof tracks a hard-core potential through $\gamma$-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with two pre-embedding lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning $1$-density universality conjecture in $G(n, p)$ and determines thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_s$-free graphs. Without external preprints, it also yields hypergraph $1$-density universality, Poisson-rate lower tails, spread large deviations, progress on Question~7.1 of Campos and Samotij, and $\delta$-floor-free containers.
+We prove a self-contained, $\delta$-free hypergraph cover-probability inequality: for every $r$-bounded hypergraph $\mathcal{F}$ on a finite set $V_0$ with $N = \max(2, |\bigcup_{E \in \mathcal{F}} E|)$ active vertices, $q > 0$, and $p \in (0, 1)$ with $p \ge \min(30\,r, \allowbreak 4 \times 10^5 (\ln N)^2 \ln(e r))\,q$, the $p$-random subset $V_p \subseteq V_0$ is independent in $\mathcal{F}$ with probability at most $\exp(-2(-\ln(1-p))\tau_q(\mathcal{F})/(3q)) \le \exp(-2p\tau_q(\mathcal{F})/(3q))$, where $\tau_q(\mathcal{F})$ is the minimum $q$-weight of a cover of $\mathcal{F}$. Bypassing container fingerprinting, the proof tracks a hard-core potential through $\gamma$-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning $1$-density universality conjecture in $G(n, p)$; paired with self-contained extremal $1$-density calculations and first-moment lower bounds, it determines thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_s$-free graphs (with strict separation from the Tur\'an ceiling for every $s \ge 4$ and even $q \ge 4$ at $\Delta = (s - 2)(q + 1) - 1$). Without external preprints, it also yields hypergraph universality, Poisson-rate lower tails, spread large deviations, progress on Question~7.1 of Campos and Samotij, and $\delta$-floor-free containers.
 \end{abstract}
 
 \maketitle
@@ -119,7 +119,7 @@ For a $k$-uniform hypergraph (or \emph{$k$-graph}) $H$ with $k \ge 2$ (simple gr
   m_{(k)}(H) &:= \max\left\{\frac{e(F) - 1}{v(F) - k} : F \subseteq H,\; e(F) \ge 2\right\},
 \end{aligned}
 \end{equation}
-so that $m_{(2)}(H) = m_2(H)$ for every simple graph $H$ with $e(H) \ge 2$. Write $t_{r-1}(v)$ for the number of edges in the $(r-1)$-partite Tur\'an graph $T(v, r-1)$ on $v$ vertices. Combining Theorem~\ref{thm:main-cover} with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan~\cite{CMMR26} settles their Conjecture~5.1 unconditionally and pins down the sharp spanning thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_r$-free graphs.
+so that $m_{(2)}(H) = m_2(H)$ for every simple graph $H$ with $e(H) \ge 2$. Write $t_{r-1}(v)$ for the number of edges in the $(r-1)$-partite Tur\'an graph $T(v, r-1)$ on $v$ vertices. Combining Theorem~\ref{thm:main-cover} with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan~\cite{CMMR26} settles their Conjecture~5.1 (Theorem~\ref{thm:spanning}(a)), and pairing Theorem~\ref{thm:spanning}(a) with self-contained extremal $1$-density calculations and first-moment lower bounds pins down the sharp spanning thresholds up to $n^{o(1)}$ for bounded-degree, bipartite, and $K_r$-free graphs (Theorem~\ref{thm:spanning}(b)).
 
 \begin{theorem}[Spanning $1$-density universality and sharp thresholds]\label{thm:spanning}\hfill
 \begin{enumerate}[label=\textup{(\alph*)},ref=\textup{(\alph*)},leftmargin=*]
@@ -1008,7 +1008,7 @@ Applying Theorem~\ref{thm:main-cover} to the $r$-bounded hypergraph $\cH_S$ (wit
 
 \section*{Verification and Acknowledgments}
 
-The language models Gemini 4 Carbon and Gemini 4 Neon did the heavy lifting on both the proof and the prose; the author claims no mastery of the subject. A computer-checked Lean proof of the main result is archived at \url{https://doi.org/10.5281/zenodo.25362255}.
+The language models Gemini 4 Carbon and Gemini 4 Neon did the heavy lifting on both the proof and the prose; the author claims no mastery of the subject. The accompanying Lean archive at \url{https://doi.org/10.5281/zenodo.25362255} proves Theorem~\ref{thm:main-cover} unconditionally with only standard axioms and uses it to verify Theorem~\ref{thm:spanning}(a) (independently checked by Comparator against the standalone specification) conditional on the explicit hypothesis packaging Lemmas~2.9 and~2.10 of Campos, Morris, Morris, and Riordan~\cite{CMMR26}.
 
 \begin{thebibliography}{19}
 
