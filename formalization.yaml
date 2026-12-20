@@ -18,11 +18,11 @@ sources:
   - title: "A δ-Free Cover-Probability Inequality and Spanning 1-Density Universality in Random Graphs"
     authors:
       - "Linh V. H. Le"
-    id: "url:https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
-    type: "original-proof"
+    id: "doi:10.5281/zenodo.25362255"
+    type: "research-note"
     location: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/blob/main/RESEARCH_NOTE.pdf"
     relationship: "other"
-    note: "Accompanying self-contained mathematical note RESEARCH_NOTE.pdf at repository root."
+    note: "Accompanying research note RESEARCH_NOTE.pdf (Concept DOI https://doi.org/10.5281/zenodo.25362255; v4 https://doi.org/10.5281/zenodo.25453012) giving the submitted proof and broader project results."
     license: "Apache-2.0"
   - title: "Universality in random graphs via containers"
     authors:
@@ -33,7 +33,7 @@ sources:
     id: "arxiv:2612.11595"
     type: "paper"
     location: "https://arxiv.org/abs/2612.11595"
-    relationship: "background"
+    relationship: "adapts"
     note: "The Comparator-checked theorem OneDensityUniversality.main_target adapts Conjecture 5.1 of arXiv:2612.11595 into a conditional Lean formulation whose explicit hypothesis CMMRCoverWeightLowerBound packages Lemmas 2.9–2.10 (pre-embedding and fragment-cover weight lower bound) of this paper."
     license: "unknown"
 
