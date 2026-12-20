@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
-title: "A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+title: "A δ-Free Cover-Probability Inequality and Spanning 1-Density Universality in Random Graphs"
 version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
     family-names: "Le"
     orcid: "https://orcid.org/0009-0009-4743-5806"
-abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of F₀ := Min(F). Whenever p ≥ K_*(F₀) q (across four regimes: 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc) or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p) and classifies exact K_r-free 1-densities. Independently, it yields rainbow hypergraph universality at (ln n)², log-free and Poisson-rate lower tails, spread large deviations, o(r) and single-log Question 7.1 bounds, and linear component-localized containers."
+abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of the minimal antichain F₀ := Min(F), parameterized by maximum component size N_cc, rank r₀, degree Δ₀, and local-degree scale X_cc. Setting K_*(F₀) to the minimum of 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc, with minimum q-cover weight τ_q(F), whenever p ≥ K_*(F₀) q or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p), gives sharp bounded-degree and bipartite spanning thresholds, and yields spread large deviations and δ-floor-free linear-in-K_* hypergraph containers."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
 date-released: "2026-12-20"

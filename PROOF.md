@@ -1,4 +1,4 @@
-# A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs
+# A δ-Free Cover-Probability Inequality and Spanning 1-Density Universality in Random Graphs
 
 - **Author:** Linh V. H. Le (`Unaffiliated, USA`, ORCID `0009-0009-4743-5806`)
 - **Repository:** <https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e>
@@ -9,7 +9,7 @@
 ---
 ## Abstract
 
-We prove a self-contained, $\delta$-free hypergraph cover-probability inequality localized to the $2$-section connected components of $\mathcal{F}_0 := \operatorname{Min}(\mathcal{F})$. Whenever $p \ge K_*(\mathcal{F}_0)\,q$ (across four regimes: $5 r_0$, $6{,}500(\ln N_{\mathrm{cc}})\ln(e r_0)$, $1{,}800\Delta_0\ln(e r_0\Delta_0)$, and $20{,}000 X_{\mathrm{cc}}$) or $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0\Delta_0)\,q$, the $p$-random subset $V_p \subseteq V_0$ avoids $\mathcal{F}$ with probability at most $(1 - p)^{\frac{2}{3q}\tau_q(\mathcal{F})}$, with sharp asymptotic prefactor $1 - \varepsilon$. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via $\gamma$-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning $1$-density universality conjecture in $G(n, p)$ and classifies exact $K_r$-free $1$-densities. Independently, it yields rainbow hypergraph universality at $(\ln n)^2$, log-free and Poisson-rate lower tails, spread large deviations, $o(r)$ and single-log Question~7.1 bounds, and linear component-localized containers.
+We prove a self-contained, $\delta$-free hypergraph cover-probability inequality localized to the $2$-section connected components of the minimal antichain $\mathcal{F}_0 := \operatorname{Min}(\mathcal{F})$, parameterized by maximum component size $N_{\mathrm{cc}}$, rank $r_0$, degree $\Delta_0$, and local-degree scale $X_{\mathrm{cc}}$. Setting $K_*(\mathcal{F}_0)$ to the minimum of $5 r_0$, $6{,}500(\ln N_{\mathrm{cc}})\ln(e r_0)$, $1{,}800\Delta_0\ln(e r_0\Delta_0)$, and $20{,}000 X_{\mathrm{cc}}$, with minimum $q$-cover weight $\tau_q(\mathcal{F})$, whenever $p \ge K_*(\mathcal{F}_0)\,q$ or $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0\Delta_0)\,q$, the $p$-random subset $V_p \subseteq V_0$ avoids $\mathcal{F}$ with probability at most $(1 - p)^{\frac{2}{3q}\tau_q(\mathcal{F})}$, with sharp asymptotic prefactor $1 - \varepsilon$. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via $\gamma$-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning $1$-density universality conjecture in $G(n, p)$, gives sharp bounded-degree and bipartite spanning thresholds, and yields spread large deviations and $\delta$-floor-free linear-in-$K_*$ hypergraph containers.
 
 \setcounter{tocdepth}{1}
 
@@ -49,7 +49,7 @@ effective rank $r_0 := \max\bigl(\{1\} \cup \{|E| : E \in \cF_0\}\bigr) \le \min
   X_{\mathrm{cc}} \;:=\; \max\!\Bigl(\ln(e\,r_0),\;\; \ln(e\,\Delta_0),\;\; \min\!\bigl(\sqrt{\ln M_{\mathrm{cc}}},\;\; \sqrt{r_0\,\ln(2\Delta_0)}\bigr)\Bigr).
 \end{equation}
 
-- \textup{(Explicit $\frac{2}{3}$-prefactor bound, $C_0 := 6{,}500$.)} Define the unified threshold multiplier
+- \textup{(Explicit $\frac{2}{3}$-prefactor bound.)} Define the unified threshold multiplier
 \begin{equation}
   K_*(\cF_0) \;:=\; \min\!\Bigl(5\,r_0,\;\; 6{,}500\,(\ln N_{\mathrm{cc}})\,\ln(e\,r_0),\;\; 1{,}800\,\Delta_0\,\ln(e\,r_0\,\Delta_0),\;\; 20{,}000\,X_{\mathrm{cc}}\Bigr).
 \end{equation}
@@ -75,202 +75,51 @@ The asymptotic prefactor $c_* = 1$ is best possible: singletons $\cF = \{\{v_1\}
 Theorem~(thm:main-cover) removes both the $\delta^{-1}\log(1/\delta)$ blowup and the $0 < q < \delta < 1/2$ floor of Campos and Cheng~\cite[Theorem~1.2]{CC26}. In particular, for any $q > 0$, $\delta > 0$, and $p \in (0, 1)$ with $p \ge K_*(\cF_0)\,q$, if $\tau_q(\cF) \ge \frac{3}{2}\delta q |V_0|$ (and a fortiori under the hypothesis $\tau_q(\cF) \ge 4\delta q |V_0|$ of Campos and Cheng~\cite[Conjecture~1.3]{CC26} and Campos, Morris, Morris, and Riordan~\cite[Conjecture~5.2]{CMMR26}, without needing $q < \delta < 1/2$), then~(eq:main-cover-bound) yields $\Prb(V_p \in \cI(\cF)) \le (1 - p)^{\delta|V_0|} \le e^{-\delta p |V_0|}$. For bounded-degree hypergraphs ($\Delta_0 = O(1)$), the multiplier $K_*(\cF_0) = O_{\Delta_0}(\ln(e r_0))$ eliminates all vertex-count dependence and confirms the bounded-degree case of Conjecture~1.3 of Campos and Cheng~\cite{CC26} (with a $\Delta_0$-dependent constant and without requiring $q < \delta < 1/2$), while the $X_{\mathrm{cc}}$ branch extends the single-log $O(\ln(e r_0))$ regime to all polynomial-degree hypergraphs with $M_{\mathrm{cc}} \le \exp\bigl(O((\ln(e r_0))^2)\bigr)$.
 
 ### Spanning \texorpdfstring{$1$
-{1}-density universality and complete \texorpdfstring{$K_r$}{Kr}-free classification}
+{1}-density universality}
 
-For any $k$-uniform hypergraph (or *$k$-graph*) $H$ with $k \ge 2$ (simple graphs corresponding to $k = 2$), define its *$1$-density* and *$k$-density* (with $\max\emptyset := 0$) by
+For any simple graph $H$, define its *$1$-density* (with $\max\emptyset := 0$) by
 \begin{equation}
-\begin{aligned}
-  m_1(H) &:= \max\left\{\frac{e(F)}{v(F) - 1} : F \subseteq H,\; v(F) \ge 2\right\}, \\
-  m_{(k)}(H) &:= \max\left\{\frac{e(F) - 1}{v(F) - k} : F \subseteq H,\; e(F) \ge 2\right\},
-\end{aligned}
+  m_1(H) := \max\left\{\frac{e(F)}{v(F) - 1} : F \subseteq H,\; v(F) \ge 2\right\}.
 \end{equation}
-so that $m_{(2)}(H) = m_2(H)$ for every simple graph $H$ with $e(H) \ge 2$. Write $t_s(v) := e(T(v, s))$ for the number of edges in the $s$-partite Tur\'an graph on $v$ vertices. Combining Theorem~(thm:main-cover)(a) with Lemmas~2.9 and~2.10 of Campos, Morris, Morris, and Riordan~\cite{CMMR26} resolves their Conjecture~5.1 unconditionally, and pairing Theorem~(thm:spanning)(a) with self-contained extremal $1$-density calculations and first-moment lower bounds yields sharp spanning thresholds for bounded-degree, bipartite, and $K_r$-free graphs---including a complete exact closed-form classification of $\lamKr(r, \Delta)$ for every $r \ge 3$ and $\Delta \ge 2$.
+Combining Theorem~(thm:main-cover)(a) with Lemmas~2.9 and~2.10 of Campos, Morris, Morris, and Riordan~\cite{CMMR26} resolves their Conjecture~5.1 unconditionally, and pairing Theorem~(thm:spanning)(a) with elementary extremal $1$-density estimates and first-moment lower bounds yields sharp spanning thresholds for bounded-degree and bipartite bounded-degree graphs.
 
-**Theorem (Spanning $1$-density universality and exact bounded-degree, bipartite, and $K_r$-free thresholds).** \hfill
+**Theorem (Spanning $1$-density universality and sharp bounded-degree and bipartite thresholds).** \hfill
 
 - \textup{(Spanning $1$-density universality, \cite[Conjecture~5.1]{CMMR26}.)} Let $\Delta \ge 2$, $\lambda \ge 1$, and $\varepsilon > 0$ be fixed. Whenever $p = p(n) \in [0, 1]$ satisfies $p(n) \ge \min(1,\, n^{-1/\lambda + \varepsilon})$, with high probability as $n \to \infty$ the random graph $G(n, p)$ contains a copy of every $n$-vertex simple graph $H$ with $\Delta(H) \le \Delta$ and $m_1(H) \le \lambda$.
 
-- \textup{(Sharp thresholds for bounded-degree, bipartite, and $K_r$-free graphs.)} Fix $\Delta \ge 2$ and $\varepsilon > 0$.
+- \textup{(Sharp thresholds for bounded-degree and bipartite graphs.)} Fix $\Delta \ge 2$ and $\varepsilon > 0$.
 
 - If $p \ge n^{-2/(\Delta + 1) + \varepsilon}$, then with high probability $G(n, p)$ contains every $n$-vertex simple graph $H$ with $\Delta(H) \le \Delta$; conversely, if $p \ll n^{-2/(\Delta + 1)}$, then with high probability $G(n, p)$ contains no spanning $K_{\Delta+1}$-factor.
 
 - If $p \ge n^{-(2\Delta - 1)/\Delta^2 + \varepsilon}$, then with high probability $G(n, p)$ contains every $n$-vertex bipartite graph $H$ with $\Delta(H) \le \Delta$; conversely, if $p \ll n^{-(2\Delta - 1)/\Delta^2}$, then with high probability $G(n, p)$ contains no spanning $K_{\Delta, \Delta}$-factor.
 
-- \textup{(Complete exact $K_r$-free classification.)} Fix an integer $r \ge 3$ ($s := r - 1 \ge 2$), and define
-\begin{align*}
-  \lamKr(r, \Delta) &:= \sup\bigl\{m_1(H) : H \text{ is } K_r\text{-free},\; \Delta(H) \le \Delta\bigr\}, \\
-  \lamTur(r, \Delta) &:= \max_{v \ge 2} \frac{\min\bigl(t_s(v),\, \lfloor \Delta v / 2 \rfloor\bigr)}{v - 1}.
-\end{align*}
-Set $v_0 := \lceil \frac{s\Delta}{s - 1} \rceil$, $v_{\mathrm{T}}(r, \Delta) := v_0 + \ind[2 \nmid \Delta v_0]$,
-\begin{equation}
-  \cE \;:=\; \bigl\{(r, \Delta) : r \ge 4 \text{ and } \Delta = (r - 2)(2m + 1) - 1 \text{ for an integer } m \ge 2\bigr\},
-\end{equation}
-and
-\[
-  \vKr(r, \Delta) \;:=\; \begin{cases}
-    v_{\mathrm{T}}(r, \Delta) & \text{if } (r, \Delta) \notin \cE, \\
-    v_0 + 1 + \ind\bigl[2 \nmid \Delta(v_0 + 1)\bigr] & \text{if } (r, \Delta) \in \cE,
-  \end{cases}
-\]
-so that on $\cE$, $\vKr(r, \Delta)$ equals $s(2m + 1)$ when $2 \mid s$ and $s(2m + 1) + 1$ when $2 \nmid s$. Then $v^* := \vKr(r, \Delta) \in [3, 2\Delta]$ is the unique maximizing vertex order among all $K_r$-free graphs of maximum degree at most $\Delta$, $2 \mid \Delta v^*$, there exists an explicit $\Delta$-regular $K_r$-free graph $F_{r, \Delta}^*$ on $v^*$ vertices, and
-\begin{equation}
-\begin{aligned}
-  \frac{\Delta^2}{2\Delta - 1} \;\le\; \lamKr(r, \Delta) &\;=\; \frac{\Delta\,v^*}{2(v^* - 1)} \\
-  &\;\le\; \lamTur(r, \Delta) \;=\; \frac{\Delta\,v_{\mathrm{T}}}{2(v_{\mathrm{T}} - 1)} \;\le\; \frac{s\,\Delta^2}{2(s\Delta - s + 1)},
-\end{aligned}
-\end{equation}
-with strict inequality $\lamKr(r, \Delta) < \lamTur(r, \Delta)$ if and only if $(r, \Delta) \in \cE$ (unique minimal pair $(r, \Delta) = (4, 9)$, where $\lamKr(4, 9) = \frac{24}{5} < \frac{63}{13} = \lamTur(4, 9)$). In particular, for $K_4$-free graphs ($r = 4$) and every integer $\Delta \ge 2$,
-\begin{equation}
-  \lamKr(4, \Delta) \;=\; \begin{dcases}
-    \frac{3 q^2}{3 q - 1} & \text{if } \Delta = 2q \;\; (q \ge 1), \\[6pt]
-    \frac{(4m + 3)(3m + 3)}{6m + 5} & \text{if } \Delta = 4m + 3 \;\; (m \ge 0), \\[6pt]
-    \frac{20}{7} & \text{if } \Delta = 5, \\[6pt]
-    \frac{(4m + 1)(3m + 2)}{6m + 3} & \text{if } \Delta = 4m + 1 \ge 9 \;\; (m \ge 2).
-  \end{dcases}
-\end{equation}
-If $p \ge n^{-1/\lamKr(r, \Delta) + \varepsilon}$, then with high probability $G(n, p)$ contains every $n$-vertex $K_r$-free graph $H$ with $\Delta(H) \le \Delta$, whereas for $p \ll n^{-1/\lamKr(r, \Delta)}$ it fails with high probability to contain the spanning $F_{r, \Delta}^*$-factor.
+### Direct consequences: spread large deviations and linear containers
 
-### Self-contained consequences for rainbow hypergraphs, lower tails, and containers
-
-The next three corollaries---together with Proposition~(prop:linear-container)---are proved completely from first principles on top of Theorem~(thm:main-cover)(a), requiring zero external preprints.
-
-To state our simultaneous rainbow and uncoloured hypergraph theorems, we couple all palette sizes on one probability space. Sample $G \sim G^{(k)}(n, p)$ on $[n]$ and, independently of $G$, sample i.i.d.\ uniform labels $U_e \sim \Unif((0, 1])$ for all $e \in \binom{[n]}{k}$. For every integer palette size $Q \ge 1$, define the uniform edge-colouring $\chi_Q : \binom{[n]}{k} \to [Q]$ by $\chi_Q(e) := \lceil Q U_e \rceil$, so that for each fixed $Q \ge 1$ the colours $\{\chi_Q(e)\}$ are independent and uniform on $[Q]$, independently of $G$. For $U \subseteq [n]$ and a $k$-graph $H$, write $H \subseteq_{\rbw, Q} G[U]$ if $G[U]$ contains an isomorphic copy of $H$ whose edges receive pairwise distinct colours under $\chi_Q$ (note that $H \subseteq_{\rbw, Q} G[U]$ implies $H \subseteq G[U]$, and when $e(H) = 0$ the relation holds deterministically whenever $v(H) \le |U|$).
-
-Throughout Corollaries~(cor:hypergraph-univ) and~(cor:lower-tails), keep $C_0 := 6{,}500$, and for integers $k \ge 2$, $\Delta \ge 1$ and reals $\eta \in (0, 1)$, $\delta_{\mathrm{col}} > 0$, $\alpha \in (0, 1]$, define
-\begin{align*}
-  \delta' &:= \min(\delta_{\mathrm{col}}, 1),
-  \qquad
-  \eta_{\mathrm{col}} := \frac{\delta'}{1 + \delta'} = \min\!\left(\frac{\delta_{\mathrm{col}}}{1 + \delta_{\mathrm{col}}},\; \frac{1}{2}\right), \\
-  \eta_{\mathrm{eff}} &:= \min(\eta, \eta_{\mathrm{col}}) \in \left(0, \frac{1}{2}\right],
-  \qquad
-  K_1^{\rbw}(k, \Delta) := 144\,\Delta\,(k - 1)!\,4^k, \\
-  C_{k, \Delta}^{\rbw} &:= 4\,C_0\,k(k + 1)\,K_1^{\rbw}(k, \Delta),
-  \qquad
-  C_{k, \Delta, \alpha}^{\rbw} := C_{k, \Delta}^{\rbw}\,\alpha^{-(k - 1)}, \\
-  c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}} &:= \frac{\eta_{\mathrm{eff}}}{3\,k\,K_1^{\rbw}(k, \Delta)},
-  \qquad
-  c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}} := \frac{4}{3}\,C_0\,(k + 1)\,\eta_{\mathrm{eff}} = c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}}\,C_{k, \Delta}^{\rbw}.
-\end{align*}
-Notice that the threshold multipliers $C_{k, \Delta}^{\rbw}$ and $C_{k, \Delta, \alpha}^{\rbw}$ are completely independent of both $\eta$ and $\delta_{\mathrm{col}}$.
-
-**Corollary (Optimal-palette simultaneous rainbow and uncoloured hypergraph universality at $(\ln n)^2$).** 
-Fix integers $k \ge 2$ and $\Delta \ge 1$, and reals $\lambda > 0$, $\eta \in (0, 1)$, $\delta_{\mathrm{col}} > 0$, and $\alpha \in (0, 1]$. Set
-\[
-  n_0^{\rbw}(k, \Delta, \eta, \delta_{\mathrm{col}}, \alpha) := \max\!\left(3,\; \Delta,\; 2k,\; \left\lceil \exp\!\left(\frac{3(\Delta + 3)}{c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}\,\alpha}\right) \right\rceil\right).
-\]
-For every $n \ge n_0^{\rbw}(k, \Delta, \eta, \delta_{\mathrm{col}}, \alpha)$ and every $p \in (0, 1]$ satisfying $p \ge C_{k, \Delta, \alpha}^{\rbw}\,(\ln n)^2\,n^{-1/\lambda}$ (or any $p \in [0, 1]$ if $\lambda < \frac{1}{k - 1}$), the coupled randomly coloured hypergraph $(G, \{U_e\})$ satisfies, with probability at least $1 - \exp\bigl(-\frac{1}{4}\,c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}\,\alpha\,n\,(\ln n)^2\bigr)$, that simultaneously for every vertex subset $U \subseteq [n]$ of size $|U| \ge \alpha n$, every $k$-graph $H$ on at most $(1 - \eta)|U|$ vertices with $\Delta(H) \le \Delta$ and $m_1(H) \le \lambda$, and every integer palette size $Q \ge \max\bigl(1, \lceil (1 + \delta_{\mathrm{col}}) e(H) \rceil\bigr)$, the induced sub-hypergraph $G[U]$ contains a $\chi_Q$-rainbow copy (and hence an uncoloured copy) of $H$.
-
-For uncoloured containment alone, setting $\delta_{\mathrm{col}} = 1$ extends the statement to all $p \in [0, 1]$ with $p \ge \min\bigl(1,\, C_{k, \Delta, \alpha}^{\rbw}\,(\ln n)^2\,n^{-1/\lambda}\bigr)$. In particular:
-
-- \textup{(Rainbow loose $k$-hyperforests at $\lambda = \frac{1}{k - 1}$.)} Whenever $p \in (0, 1]$ satisfies $p \ge\allowbreak C_{k, \Delta, \alpha}^{\rbw}(\ln n)^2 n^{-(k - 1)}$, with high probability every $G[U]$ ($|U| \ge \alpha n$) contains a $\chi_Q$-rainbow copy of every loose $k$-uniform hyperforest on at most $(1 - \eta)|U|$ vertices with $\Delta(H) \le \Delta$ for every $Q \ge \max\bigl(1, \lceil(1 + \delta_{\mathrm{col}}) e(H)\rceil\bigr)$, matching the single-edge isolation scale $n^{-(k - 1)}\ln n$ up to a single $\ln n$ factor.
-
-- \textup{(Exact general and $k$-partite bounded-degree $k$-graph thresholds.)} Let $v_0 \ge k$ be the largest integer with $\binom{v_0 - 1}{k - 1} \le \Delta$, set $v_1 := k\lceil (v_0 + 1)/k \rceil$, and set $s_0 := \lfloor \Delta^{1/(k - 1)} \rfloor \ge 1$. Then $\lambda_{\max}(k, \Delta) := \max_{H : \Delta(H) \le \Delta} m_1(H)$ and the $k$-partite maximum $\lambda_{k\text{-}\mathrm{part}}(k, \Delta) := \max\{m_1(H) : H \text{ is } k\text{-partite},\; \Delta(H) \le \Delta\}$ (cf.\ \cite[Theorems~1.3(1) and~1.5(1)]{Le26}) equal the exact rational maxima
-\begin{equation}
-\begin{aligned}
-  \lambda_{\max}(k, \Delta) &\;=\; \max\!\left(\frac{\binom{v_0}{k}}{v_0 - 1},\; \max_{v_0 + 1 \le v \le v_1} \frac{\lfloor \Delta v / k \rfloor}{v - 1}\right) \;\le\; \frac{\Delta\,v_0}{k(v_0 - 1)} \;\le\; \frac{\Delta}{k - 1}, \\
-  \lambda_{k\text{-}\mathrm{part}}(k, \Delta) &\;=\; \max\!\left(\frac{s_0^k}{k s_0 - 1},\; \frac{\Delta(s_0 + 1)}{k(s_0 + 1) - 1}\right),
-\end{aligned}
-\end{equation}
-with $\lambda_{\max}(2, \Delta) = \frac{\Delta + 1}{2}$, $\lambda_{2\text{-}\mathrm{part}}(2, \Delta) = \frac{\Delta^2}{2\Delta - 1}$, and $\lambda_{\max}(k, \Delta) = \frac{\Delta m}{k(m - 1)}$ whenever $\Delta = \binom{m - 1}{k - 1}$.
-
-At $p \in (0, 1]$ with $p \ge C_{k, \Delta, \alpha}^{\rbw}(\ln n)^2 n^{-1/\lambda_{\max}(k, \Delta)}$ (respectively $n^{-1/\lambda_{k\text{-}\mathrm{part}}(k, \Delta)}$, or $n^{-1/\lamKr(r, \Delta)}$ for $K_r$-free graphs when $k = 2$, $\Delta \ge 2$, and $r \ge 3$), with high probability every $G[U]$ ($|U| \ge \alpha n$) contains a $\chi_Q$-rainbow copy of every $k$-graph (respectively $k$-partite $k$-graph, or $K_r$-free graph) on at most $(1 - \eta)|U|$ vertices with $\Delta(H) \le \Delta$ for all $Q \ge \max\bigl(1, \lceil(1 + \delta_{\mathrm{col}}) e(H)\rceil\bigr)$, whereas below each threshold $G^{(k)}(n, p)$ omits with high probability an uncoloured almost-spanning factor of the corresponding extremizer. For all $k \ge 3$, this improves the $n^{-1/\Delta}$ exponent of Parczyk and Person~\cite{PP16} by a factor of $k - 1$ to $k$ and pins down the optimal exponent up to $(\ln n)^2$.
-
-For any $k$-graph $H$ with $e(H) \ge 1$, integer $n \ge 1$, and real $\tilde{q} > 0$, let $\Phi_H(n, \tilde{q}) := \min\{n^{v(F)} \tilde{q}^{e(F)} : F \subseteq H,\; e(F) \ge 1\}$ denote Janson's functional~\cite{Jan90}. Pairing Theorem~(thm:main-cover)(a)'s linear $5 r_0$ branch with its component-localized global branch upgrades individual lower tails to log-free thresholds and constant-factor Harris sharpness for every fixed $k$-graph $H$, while preserving the full simultaneous rainbow and uncoloured $m_1$-to-$m_{(k)}$ universal lower tails.
-
-**Corollary (Log-free individual Janson-type and simultaneous universal rainbow lower tails).** 
-Fix integers $k \ge 2$ and $\Delta \ge 1$, vertex slack $\eta \in (0, 1)$, and colour slack $\delta_{\mathrm{col}} > 0$. For $n \ge 3$ and $p \in (0, 1]$, put $\tilde{q} := \frac{p}{C_{k, \Delta}^{\rbw}(\ln n)^2}$, and for any $k$-graph $H$ with $e(H) \ge 1$ define
-\[
-  L_H(n) := \min\bigl(10\,e(H),\; 4\,C_0\,k(k + 1)\,(\ln n)^2\bigr),
-  \qquad
-  \tilde{q}_H := \frac{p}{L_H(n)\,K_1^{\rbw}(k, \Delta)} \;\ge\; \tilde{q}.
-\]
-
-- \textup{(Individual rainbow and uncoloured Janson-type bound, log-free for fixed $H$.)} For every $k$-graph $H$ with $v(H) \le (1 - \eta) n$, $\Delta(H) \le \Delta$, and $e(H) \ge 1$ (forcing $n > v(H) \ge k \ge 2$), every integer $Q \ge \lceil(1 + \delta_{\mathrm{col}}) e(H)\rceil$, and every $p \in (0, 1]$ with $\Phi_H(n, \tilde{q}_H) \ge n$ (in particular, whenever $p \ge \min\bigl(10\,e(H)\,K_1^{\rbw}(k, \Delta),\allowbreak\; C_{k, \Delta}^{\rbw}(\ln n)^2\bigr)\,n^{-1/m_1(H)}$),
-\begin{equation}
-\begin{aligned}
-  \Prb\bigl(H \not\subseteq G^{(k)}(n, p)\bigr)
-  &\;\le\; \Prb\bigl(H \not\subseteq_{\rbw, Q} G^{(k)}(n, p)\bigr) \\
-  &\;\le\; \exp\!\left(-c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}}\,\frac{p}{\tilde{q}_H}\,\Phi_H(n, \tilde{q}_H)\right) \\
-  &\;\le\; \exp\!\Bigl(-c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}\,(\ln n)^2\,\Phi_H(n, \tilde{q})\Bigr).
-\end{aligned}
-\end{equation}
-Conversely, for every $p \in (0, 1/2]$ and every $F_* \subseteq H$ with $e(F_*) \ge 1$, we have
-\begin{align*}
-  \Prb\bigl(H \not\subseteq_{\rbw, Q} G^{(k)}(n, p)\bigr)
-  &\;\ge\; \Prb\bigl(H \not\subseteq G^{(k)}(n, p)\bigr) \\
-  &\;\ge\; \exp\bigl(-2\,\Phi_H(n, p)\bigr) \;\ge\; \exp\bigl(-2\,n^{v(F_*)}\,p^{e(F_*)}\bigr),
-\end{align*}
-matching the rainbow upper bound's log-probability up to a pure constant factor depending only on $(k, \Delta, \eta, \delta_{\mathrm{col}}, e(H))$ (with zero polylogarithmic loss and log-free threshold) for every fixed $k$-graph $H$.
-
-- \textup{(Simultaneous universal rainbow and uncoloured lower tail across all $H$ and $Q$.)} Let $\lambda_1 \ge \frac{1}{k - 1}$ and $\lambda_k \ge 0$, and let $\cU_{k, \Delta, \eta}(n; \lambda_1, \lambda_k)$ be the set of all $k$-graphs $H$ on at most $(1 - \eta) n$ vertices with $\Delta(H) \le \Delta$, $m_1(H) \le \lambda_1$, and $m_{(k)}(H) \le \lambda_k$. For every $n \ge n_0^{\mathrm{tail}}(k, \Delta, \eta, \delta_{\mathrm{col}}) := \max\bigl(3, \Delta, 2k, \lceil \exp(\frac{3(\Delta + 2)}{c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}}) \rceil\bigr)$ and every $p \in (0, 1]$ with $p \ge C_{k, \Delta}^{\rbw}(\ln n)^2 n^{-1/\lambda_1}$:
-
-- If $\lambda_k > \lambda_1$ and $C_{k, \Delta}^{\rbw}(\ln n)^2 n^{-1/\lambda_1} \le p < C_{k, \Delta}^{\rbw}(\ln n)^2 n^{-1/\lambda_k}$, then setting $\beta := \frac{(k - 1)\lambda_k - 1}{\lambda_k - \lambda_1} > 0$,
-\begin{equation}
-\begin{aligned}
-  &\Prb\Bigl(\exists H \in \cU_{k, \Delta, \eta}(n; \lambda_1, \lambda_k),\; \exists Q \ge \max\bigl(1, \lceil(1 + \delta_{\mathrm{col}}) e(H)\rceil\bigr),\; H \not\subseteq_{\rbw, Q} G\Bigr) \\
-  &\qquad\;\le\; \exp\!\left(-\frac{c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}}{4}\,(\ln n)^2\,n\,\bigl(n\,\tilde{q}^{\lambda_1}\bigr)^\beta\right).
-\end{aligned}
-\end{equation}
-
-- If $\lambda_k \le \lambda_1$ (covering $k$-matchings, loose $k$-hyperforests, $e(H) \le 1$, and all $d$-degenerate $k$-graphs for $d \ge 1$) or if $\lambda_k > \lambda_1$ and $p \ge C_{k, \Delta}^{\rbw}(\ln n)^2 n^{-1/\lambda_k}$, then the polylogarithmic factor cancels identically in the exponent:
-\begin{equation}
-\begin{aligned}
-  &\Prb\Bigl(\exists H \in \cU_{k, \Delta, \eta}(n; \lambda_1, \lambda_k),\; \exists Q \ge \max\bigl(1, \lceil(1 + \delta_{\mathrm{col}}) e(H)\rceil\bigr),\; H \not\subseteq_{\rbw, Q} G\Bigr) \\
-  &\qquad\;\le\; \exp\!\left(-\frac{c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}}}{4}\,n^k p\right).
-\end{aligned}
-\end{equation}
-
-For a hypergraph $\cF \subseteq 2^{V_0} \setminus \{\emptyset\}$ and $q_0 > 0$, define the *minimum fractional cover weight*
+Two short, self-contained consequences follow immediately from Theorem~(thm:main-cover)(a) with no external preprints. For a hypergraph $\cF \subseteq 2^{V_0} \setminus \{\emptyset\}$ and $q_0 > 0$, define the *minimum fractional cover weight*
 \[
   \tau_{q_0}^*(\cF) := \inf\left\{\sum_{\emptyset \neq S \subseteq V_0} y_S\,q_0^{|S|} : y_S \ge 0,\; \sum_{\emptyset \neq S \subseteq E} y_S \ge 1 \text{ for all } E \in \cF\right\},
 \]
 with $\tau_{q_0}^*(\emptyset) := 0$. For $\cF \neq \emptyset$ and $W > 0$, a probability measure $\mu$ on $\cF$ is *$(q_0, W)$-spread* if $\mu(\{E \in \cF : S \subseteq E\}) \le W^{-1} q_0^{|S|}$ for every nonempty $S \subseteq V_0$.
 
-**Corollary (Spread large deviations and sublinear / single-log bounds on Question~7.1).** 
-Adopt the notation of Theorem~(thm:main-cover) ($\cF_0 = \Min(\cF) = \bigsqcup_{\alpha \in \cA} \cF_{0, \alpha}$, $N_{\mathrm{cc}}$, $r_0$, $\Delta_0$, $M_{\mathrm{cc}}$, $X_{\mathrm{cc}}$, $K_*(\cF_0)$).
-
-- \textup{(Fractional-cover and $(q_0, W)$-spread-measure large deviations.)} For every $q_0 > 0$ and every $p \in (0, 1)$ satisfying either $p \ge K_*(\cF_0)\,q_0$ or $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0 \Delta_0)\,q_0$,
+**Corollary (Fractional-cover and $(q_0, W)$-spread-measure large deviations).** 
+Adopt the notation of Theorem~(thm:main-cover) ($\cF_0 = \Min(\cF)$, $N_{\mathrm{cc}}$, $r_0$, $\Delta_0$, $M_{\mathrm{cc}}$, $X_{\mathrm{cc}}$, $K_*(\cF_0)$). For every $q_0 > 0$ and every $p \in (0, 1)$ satisfying either $p \ge K_*(\cF_0)\,q_0$ or $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0 \Delta_0)\,q_0$,
 \begin{equation}
   M_p(\cF) \;\ge\; \frac{2\bigl(-\ln(1 - p)\bigr)}{3\,q_0}\,\tau_{q_0}(\cF) \;\ge\; \frac{2\bigl(-\ln(1 - p)\bigr)}{3\,q_0}\,\tau_{q_0}^*(\cF) \;\ge\; \frac{2\,p}{3\,q_0}\,\tau_{q_0}^*(\cF),
 \end{equation}
 and under the hypotheses of Theorem~(thm:main-cover)(b) the prefactor improves to $(1 - \varepsilon)$. In particular, if $\cF \neq \emptyset$ supports a $(q_0, W)$-spread probability measure ($W > 0$), then $\tau_{q_0}^*(\cF) \ge W$ and $\Prb(V_p \in \cI(\cF)) \le (1 - p)^{\frac{2}{3 q_0} W} \le \exp(-\frac{2p}{3 q_0} W)$.
 
-- \textup{(Sublinear $(1 + o(1))\frac{r}{\ln(e r)}$ and componentwise small-$M_p$ / bounded-degree single-log Question~7.1 bounds.)} Define $K_{\mathrm{sub}}(1) := 1$, $K_{\mathrm{sub}}(2) := \frac{1753}{1000} = 1.753$, $K_{\mathrm{sub}}(3) := \frac{1181}{500} = 2.362$, and for $r_0 \ge 4$,
-\begin{equation}
-  K_{\mathrm{sub}}(r_0) \;:=\; \min\!\left(\frac{3\,r_0}{\ln(e\,r_0)},\;\; \frac{r_0 - 1}{\ln\!\bigl(\frac{r_0 - 1}{\ln(e(r_0 - 1))}\bigr)}\right) \;=\; \bigl(1 + o(1)\bigr)\,\frac{r_0}{\ln(e\,r_0)}.
-\end{equation}
-Set
-\begin{align*}
-  K_{\mathrm{poly}}(\cF_0) &:= \min\bigl(6{,}500(\ln N_{\mathrm{cc}})\ln(e r_0),\; 1{,}800\Delta_0\ln(e r_0\Delta_0),\; 20{,}000 X_{\mathrm{cc}}\bigr), \\
-  K_{\mathrm{CS}}(\cF_0) &:= \min\bigl(K_{\mathrm{sub}}(r_0),\, K_{\mathrm{poly}}(\cF_0)\bigr).
-\end{align*}
-For each $p \in [0, 1]$ and each component $\cF_{0, \alpha}$ (of effective rank $r_{0, \alpha} \le r_0$), put
-\[
-  K_{\mathrm{CS}}(\cF_{0, \alpha}; p) \;:=\; \begin{cases}
-    \min\bigl(K_{\mathrm{CS}}(\cF_{0, \alpha}),\, 450\ln(e r_{0, \alpha})\bigr) & \begin{aligned}[t] &\text{if } p \in (0, 1) \text{ and} \\ &M_{\min(p, 2/3)}(\cF_{0, \alpha}) \le \ln\bigl(450\ln(e r_{0, \alpha})\bigr), \end{aligned} \\[4pt]
-    K_{\mathrm{CS}}(\cF_{0, \alpha}) & \text{otherwise},
-  \end{cases}
-\]
-and set $K_{\mathrm{CS}}(\cF_0; p) := \max\bigl(\{1\} \cup \{K_{\mathrm{CS}}(\cF_{0, \alpha}; p) : \alpha \in \cA\}\bigr) \le K_{\mathrm{CS}}(\cF_0)$. For every $p \in [0, 1]$, there exists a cover $\cG \subseteq 2^{\Vact(\cF_0)} \setminus \{\emptyset\} \subseteq 2^{V_0} \setminus \{\emptyset\}$ of $\cF$ satisfying
-\begin{equation}
-  \Prb\bigl(\cF[V_p] = \emptyset\bigr) \;\le\; \exp\!\bigl(-w_{p / K_{\mathrm{CS}}(\cF_0; p)}(\cG)\bigr) \;\le\; \exp\!\bigl(-w_{p / K_{\mathrm{CS}}(\cF_0)}(\cG)\bigr),
-\end{equation}
-and for every $p \in (0, 1)$ at scale $q_* := p / K_{\mathrm{poly}}(\cF_0)$, there exists a cover $\cG_* \subseteq 2^{\Vact(\cF_0)} \setminus \{\emptyset\}$ of $\cF$ satisfying the boosted bound $\Prb(\cF[V_p] = \emptyset) \le \exp\bigl(-\frac{2}{3} K_{\mathrm{poly}}(\cF_0)\,w_{q_*}(\cG_*)\bigr)$.
-
-Let $K^*(r)$ be the optimal universal constant in Question~7.1 of Campos and Samotij~\cite{CS26}, namely the infimum of all $K > 0$ such that every finite $r$-bounded hypergraph $\cF$ and every $p \in [0, 1]$ admit a cover $\cG$ of $\cF$ with $\Prb(\cF[V_p] = \emptyset) \le \exp(-w_{p/K}(\cG))$. Corollary~(cor:spread-cs71)(ii) unconditionally breaks the linear $O(r)$ barrier (improving on $O(r^2)$ in~\cite[Proposition~1.1]{CS26}), giving $K^*(r) \le (1 + o(1))\frac{r}{\ln(e r)} = o(r)$ across all $(N_0, \Delta_0)$, exact $K^*(1) = 1$, $1.5850 \le K^*(2) \le 1.753$, and $1.95349 \le K^*(3) \le 2.362$. Moreover, it achieves $O_A((\ln(e r))^2)$ whenever $N_{\mathrm{cc}} \le (e r)^A$, and attains the sharp single-log rate $\Theta(\ln(e r_0))$ whenever $\Delta_0 = O(1)$ (arbitrary $N_0$), whenever $\Delta_0 \le (e r_0)^A$ with $M_{\mathrm{cc}} \le \exp(B(\ln(e r_0))^2)$, or across all $p \in (0, 1)$ whenever every component satisfies $M_{\min(p, 2/3)}(\cF_{0, \alpha}) \le\allowbreak \ln(450\ln(e r_{0, \alpha}))$. In Section~(subsec:containers), Proposition~(prop:linear-container) further transfers all four component-localized regimes of $K_*(\cH_0)$ linearly to $\delta$-floor-free hypergraph containers for any $n$-vertex hypergraph $\cH$ (with $\cH_0 := \Min(\cH)$), yielding fingerprints of size at most $\frac{3 K_*(\cH_0) q n}{2\delta}$.
+In Section~(subsec:containers), Proposition~(prop:linear-container) further transfers all four component-localized regimes of $K_*(\cH_0)$ linearly to $\delta$-floor-free hypergraph containers for any $n$-vertex hypergraph $\cH$ (with $\cH_0 := \Min(\cH)$), yielding fingerprints of size at most $\frac{3 K_*(\cH_0) q n}{2\delta}$ and removing the $\log n$ factor from Campos and Cheng~\cite[Theorem~1.1]{CC26} on bounded- and polynomial-degree hypergraphs.
 
 ### Architecture of the proof
 
-Passing to $\cF_0 = \Min(\cF)$ and decomposing into $2$-section connected components splits both $M_p(\cF_0)$ and $\tau_q(\cF_0)$ additively, reducing Theorem~(thm:main-cover) to a single connected antichain. Under the logarithmic density coordinate $u = -\ln(1 - \rho)$, hard-core calculus (Lemma~(lem:hardcore)) identifies the $u$-derivative of $M_\rho(\cH)$ with the expected number $B_\rho(\cH)$ of blocked vertices under the hard-core measure, proves via the KL chain rule that the unnormalized slack $(-\ln(1 - \rho))B_\rho(\cH) - M_\rho(\cH)$ is nonnegative, and supplies a Harris marginal lower bound whenever $\rho < \frac{1}{2\Delta_0}$. Two elementary boundary tools close the extremes: a minimal-residual bijection coupled with sharpened antiderivatives (Lemma~(lem:small-edge)) yields both the integer-optimal linear branch $5 r_0$ and the $(1 + o(1))\frac{r_0}{\ln(e r_0)}$ Question~7.1 bound while serving as the base of every rank induction, and a single-log Park--Pham sprinkle bound (Lemma~(lem:park-pham)) closes both the small-$M_\rho$ boundary and the componentwise small-$M_p$ single-log regime.
+Passing to $\cF_0 = \Min(\cF)$ and decomposing into $2$-section connected components splits both $M_p(\cF_0)$ and $\tau_q(\cF_0)$ additively, reducing Theorem~(thm:main-cover) to a single connected antichain. Under the logarithmic density coordinate $u = -\ln(1 - \rho)$, hard-core calculus (Lemma~(lem:hardcore)) identifies the $u$-derivative of $M_\rho(\cH)$ with the expected number $B_\rho(\cH)$ of blocked vertices under the hard-core measure, proves via the KL chain rule that the unnormalized slack $(-\ln(1 - \rho))B_\rho(\cH) - M_\rho(\cH)$ is nonnegative, and supplies a Harris marginal lower bound whenever $\rho < \frac{1}{2\Delta_0}$. Two elementary boundary tools close the extremes: a minimal-residual bijection coupled with a sharpened antiderivative (Lemma~(lem:small-edge)) yields the integer-optimal linear branch $5 r_0$ while serving as the base of every rank induction, and a single-log Park--Pham sprinkle bound (Lemma~(lem:park-pham)) closes the small-$M_\rho$ boundary.
 
 In the main regime, tracking the unnormalized slack eliminates $\gamma$-thinning drift identically while shrinking maps preserve degree, edge count, and component sizes (Lemma~(lem:thinning)). Unified cliff switching (Lemma~(lem:cliff-switching)) absorbs into a single cover family both full top-window edges with a high-marginal codimension-$1$ subset and proper-subset marginal drops, capping the switching fiber simultaneously by a global vertex bound and a local-degree bound so that every surviving top edge has uniformly small hard-core marginals on all large proper subsets (Lemma~(lem:uniform-bad)).
 
-Below $\frac{1}{2\Delta_0}$, the Harris marginal bound places every top edge directly into the cliff family, closing the bounded-degree single-log regime without an outer decision tree (Proposition~(prop:harris-thinning)). Above $\frac{1}{2\Delta_0}$ or globally, a filtration-free one-pass finite-tree recursion (Proposition~(prop:backward-tree)) pairs a linear fugacity schedule, a two-rule outer decision tree (Theorem~(thm:outer-tree)), and an Abel-summation stall lemma (Lemma~(lem:abel-stall)) with plain 1D Lagrange Mean Value Theorem extraction to prove Theorem~(thm:main-cover)(a)--(b). Section~(sec:spanning) deduces Theorem~(thm:spanning)---isolating~\cite[Lemmas~2.9--2.10]{CMMR26} in Subsection~(subsec:cmmr-deduction) as the paper's sole external-preprint dependency---and Sections~(sec:hypergraph-univ)--(sec:spread-containers) prove Corollaries~(cor:hypergraph-univ)--(cor:spread-cs71) and Proposition~(prop:linear-container) from first principles.
+Below $\frac{1}{2\Delta_0}$, the Harris marginal bound places every top edge directly into the cliff family, closing the bounded-degree single-log regime without an outer decision tree (Proposition~(prop:harris-thinning)). At or above $\frac{1}{2\Delta_0}$ or globally, a filtration-free one-pass finite-tree recursion (Proposition~(prop:backward-tree)) pairs a linear fugacity schedule, a two-rule outer decision tree (Theorem~(thm:outer-tree)), and an Abel-summation stall lemma (Lemma~(lem:abel-stall)) with plain 1D Lagrange Mean Value Theorem extraction to prove Theorem~(thm:main-cover)(a)--(b). Section~(sec:spanning) deduces Theorem~(thm:spanning)---isolating~\cite[Lemmas~2.9--2.10]{CMMR26} in Subsection~(subsec:cmmr-deduction) as the paper's sole external-preprint dependency---and Section~(sec:spread-containers) proves Corollary~(cor:spread-ld) and Proposition~(prop:linear-container) from first principles.
 
 **Remark (Note added).** 
-On December 16--17, 2026 (the same day our first preprint appeared), Jie Han and Feihao Zhan~\cite{HZ26} independently resolved Conjecture~5.1 of Campos, Morris, Morris, and Riordan~\cite{CMMR26} for graphs ($k = 2$) via polynomial transfer, achieving a single $\log n$ factor and polynomial failure probability $n^{-A}$ along with sharp $\log n$ powers for monotone classes with a density gap and bounded-degree planar graphs (and announcing an application to~\cite[Conjecture~1.3]{CC26}).
-
-Our proof is independent of~\cite{HZ26}; beyond Theorem~(thm:spanning)(a), it proves Theorem~(thm:main-cover), Theorem~(thm:spanning)(b)(iii), Corollaries~(cor:hypergraph-univ)--(cor:spread-cs71), and Proposition~(prop:linear-container).
+On December 16--17, 2026 (the same day our first preprint appeared), Jie Han and Feihao Zhan~\cite{HZ26} independently resolved Conjecture~5.1 of Campos, Morris, Morris, and Riordan~\cite{CMMR26} for graphs ($k = 2$) via polynomial transfer, achieving a single $\log n$ factor and polynomial failure probability $n^{-A}$ along with sharp $\log n$ powers for monotone classes with a density gap and bounded-degree planar graphs (and announcing an application to~\cite[Conjecture~1.3]{CC26}). Our proof is independent of~\cite{HZ26}; beyond Theorem~(thm:spanning)(a), it proves Theorem~(thm:main-cover), Corollary~(cor:spread-ld), and Proposition~(prop:linear-container).
 
 ## Hard-Core Calculus, Antiderivative Small-Edge Bounds, Single-Log Sprinkling, and Zero-Drift \texorpdfstring{$\gamma$
 {gamma}-Thinning}
@@ -331,9 +180,9 @@ For~(4), fix $J \in \cI(\cH) \setminus \{\emptyset\}$ and split $\cH = \cH_{\mat
 \end{align*}
 Dividing by $\Prb(V_\rho(V) \in \cI(\cH)) > 0$ yields~(eq:harris-marg), and for $\rho < \frac{1}{2\Delta_0}$, Bernoulli's inequality gives $(1 - \rho)^{\Delta_0} \ge 1 - \Delta_0\rho > \frac{1}{2}$.
 
-Next we establish the minimal-residual bijection and extract two sharp antiderivative bounds from the resulting differential inequality $h_{\cG}'(u) \ge \frac{a/u}{e^{a/u} - 1}\frac{\tau_q(\cG)}{q}$ ($a := (r_0 - 1)q$) using only the 1D Lagrange Mean Value Theorem. Combining the binomial average $\frac{(1+x)^\tau - 1}{\tau x} \le \frac{e^{(r_0 - 1)x} - 1}{(r_0 - 1)x}$ with $\frac{a/u}{e^{a/u} - 1} > 1 - \frac{a}{2u}$ (instead of $e^{-a/u} \ge 1 - \frac{a}{u}$) reduces the $a/u$ loss coefficient from $1$ to $\frac{1}{2}$ and yields the small-edge threshold $5\,r_0$, which is integer-optimal for this differential inequality since $\frac{1}{4}\int_0^4 \frac{1/v}{e^{1/v} - 1}\,dv \approx 0.663924 < \frac{2}{3}$. Simultaneously, the $[0/1]$-Pad\'e antiderivative $f_0(u) := \frac{a u}{a + u} e^{-a / u}$ achieves the exact constant-$1$ asymptotics $(1 + o(1))\frac{r_0}{\ln(e r_0)}$ for Question~7.1.
+Next we establish the minimal-residual bijection and extract a sharp antiderivative bound from the resulting differential inequality $h_{\cG}'(u) \ge \frac{a/u}{e^{a/u} - 1}\frac{\tau_q(\cG)}{q}$ ($a := (r_0 - 1)q$) using only the 1D Lagrange Mean Value Theorem. Combining the binomial average $\frac{(1+x)^\tau - 1}{\tau x} \le \frac{e^{(r_0 - 1)x} - 1}{(r_0 - 1)x}$ with $\frac{a/u}{e^{a/u} - 1} > 1 - \frac{a}{2u}$ (instead of $e^{-a/u} \ge 1 - \frac{a}{u}$) reduces the $a/u$ loss coefficient from $1$ to $\frac{1}{2}$ and yields the small-edge threshold $5\,r_0$, which is integer-optimal for this differential inequality since $\frac{1}{4}\int_0^4 \frac{1/v}{e^{1/v} - 1}\,dv \approx 0.663924 < \frac{2}{3}$.
 
-**Lemma (Minimal-residual bijection and antiderivative small-edge and Question~7.1 bounds).** 
+**Lemma (Minimal-residual bijection and antiderivative small-edge bound).** 
 Let $\cG \subseteq 2^V \setminus \{\emptyset\}$ be an $r_0$-bounded hypergraph on a finite set $V$ ($r_0 \ge 1$).
 
 - \textup{(Minimal-residual bijection.)} When $\cG \neq \emptyset$, define $\cK_{\cG}(Y) := \Min\{E \setminus Y : E \in \cG\} \subseteq 2^V \setminus \{\emptyset\}$ for each $Y \in \cI(\cG)$, and $T_{\cG}(Z) := \bigcap\{E \in \cG : E \subseteq Z\}$ with $\tau_{\cG}(Z) := |T_{\cG}(Z)| \in \{0, 1, \dots, r_0\}$ for each $Z \subseteq V$ with $Z \notin \cI(\cG)$. Then $(Y, B) \mapsto (Y \sqcup B, B)$ is a bijection between
@@ -342,26 +191,18 @@ Let $\cG \subseteq 2^V \setminus \{\emptyset\}$ be an $r_0$-bounded hypergraph o
   \Omega_2(\cG) &:= \bigl\{(Z, B) : Z \notin \cI(\cG),\; \emptyset \neq B \subseteq T_{\cG}(Z)\bigr\}.
 \end{align*}
 
-- \textup{(Small-edge and constant-$1$ Question~7.1 $u$-MVT inequalities.)} Let $q > 0$ and $\rho \in (0, 1)$.
-
-- If $r_0 = 1$, then $M_\rho(\cG) \ge \frac{-\ln(1 - \rho)}{q}\,\tau_q(\cG)$. For every $r_0 \ge 1$, every $K_{\mathrm{sr}} > \frac{1}{2}$, and every $\rho \ge K_{\mathrm{sr}}\,r_0\,q$,
+- \textup{(Small-edge $u$-MVT inequality.)} Let $q > 0$ and $\rho \in (0, 1)$. If $r_0 = 1$, then $M_\rho(\cG) \ge \frac{-\ln(1 - \rho)}{q}\,\tau_q(\cG)$. For every $r_0 \ge 1$, every $K_{\mathrm{sr}} > \frac{1}{2}$, and every $\rho \ge K_{\mathrm{sr}}\,r_0\,q$,
 \begin{equation}
   M_\rho(\cG) \;\ge\; \left(1 - \frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}}\right)\frac{-\ln(1 - \rho)}{q}\,\tau_q(\cG) \;=\; \frac{-\ln(1 - \rho)}{M(K_{\mathrm{sr}})\,q}\,\tau_q(\cG),
 \end{equation}
 where $M(K_{\mathrm{sr}}) := \bigl(1 - \frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}}\bigr)^{-1}$. In particular: $M(100) < 1.0326$ and $M(30) < 1.0928$; at $K_{\mathrm{sr}} = 5$, $\rho \ge 5\,r_0\,q$ implies $M_\rho(\cG) \ge \frac{2(-\ln(1 - \rho))}{3 q}\,\tau_q(\cG)$; and for every $\varepsilon \in (0, 1/3]$ and $K_{\mathrm{sr}} \ge \frac{2}{\varepsilon}\ln\frac{e}{\varepsilon}$, we have $1 - \frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}} \ge 1 - \varepsilon$.
-
-- For $r_0 = 1$, $M_\rho(\cG) \ge \tau_\rho(\cG)$. For every $r_0 \ge 2$ and every $K > 0$,
-\begin{equation}
-  M_\rho(\cG) \;\ge\; \frac{(r_0 - 1)\,K}{(r_0 - 1) + K}\,e^{-\frac{r_0 - 1}{K}}\,\tau_{\rho / K}(\cG),
-\end{equation}
-with the exact refinements $M_\rho(\cG) \ge \bigl(K - \frac{1}{2}\ln(1 + 2K)\bigr)\tau_{\rho / K}(\cG)$ at $r_0 = 2$ and $M_\rho(\cG) \ge \bigl(K - \frac{1}{2}\ln(3K^2 + 3K + 1) + \frac{1}{\sqrt{3}}(\arctan(\sqrt{3}(2K + 1)) - \frac{\pi}{3})\bigr)\tau_{\rho / K}(\cG)$ at $r_0 = 3$. Consequently, $M_\rho(\cG) \ge \tau_{\rho / K_{\mathrm{sub}}(r_0)}(\cG)$ holds for all $r_0 \ge 1$ with $K_{\mathrm{sub}}(r_0)$ as in~(eq:Ksub-def).
 
 **Proof.** 
 To prove~(1), take $(Y, B) \in \Omega_1(\cG)$. Then $B \cap Y = \emptyset$ and $B = E_0 \setminus Y \neq \emptyset$ for some $E_0 \in \cG$, so $Z := Y \sqcup B \supseteq E_0$ lies outside $\cI(\cG)$ and $\tau_{\cG}(Z) \le |E_0| \le r_0$. Every $E \in \cG$ contained in $Z$ satisfies $\emptyset \neq E \setminus Y \subseteq B$, and minimality of $B \in \cK_{\cG}(Y)$ forces $E \setminus Y = B$, hence $B \subseteq E$; intersecting over all such $E$ gives $B \subseteq T_{\cG}(Z)$ and $(Z, B) \in \Omega_2(\cG)$.
 
 Conversely, given $(Z, B) \in \Omega_2(\cG)$, put $Y := Z \setminus B$. No $E \in \cG$ satisfies $E \subseteq Y$, else $E \subseteq Z$ would force $B \subseteq T_{\cG}(Z) \subseteq E \subseteq Z \setminus B$, contradicting $B \neq \emptyset$; thus $Y \in \cI(\cG)$. Choosing any $E_0 \in \cG$ inside $Z$ yields $E_0 \setminus Y = B$, and any $E_1 \in \cG$ with $E_1 \setminus Y \subseteq B$ satisfies $E_1 \subseteq Z$, hence $B \subseteq T_{\cG}(Z) \subseteq E_1$ and $E_1 \setminus Y = B$, so $B \in \cK_{\cG}(Y)$ and $(Y, B) \in \Omega_1(\cG)$.
 
-For~(2), if $\cG = \emptyset$ every bound is $0 \ge 0$. Assume $\cG \neq \emptyset$ and fix $t \in (0, 1)$. For each $Y \in \cI(\cG)$, $\cK_{\cG}(Y)$ covers $\cG$, so $\tau_q(\cG) \le \Ex_{\mu_t^{\cG}}[w_q(\cK_{\cG}(Y))]$, while $\{u\} \in \cK_{\cG}(Y)$ holds if and only if $u \in U_{\cG}(Y)$. Summing $\lambda_t^{|Y|}$ over $|B| = 1$ and $\lambda_t^{|Y|} q^{|B|}$ over $(Y, B) \in \Omega_1(\cG)$ via part~(1) (noting $\tau_{\cG}(Z) = 0$ contributes $0$ to both sums) gives
+For~(2), if $\cG = \emptyset$ the bound is $0 \ge 0$. Assume $\cG \neq \emptyset$ and fix $t \in (0, 1)$. For each $Y \in \cI(\cG)$, $\cK_{\cG}(Y)$ covers $\cG$, so $\tau_q(\cG) \le \Ex_{\mu_t^{\cG}}[w_q(\cK_{\cG}(Y))]$, while $\{u\} \in \cK_{\cG}(Y)$ holds if and only if $u \in U_{\cG}(Y)$. Summing $\lambda_t^{|Y|}$ over $|B| = 1$ and $\lambda_t^{|Y|} q^{|B|}$ over $(Y, B) \in \Omega_1(\cG)$ via part~(1) (noting $\tau_{\cG}(Z) = 0$ contributes $0$ to both sums) gives
 \begin{align*}
   Z_{\cG}(\lambda_t)\,B_t(\cG) &\;=\; \sum_{Z \notin \cI(\cG)} \tau_{\cG}(Z)\,\lambda_t^{|Z| - 1}, \\
   Z_{\cG}(\lambda_t)\,\Ex_{\mu_t^{\cG}}\bigl[w_q(\cK_{\cG}(Y))\bigr] &\;=\; \sum_{Z \notin \cI(\cG)} \lambda_t^{|Z|}\Bigl[\bigl(1 + q / \lambda_t\bigr)^{\tau_{\cG}(Z)} - 1\Bigr].
@@ -375,7 +216,7 @@ Setting $t(u) := 1 - e^{-u}$ ($u > 0$, so $\lambda_{t(u)} = e^u - 1 > u$) and $a
   h_{\cG}'(u) \;\ge\; \frac{r_0\,u^{r_0 - 1}}{(u + q)^{r_0} - u^{r_0}}\,\tau_q(\cG) \;\ge\; \frac{a / u}{e^{a / u} - 1}\,\frac{\tau_q(\cG)}{q}.
 \end{equation}
 
-To prove~(2)(i), set $u_2 := -\ln(1 - \rho) > \rho$. When $r_0 = 1$, the 1D Mean Value Theorem on $[0, u_2]$ gives $M_\rho(\cG) = h_{\cG}(u_2) \ge \frac{u_2}{q}\tau_q(\cG)$. Assume $r_0 \ge 2$ and $\rho \ge K_{\mathrm{sr}} r_0 q$ with $K_{\mathrm{sr}} > \frac{1}{2}$. For every $w > 0$, comparing power series gives $e^w - 1 - w = \sum_{k=2}^\infty \frac{w^k}{k!} < \frac{w}{2}\sum_{m=1}^\infty \frac{w^m}{m!} = \frac{w}{2}(e^w - 1)$, whence $\frac{w}{e^w - 1} > 1 - \frac{w}{2}$.
+Set $u_2 := -\ln(1 - \rho) > \rho$. When $r_0 = 1$, the 1D Mean Value Theorem on $[0, u_2]$ gives $M_\rho(\cG) = h_{\cG}(u_2) \ge \frac{u_2}{q}\tau_q(\cG)$. Assume $r_0 \ge 2$ and $\rho \ge K_{\mathrm{sr}} r_0 q$ with $K_{\mathrm{sr}} > \frac{1}{2}$. For every $w > 0$, comparing power series gives $e^w - 1 - w = \sum_{k=2}^\infty \frac{w^k}{k!} < \frac{w}{2}\sum_{m=1}^\infty \frac{w^m}{m!} = \frac{w}{2}(e^w - 1)$, whence $\frac{w}{e^w - 1} > 1 - \frac{w}{2}$.
 
 Put $u_1 := \frac{a}{2} = \frac{r_0 - 1}{2} q < \frac{u_2}{2 K_{\mathrm{sr}}} < u_2$ and $G(u) := u - u_1 \ln u$ on $[u_1, u_2]$. By~(eq:h-ode), $h_{\cG}'(u) \ge \frac{\tau_q(\cG)}{q}(1 - \frac{a}{2 u}) = \frac{\tau_q(\cG)}{q} G'(u)$ on $(u_1, u_2)$; since $h_{\cG}(u_1) \ge 0$, the 1D Mean Value Theorem on $h_{\cG} - \frac{\tau_q(\cG)}{q} G$ over $[u_1, u_2]$ gives
 \[
@@ -383,35 +224,16 @@ Put $u_1 := \frac{a}{2} = \frac{r_0 - 1}{2} q < \frac{u_2}{2 K_{\mathrm{sr}}} < 
 \]
 because $y \mapsto \frac{1 + \ln y}{y}$ is decreasing on $(1, \infty)$, proving~(eq:small-edge-halved). Numerical evaluation gives $M(100) < 1.0326$, $M(30) < 1.0928$, and $1 - \frac{1 + \ln 10}{10} > 0.6697 > \frac{2}{3}$. For $\varepsilon \in (0, 1/3]$, putting $x_0 := \frac{4}{\varepsilon}\ln\frac{e}{\varepsilon} \ge 12\ln(3e)$ yields $1 + \ln x_0 = \ln 4 + \ln(e/\varepsilon) + \ln\ln(e/\varepsilon) < 4\ln(e/\varepsilon)$, so $2 K_{\mathrm{sr}} \ge x_0$ gives $\frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}} \le \frac{1 + \ln x_0}{x_0} < \varepsilon$.
 
-To prove~(2)(ii), $r_0 = 1$ is~(2)(i) at $q = \rho$. For $r_0 \ge 2$ and $q := \rho / K$, put $a := (r_0 - 1)q > 0$ and define $f_0(u) := \frac{a u}{a + u} e^{-a / u}$ for $u > 0$ with $f_0(0) := 0$. Then $f_0$ is continuous and strictly increasing on $[0, \infty)$ with
-\[
-  f_0'(u) \;=\; \frac{a}{u}\left(1 - \frac{u^2}{(a + u)^2}\right)e^{-a/u} \;<\; \frac{a}{u}\,e^{-a/u} \;<\; \frac{a / u}{e^{a / u} - 1}
-\]
-on $(0, u_2)$. Applying the 1D Mean Value Theorem to $h_{\cG} - \frac{\tau_q(\cG)}{q} f_0$ on $[0, u_2]$ using~(eq:h-ode) and $u_2 > \rho = K q$ gives $M_\rho(\cG) \ge \frac{\tau_q(\cG)}{q} f_0(K q)$, proving~(eq:small-edge-pade).
-
-At $r_0 = 2$ and $r_0 = 3$, applying the 1D Mean Value Theorem to~(eq:h-ode) with the exact antiderivatives $f_2(u) := u - \frac{q}{2}\ln(1 + \frac{2u}{q})$ (which satisfies $f_2'(u) = \frac{2u}{2u + q}$) and
-\[
-  f_3(u) \;:=\; q\left[v - \frac{1}{2}\ln(3v^2 + 3v + 1) + \frac{1}{\sqrt{3}}\left(\arctan\bigl(\sqrt{3}(2v + 1)\bigr) - \frac{\pi}{3}\right)\right]
-\]
-(where $v := u / q$ and $f_3'(u) = \frac{3v^2}{3v^2 + 3v + 1}$) gives $K_{\mathrm{sub}}(2) = 1.753$ and $K_{\mathrm{sub}}(3) = 2.362$. For every $r_0 \ge 4$, $m := r_0 - 1 \ge 3 > \ln(3e)$ satisfies $z := \ln\bigl(\frac{m}{\ln(e m)}\bigr) > 0$, and $K := m / z$ obeys $(z + 1) e^z = m\bigl(1 - \frac{\ln\ln(e m)}{\ln(e m)}\bigr) < m$, so $\frac{m K}{m + K} e^{-m/K} = \frac{m}{(z + 1)e^z} > 1$. For $4 \le r_0 \le 10$ (noting $m/z < \frac{3 r_0}{\ln(e r_0)}$ for all $r_0 \ge 11$), direct evaluation at $K = \frac{3 r_0}{\ln(e r_0)}$ gives $\frac{m K}{m + K} e^{-m / K} > 1.034 > 1$.
-
-Our finite-tree recursion in Section~(sec:backward) produces an exponentially tiny additive residual that cannot be absorbed into $q B_{\rho_0}(\cF)$ when $M_{\rho_0}(\cF)$ is near zero---for instance, on a single $r_0$-edge $\{E_0\}$, $q B_{\rho_0}(\{E_0\}) \asymp r_0 q \rho_0^{r_0 - 1} \to 0$ as $\rho_0 \to 0$. The next lemma handles arbitrary small $M_{\rho_0}(\cF)$ via a single-log Park--Pham sprinkle bound using Lemma~(lem:small-edge)(1) directly across all $L \ge \frac{150}{\eta_m}\ln(e r)$ without any extra cutoff on $L$; its Part~(1) also yields the componentwise small-$M_p$ single-log bound of Corollary~(cor:spread-cs71)(ii).
+Our finite-tree recursion in Section~(sec:backward) produces an exponentially tiny additive residual $O(10^{-44} q)$ that cannot be absorbed into $q B_{\rho_0}(\cF)$ when $M_{\rho_0}(\cF)$ is near zero---for instance, on a single $r_0$-edge $\{E_0\}$ with $r_0 \ge 2$, $B_{\rho_0}(\{E_0\}) \sim r_0 \rho_0^{r_0 - 1} \to 0$ as $\rho_0 \to 0$, so $q B_{\rho_0}(\{E_0\})$ vanishes relative to Proposition~(prop:backward-tree)'s additive tail. The next lemma handles arbitrary small $M_{\rho_0}(\cF)$ via a single-log Park--Pham sprinkle bound using Lemma~(lem:small-edge)(1) directly across all $L \ge \frac{150}{\eta_m}\ln(e r)$ without any extra cutoff on $L$.
 
 **Lemma (Single-log Park--Pham sprinkle bound).** 
-Let $\cF \subseteq 2^V \setminus \{\emptyset\}$ be an $r$-bounded hypergraph on a finite set $V$ ($r \ge 1$), let $q > 0$ and $\rho_0, \eta_m \in (0, 1)$, and assume $L := \rho_0 / q \ge \frac{150}{\eta_m}\ln(e r)$.
-
-- For every $M_{\rho_0}(\cF) \ge 0$,
-\begin{equation}
-  \tau_q(\cF) \;\le\; \left(\frac{1}{1 - \eta_m} + \frac{65}{\eta_m^2 L}\right)\frac{q}{\rho_0}\bigl(e^{M_{\rho_0}(\cF)} - 1\bigr).
-\end{equation}
-
-- If moreover $\rho_0 \in (0, 2/3]$ and $M_{\rho_0}(\cF) \le \delta_M$ for some $\delta_M > 0$, then
+Let $\cF \subseteq 2^V \setminus \{\emptyset\}$ be an $r$-bounded hypergraph on a finite set $V$ ($r \ge 1$), let $q > 0$, $\rho_0 \in (0, 2/3]$, $\eta_m \in (0, 1)$, and $\delta_M > 0$, and assume $L := \rho_0 / q \ge \frac{150}{\eta_m}\ln(e r)$ and $M_{\rho_0}(\cF) \le \delta_M$. Then
 \begin{equation}
   \tau_q(\cF) \;\le\; \left[\frac{1 + \eta_m\ln 3}{1 - \eta_m}\cdot\frac{e^{\delta_M} - 1}{\delta_M} + \frac{110\,e^{\delta_M}}{\eta_m\,L}\right]\frac{q}{-\ln(1 - \rho_0)}\,M_{\rho_0}(\cF).
 \end{equation}
 
 **Proof.** 
-If $\cF = \emptyset$, both bounds vanish; assume $\cF \neq \emptyset$. Set $\ell_0 := r$, $\ell_i := \lfloor \ell_{i-1} / 2 \rfloor$ for $i \ge 1$, and $m := \lfloor \log_2 r \rfloor + 1 \ge 1$ (so $\ell_{m-1} = 1$ and $\ell_m = 0$). If $m = 1$, set $\rho_1 := \rho_0$; if $m \ge 2$, we reserve $\rho_m := (1 - \eta_m)\rho_0$ for the final singleton round and split the remaining budget $\eta_m\rho_0$ via the hybrid schedule
+If $\cF = \emptyset$, the bound vanishes; assume $\cF \neq \emptyset$. Set $\ell_0 := r$, $\ell_i := \lfloor \ell_{i-1} / 2 \rfloor$ for $i \ge 1$, and $m := \lfloor \log_2 r \rfloor + 1 \ge 1$ (so $\ell_{m-1} = 1$ and $\ell_m = 0$). If $m = 1$, set $\rho_1 := \rho_0$; if $m \ge 2$, we reserve $\rho_m := (1 - \eta_m)\rho_0$ for the final singleton round and split the remaining budget $\eta_m\rho_0$ via the hybrid schedule
 \[
   \rho_{m - k} \;:=\; \eta_m\,\rho_0\left(\frac{3}{4\,k(k + 1)} + \frac{1}{4\,m}\right) \qquad (1 \le k \le m - 1).
 \]
@@ -428,13 +250,13 @@ On the event $\{W_{\le m} \in \cI(\cF)\}$ we have $\cH_m = \emptyset$ (as $\ell_
   S_i \;:=\; \sum_{t = \ell_i + 1}^{\ell_{i - 1}} \binom{\ell_{i - 1}}{t}\left(\frac{q(1 - \rho_i)}{\rho_i}\right)^t.
 \]
 
-Always $S_m = \frac{q(1 - \rho_m)}{\rho_m} < \frac{1}{1 - \eta_m}\frac{q}{\rho_0}$. When $\rho_0 \le 2/3$, using $\frac{1 - \rho_0}{\rho_0}(-\ln(1 - \rho_0)) \le 1$, $-\ln(1 - \rho_0) \le \ln 3$, and $\frac{-\ln(1 - \rho_0)}{\rho_0} \le \frac{3\ln 3}{2}$, we get $S_m(-\ln(1 - \rho_0)) = \frac{1 - (1 - \eta_m)\rho_0}{(1 - \eta_m)\rho_0}(-\ln(1 - \rho_0))\,q \le \frac{1 + \eta_m\ln 3}{1 - \eta_m}\,q$ (which closes $m = 1$ directly).
+Because $\rho_m \ge (1 - \eta_m)\rho_0$ for all $m \ge 1$ (with equality for $m \ge 2$) and $\rho_0 \le 2/3$ obeys $\frac{1 - \rho_0}{\rho_0}(-\ln(1 - \rho_0)) \le 1$, $-\ln(1 - \rho_0) \le \ln 3$, and $\frac{-\ln(1 - \rho_0)}{\rho_0} \le \frac{3\ln 3}{2}$, we get $S_m(-\ln(1 - \rho_0)) = \frac{1 - \rho_m}{\rho_m}(-\ln(1 - \rho_0))\,q \le \frac{1 - (1 - \eta_m)\rho_0}{(1 - \eta_m)\rho_0}(-\ln(1 - \rho_0))\,q \le \frac{1 + \eta_m\ln 3}{1 - \eta_m}\,q$ (which closes $m = 1$ directly via $e^{M_{\rho_0}(\cF)} - 1 \le \frac{e^{\delta_M} - 1}{\delta_M} M_{\rho_0}(\cF)$).
 
 For $m \ge 2$, $\ln(e r) \ge 1 + (m - 1)\ln 2 > m\ln 2$ implies $\eta_m L \ge 150\ln(2e) > 253.97$ and $\frac{\eta_m L}{m} > 150\ln 2 > 103.972$. Thus every $1 \le k \le m - 1$ satisfies $x_k := \frac{q}{\rho_{m - k}} < \min\bigl(\frac{4 k(k + 1)}{3\,\eta_m L},\, \frac{4 m}{\eta_m L}\bigr)$ and $4 x_k < \frac{16}{150\ln 2} < 0.1539$. For $k = 1$ ($\ell_{m-2} \le 3$, $x_1 < 0.01051$), $S_{m-1} \le 3 x_1^2 + x_1^3 < \frac{21.41}{(\eta_m L)^2}$. For $2 \le k \le m - 1$ ($\ell_{m - k} \ge 2^{k - 1}$ and $\sum_{t = \ell + 1}^{2\ell + 1} \binom{2\ell + 1}{t} = 4^\ell$), we obtain
 \[
   S_{m - k} \;\le\; x_k(4 x_k)^{\ell_{m - k}} \;\le\; \frac{64\,k^2(k + 1)^2}{9\,(\eta_m L)^2}\,(0.1539)^{2^{k - 1} - 1},
 \]
-whose sum over $k \ge 2$ is at most $(39.40 + 3.74 + 0.006)/(\eta_m L)^2$, giving $\sum_{i=1}^{m-1} S_i < \frac{64.56}{(\eta_m L)^2} = \frac{64.56}{\eta_m^2 L}\frac{q}{\rho_0}$. Dividing by $e^{-M_{\rho_0}(\cF)}$ proves~(eq:pp-part1). For~(eq:pp-part2), combine the $S_m$ bound with $\Prb(W_{\le i} \notin \cI(\cF)) \le \eta_m M_{\rho_0}(\cF)$ ($i < m$), $64.56 \cdot \frac{3\ln 3}{2} < 107 < 110$, $e^{-M_{\rho_0}(\cF)} \ge e^{-\delta_M}$, and $e^{M_{\rho_0}(\cF)} - 1 \le \frac{e^{\delta_M} - 1}{\delta_M} M_{\rho_0}(\cF)$.
+whose sum over $k \ge 2$ is at most $(39.40 + 3.74 + 0.006)/(\eta_m L)^2$, giving $\sum_{i=1}^{m-1} S_i < \frac{64.56}{(\eta_m L)^2} = \frac{64.56}{\eta_m^2 L}\frac{q}{\rho_0}$. Combining the $S_m$ bound with $\Prb(W_{\le i} \notin \cI(\cF)) \le \eta_m M_{\rho_0}(\cF)$ ($i < m$), $64.56 \cdot \frac{3\ln 3}{2} < 107 < 110$, $e^{-M_{\rho_0}(\cF)} \ge e^{-\delta_M}$, and $e^{M_{\rho_0}(\cF)} - 1 \le \frac{e^{\delta_M} - 1}{\delta_M} M_{\rho_0}(\cF)$ yields~(eq:pp-part2).
 
 We now turn to $\gamma$-thinning. Although the singleton term $\Ex_{\nu_\gamma}[|S_{\cH}(A)|]$ cancels identically in both $D$ and $\tD$ from the thinning entropy identity and blocked-vertex additivity, working with the *unnormalized* slack $D(\cH, \rho)$ lets $-\ln(1 - \rho') - \ln(1 - \gamma\rho) = -\ln(1 - \rho)$ combine $(-\ln(1 - \rho')) B_\rho(\cH)$ with the KL bound $\DKL(\nu_\gamma \,\|\, \pi_{\gamma\rho}^V) \le (-\ln(1 - \gamma\rho)) B_\rho(\cH)$ directly into $(-\ln(1 - \rho)) B_\rho(\cH)$ with zero drift; by contrast, the normalized slack $\tD$ divides by $-\ln(1 - \rho')$ and incurs multiplicative drift $\frac{-\ln(1 - \rho)}{-\ln(1 - \rho')} = 1 + \frac{-\ln(1 - \gamma\rho)}{-\ln(1 - \rho')}$ (an additive penalty of $\frac{-\ln(1 - \gamma\rho)}{-\ln(1 - \rho')}\tD \sim \frac{\gamma}{1 - \gamma}\tD$ at small $\rho$). Simultaneously, we record shrinking-map monotonicity so that degree, edge-count, and connected-component invariants survive every contraction and outer-tree transition.
 
@@ -496,7 +318,9 @@ so that every $F \in \cF_{\mathrm{top}}(A)$ satisfies $k_{i+1} + 1 \le |F| \le k
 \end{equation}
 Because every $F \in \cF_{\mathrm{top}}(A) \subseteq \cH_A$ automatically obeys $p_F^{\cH_A, \rho'} = 0 < (c\rho')^{|F|}$, the single family $\cC_{\mathrm{cliff}}(A)$ simultaneously absorbs both full edges $I = F \in \cF_{\mathrm{top}}(A)$ having a high-marginal codimension-$1$ subset $F \setminus \{v\}$ and proper-subset cliffs ($I \subsetneq F$), with $k_{i+1} + 1 \le |I| \le k_i$.
 
-When switching a cliff pair $(A, I)$ ($A \in \cI(\cH)$, $I \in \cC_{\mathrm{cliff}}(A)$, $|I| = k_i - j$) by moving all but one vertex $v \in I$ into $A$ and recording the parent residual $E' \setminus I$ of a canonical parent $E' \in \cG_{\mathrm{rem}}$ (of size at most $j$), a global count on the residual $E' \setminus I \subseteq V$ yields $\binom{|V|}{\le j}$, which is essentially sharp in general: for any $1 \le j \le k_i - k_{i+1} - 1$ and $r \ge k_i$, partitioning $V = E_{\mathrm{big}} \sqcup R$ with $|E_{\mathrm{big}}| = r$ and $|R| = |V| - r$, choosing an injection $T \mapsto F(T) \in \binom{E_{\mathrm{big}}}{k_i - j}$ on $\binom{R}{j}$ (whenever $\binom{|V| - r}{j} \le \binom{r}{k_i - j}$), and setting $\cG_{\mathrm{rem}} := \{F(T) \sqcup T : T \in \binom{R}{j}\}$ and $\cH := \{E_{\mathrm{big}}\} \cup \cG_{\mathrm{rem}}$ produces antichains $\cG_{\mathrm{rem}} \subseteq \cH$ with $\binom{|V| - r}{j}$ pairs $(A, I) = (E_{\mathrm{big}} \setminus F(T),\, F(T))$ having $F(T) \in \cF_{\mathrm{top}}(A)$ and sharing the same union $A \sqcup I = E_{\mathrm{big}}$. Observing that the canonical parent $E' \in \cG_{\mathrm{rem}}$ must contain the dropped vertex $v$ and that its residual $E' \setminus I$ lies in $E' \setminus \{v\}$ with size at most $j$ simultaneously caps the same switching fiber by $\Delta(\cG_{\mathrm{rem}})\binom{k_i - 1}{\le j}$, unlocking both our bounded-degree single-log regime and our local-degree $X_{\mathrm{cc}}$ regime.
+When switching a cliff pair $(A, I)$ ($A \in \cI(\cH)$, $I \in \cC_{\mathrm{cliff}}(A)$, $|I| = k_i - j$) by moving all but one vertex $v \in I$ into $A$ and recording the parent residual $E' \setminus I$ of a canonical parent $E' \in \cG_{\mathrm{rem}}$ (of size at most $j$), a global count on the residual $E' \setminus I \subseteq V$ yields $\binom{|V|}{\le j}$, which is essentially sharp in general: for any $1 \le j \le k_i - k_{i+1} - 1$ and $r \ge k_i$, partitioning $V = E_{\mathrm{big}} \sqcup R$ with $|E_{\mathrm{big}}| = r$ and $|R| = |V| - r$, choosing an injection $T \mapsto F(T) \in \binom{E_{\mathrm{big}}}{k_i - j}$ on $\binom{R}{j}$ (whenever $\binom{|V| - r}{j} \le \binom{r}{k_i - j}$), and setting $\cG_{\mathrm{rem}} := \{F(T) \sqcup T : T \in \binom{R}{j}\}$ and $\cH := \{E_{\mathrm{big}}\} \cup \cG_{\mathrm{rem}}$ produces antichains $\cG_{\mathrm{rem}} \subseteq \cH$ with $\binom{|V| - r}{j}$ pairs $(A, I) = (E_{\mathrm{big}} \setminus F(T),\, F(T))$ having $F(T) \in \cF_{\mathrm{top}}(A)$ and sharing the same union $A \sqcup I = E_{\mathrm{big}}$.
+
+On the other hand, observing that the canonical parent $E' \in \cG_{\mathrm{rem}}$ must contain the dropped vertex $v$ and that its residual $E' \setminus I$ lies in $E' \setminus \{v\}$ with size at most $j$ simultaneously caps the same switching fiber by $\Delta(\cG_{\mathrm{rem}})\binom{k_i - 1}{\le j}$, unlocking both our bounded-degree single-log regime and our local-degree $X_{\mathrm{cc}}$ regime.
 
 **Lemma (Global subset-uniqueness and local-degree unified cliff switching).** 
 For every $0 \le j \le k_i - k_{i+1} - 1$, writing $\cC_{\mathrm{cliff}}^{(k_i - j)}(A) := \{I \in \cC_{\mathrm{cliff}}(A) : |I| = k_i - j\}$, we have
@@ -592,9 +416,9 @@ Figure~(fig:architecture) displays how the four threshold regimes of Theorem~(th
 ]
   \node[box=12.16cm] (top) {**Component Reduction:** $\cF_0 = \Min(\cF) = \bigsqcup_{\alpha \in \cA} \cF_{0, \alpha}$ ($M_p, \tau_q$ additive)\\reduces Theorem~(thm:main-cover) to a single connected component $(N_{\mathrm{cc}}, r_0, \Delta_0, M_{\mathrm{cc}})$};
 
-  \node[branch=2.55cm, below=0.52cm of top.south west, anchor=north west] (lin) {**Linear $5 r_0$**\\Lemma~(lem:small-edge)(2)(i)\\(integer-optimal)};
-  \node[branch=4.45cm, right=0.32cm of lin.north east, anchor=north west] (har) {**Harris ($\rho_0 < \frac{1**{2\Delta_0}$)}\\$p \ge 1{,}800\Delta_0\ln(e r_0\Delta_0)\,q$ or\\$\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0\Delta_0)\,q$\\Prop.~(prop:harris-thinning) (no tree;\\direct via $h$-MVT)};
-  \node[split=4.04cm, right=0.32cm of har.north east, anchor=north west] (mvt) {**1D Lagrange MVT**\\**on $t^{-1**h(t^2)$}\\$\rho_0 \in (0, \frac{2}{3})$,\\$B_{\rho_0} + \tD \le \frac{10}{7}\frac{M_p}{-\ln(1-p)}$\\$r_0 \le K_{\mathrm{floor}}$: Lem.~(lem:small-edge)(2)(i)\\$M_{\rho_0} \le \frac{1}{10}$: Lem.~(lem:park-pham)(2)};
+  \node[branch=2.55cm, below=0.52cm of top.south west, anchor=north west] (lin) {**Linear $5 r_0$**\\Lemma~(lem:small-edge)(2)\\(integer-optimal)};
+  \node[branch=4.45cm, right=0.32cm of lin.north east, anchor=north west] (har) {**Harris ($\rho_0 < \frac{1**{2\Delta_0}$)}\\Direct ($h$-MVT): $p \ge 1{,}800\Delta_0\ln(e r_0\Delta_0)\,q$\\or $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0\Delta_0)\,q$;\\Prop.~(prop:harris-thinning) (no tree)};
+  \node[split=4.04cm, right=0.32cm of har.north east, anchor=north west] (mvt) {**1D Lagrange MVT**\\**on $t^{-1**h(t^2)$}\\$\rho_0 \in (0, \frac{2}{3})$,\\$B_{\rho_0} + \tD \le \frac{10}{7}\frac{M_p}{-\ln(1-p)}$\\$r_0 \le K_{\mathrm{floor}}$: Lem.~(lem:small-edge)(2)\\$M_{\rho_0} \le \frac{1}{10}$: Lem.~(lem:park-pham)};
 
   \coordinate[below=0.45cm of mvt.south] (corridor);
   \coordinate[below=0.90cm of mvt.south] (botrow);
@@ -611,13 +435,13 @@ Figure~(fig:architecture) displays how the four threshold regimes of Theorem~(th
   \draw[->, thick, orange!60!black] (corridor) -| (loc.north);
   \draw[->, thick, orange!60!black] (corridor -| har.south) -- (har.south) node[pos=0.42, left, font=\scriptsize, orange!60!black] {$X_{\mathrm{cc}},\,\rho_0 < \frac{1}{2\Delta_0}$};
 \end{tikzpicture}
-\caption{Component-localized proof architecture for Theorem~(thm:main-cover)(a). Passing to $2$-section connected components separates all four regimes of $K_*(\cF_0)$ and the $\min(p, \frac{1}{2\Delta_0})$ Harris branch; below $\rho_0 = \frac{1}{2\Delta_0}$ (both directly and from the $X_{\mathrm{cc}}$ branch after MVT extraction) Proposition~(prop:harris-thinning) closes without an outer tree, whereas above $\frac{1}{2\Delta_0}$ the bipartite gadget $\cH_{\mathrm{bip}}(a, b)$ of Section~(subsec:benchmarks) necessitates Proposition~(prop:backward-tree)(b).}
+\caption{Component-localized proof architecture for Theorem~(thm:main-cover)(a). Passing to $2$-section connected components separates all four regimes of $K_*(\cF_0)$ and the $\min(p, \frac{1}{2\Delta_0})$ Harris branch; below $\rho_0 = \frac{1}{2\Delta_0}$ (both directly and from the $X_{\mathrm{cc}}$ branch after MVT extraction) Proposition~(prop:harris-thinning) closes without an outer tree, whereas at or above $\frac{1}{2\Delta_0}$ Proposition~(prop:backward-tree)(b) handles the high-density regime.}
 \end{figure}
 
 ### Single-window filtration-free Harris-thinning bound (\texorpdfstring{$\rho_0 < \frac{1
 {2\Delta_0}$}{rho\_0 < 1/(2 Delta\_0)})}
 
-When $\rho_0 < \frac{1}{2\Delta_0}$, Lemma~(lem:hardcore)(4) gives $p_J^{\cH_A, \rho_t} > (\frac{1}{2}\rho_t)^{|J|}$ on every proper subset of a top-window edge, placing all of $\cF_{\mathrm{top}}(A)$ directly into $\cC_{\mathrm{cliff}}(A)$ at $c = \frac{1}{2}$ with full-edge prefactor $1$ and closing the bounded-degree single-log regime via a short backward induction. (Section~(subsec:benchmarks) shows via $\cH_{\mathrm{bip}}(a, b)$ that this fails once $\rho_0 \ge \Omega(1/\Delta_0)$.)
+When $\rho_0 < \frac{1}{2\Delta_0}$, Lemma~(lem:hardcore)(4) gives $p_J^{\cH_A, \rho_t} > (\frac{1}{2}\rho_t)^{|J|}$ on every proper subset of a top-window edge, placing all of $\cF_{\mathrm{top}}(A)$ directly into $\cC_{\mathrm{cliff}}(A)$ at $c = \frac{1}{2}$ with full-edge prefactor $1$ and closing the bounded-degree single-log regime via a short backward induction.
 
 **Proposition (Single-window Harris-thinning single-log bound).** 
 Let $\cF \subseteq 2^V \setminus \{\emptyset\}$ be an antichain of maximum edge size $r_0 \ge 1$ and maximum degree $\Delta(\cF) \le \Delta_0$ ($\Delta_0 \ge 1$). Let $\rho_0 \in \bigl(0, \frac{1}{2\Delta_0}\bigr)$, $q > 0$, $d_{\mathrm{H}} \in (0, \frac{1}{10}]$, and $K_{\mathrm{sr}} \ge 30$ satisfy
@@ -627,13 +451,13 @@ Let $\cF \subseteq 2^V \setminus \{\emptyset\}$ be an antichain of maximum edge 
 Then $\tau_q(\cF) \le M(K_{\mathrm{sr}})\,(1 + d_{\mathrm{H}})\,q\,B_{\rho_0}(\cF)$.
 
 **Proof.** 
-Set $M_{\mathrm{H}} := M(K_{\mathrm{sr}}) > 1$ and $K_{\mathrm{floor}} := \frac{L}{2 K_{\mathrm{sr}}} \ge 3\ln(e r_0 \Delta_0) \ge 3$. If $r_0 \le K_{\mathrm{floor}}$, then $\rho_0 \ge 2 K_{\mathrm{sr}} r_0 q > K_{\mathrm{sr}} r_0 q$, so Lemmas~(lem:small-edge)(2)(i) and~(lem:hardcore)(3) close immediately.
+Set $M_{\mathrm{H}} := M(K_{\mathrm{sr}}) > 1$ and $K_{\mathrm{floor}} := \frac{L}{2 K_{\mathrm{sr}}} \ge 3\ln(e r_0 \Delta_0) \ge 3$. If $r_0 \le K_{\mathrm{floor}}$, then $\rho_0 \ge 2 K_{\mathrm{sr}} r_0 q > K_{\mathrm{sr}} r_0 q$, so Lemmas~(lem:small-edge)(2) and~(lem:hardcore)(3) close immediately.
 
 Assume $r_0 > K_{\mathrm{floor}} \ge 3\ln(e r_0)$ (which forces $r_0 \ge 10$). Define $k_0 := r_0$ and $k_t := \lfloor k_{t-1}/2 \rfloor$, stopping at the first $s \ge 1$ with $k_s \le K_{\mathrm{floor}}$ ($1 \le s \le \log_2 r_0 < r_0$). Set $\gamma := \frac{1}{2s}$, $\rho_t := \frac{(1 - \gamma)\rho_{t-1}}{1 - \gamma\rho_{t-1}}$ for $1 \le t \le s$ (so $\frac{1}{2}\rho_0 \le \rho_t < \rho_0 < \frac{1}{2\Delta_0}$), and $\alpha_t := 1 + \frac{d_{\mathrm{H}}(s - t)}{s}$. Fix a total order $<$ on $V$ (with size-then-lex order $\prec_{\mathrm{sz}}$ on $2^V$).
 
 We prove by backward induction on $t = s, s - 1, \dots, 0$ that every triple $(V', \cH, \cG)$ of antichains $\cG \subseteq \cH \subseteq 2^{V'} \setminus \{\emptyset\}$ with $\Delta(\cH) \le \Delta_0$ and $\rank(\cG) \le k_t$ obeys $\tau_q(\cG) \le M_{\mathrm{H}}\,\alpha_t\,q\,B_{\rho_t}(\cH)$.
 
-At the base $t = s$, $\rank(\cG) \le k_s \le K_{\mathrm{floor}}$ and $\rho_s \ge \frac{1}{2}\rho_0 = K_{\mathrm{sr}} K_{\mathrm{floor}} q \ge K_{\mathrm{sr}} k_s q$, so Lemmas~(lem:small-edge)(2)(i) and~(lem:hardcore)(3) (with $\alpha_s = 1$) give $\tau_q(\cG) \le M_{\mathrm{H}} q B_{\rho_s}(\cH)$.
+At the base $t = s$, $\rank(\cG) \le k_s \le K_{\mathrm{floor}}$ and $\rho_s \ge \frac{1}{2}\rho_0 = K_{\mathrm{sr}} K_{\mathrm{floor}} q \ge K_{\mathrm{sr}} k_s q$, so Lemmas~(lem:small-edge)(2) and~(lem:hardcore)(3) (with $\alpha_s = 1$) give $\tau_q(\cG) \le M_{\mathrm{H}} q B_{\rho_s}(\cH)$.
 
 For the inductive step $t \to t - 1$, fix $(V', \cH, \cG)$ with $\rank(\cG) \le k_{t-1}$. For each $A \in \cI(\cH)$, Lemma~(lem:thinning)(1) gives $\Delta(\cH_A) \le \Delta(\cH) \le \Delta_0$. Apply Section~(sec:switching-tree) with $\cG_{\mathrm{rem}} := \cG$, window $(k_{t-1}, k_t)$, and $c := \frac{1}{2}$ at $(\rho_{t-1}, \rho_t)$. Because $\rho_t < \frac{1}{2\Delta_0}$, Lemma~(lem:hardcore)(4) gives $p_{F \setminus \{v\}}^{\cH_A, \rho_t} > (\frac{1}{2}\rho_t)^{|F| - 1}$ for every $F \in \cF_{\mathrm{top}}(A)$ and $v \in F$, so $\cF_{\mathrm{top}}(A) \subseteq \cC_{\mathrm{cliff}}(A)$ with full-edge prefactor $1$ in Lemma~(lem:cliff-switching).
 
@@ -663,7 +487,7 @@ contradicting $\sum_{r=0}^{s-1} m_r \ge T - (s - 1) > A\,\Lambda\,\ln(e k_0 / k_
 
 Throughout Proposition~(prop:backward-tree), we maintain the ambient filtered hypergraph $\cH$ alongside the target edges $\cG \subseteq \cH$ rather than resetting $\cH \leftarrow \cG$ after each round: on $\{a_1\} \sqcup [2k] \sqcup \{b_1, \dots, b_k\}$ ($k \ge 2$), the singleton-free antichains $\cG := \{\{a_1\} \cup S : S \in \binom{[2k]}{k}\}$ and $\cH := \cG \cup \{\{a_1, b_j\} : 1 \le j \le k\}$ satisfy $\cG \subseteq \cH$ and $\cI(\cH) \subseteq \cI(\cG)$ (so $M_{1/2}(\cG) \le M_{1/2}(\cH)$), with $B_{1/2}(\cH) = 1 + O(k 2^{-k})$ (since $a_1 \in Y$ forces $Y \cap \{b_1, \dots, b_k\} = \emptyset$, an event of probability $O(2^{-k})$), whereas resetting $\cH \leftarrow \cG$ inflates $B_{1/2}$ to $B_{1/2}(\cG) \sim \frac{2}{3\sqrt{\pi}}\sqrt{k}$.
 
-The scaling balances governing the two regimes of Proposition~(prop:backward-tree) determine both threshold multipliers. In the global regime~(a), tracking all $s = O((\ln N_{\mathrm{cc}})\ln r_0)$ rank buckets simultaneously in one $T$-step pass and using Abel summation (Lemma~(lem:abel-stall)) replaces a naive per-bucket restart cost of $O((\ln N_{\mathrm{cc}})^2\ln(e r_0))$ by $T = O((\ln N_{\mathrm{cc}})\ln(e r_0))$, matching the single-step switching requirement $L / T = \Omega(1)$. In the local-degree regime~(b), constant-factor geometric rank contraction ($k_{i+1} = \lfloor \frac{4}{5} k_i \rfloor$) takes only $s = O(\ln r_0)$ steps, local-degree fibers $\Delta_0\binom{k_i - 1}{\le j}$ require $K_{\mathrm{floor}} \gtrsim \ln(e\Delta_0)$, and paying $T_{\mathrm{extra}} \asymp E_{\mathrm{eff}} / K_{\mathrm{floor}}$ extra stalls to beat either $M_0$ or a maximal vertex-disjoint packing at $\rho_0 \ge \frac{1}{2\Delta_0}$ yields $T \asymp \ln r_0 + E_{\mathrm{eff}} / L$; balancing $L \gtrsim T$ produces the square-root scale $\min(\sqrt{\ln M_{\mathrm{cc}}},\, \sqrt{r_0\ln(2\Delta_0)})$ in $X_{\mathrm{cc}}$. Throughout Proposition~(prop:backward-tree), fix
+The scaling balances governing the two regimes of Proposition~(prop:backward-tree) determine both threshold multipliers in terms of the density ratio $L := \rho_0 / q$ and the base-case rank cutoff $K_{\mathrm{floor}} \asymp L$ (at fixed $K_{\mathrm{sr}}$). In the global regime~(a), tracking all $s = O((\ln N_{\mathrm{cc}})\ln r_0)$ rank buckets simultaneously in one $T$-step pass and using Abel summation (Lemma~(lem:abel-stall)) replaces a naive per-bucket restart cost of $O((\ln N_{\mathrm{cc}})^2\ln(e r_0))$ by $T = O((\ln N_{\mathrm{cc}})\ln(e r_0))$, matching the single-step switching requirement $L / T = \Omega(1)$. In the local-degree regime~(b), constant-factor geometric rank contraction ($k_{i+1} = \lfloor \frac{4}{5} k_i \rfloor$) takes only $s = O(\ln r_0)$ levels, local-degree fibers $\Delta_0\binom{k_i - 1}{\le j}$ require $K_{\mathrm{floor}} \gtrsim \ln(e\Delta_0)$, and defeating the logarithmic edge-survival budget $E_{\mathrm{eff}} := \min\bigl(\ln M_{\mathrm{cc}},\, r_0\ln(2\Delta_0) + \ln(r_0\Delta_0)\bigr)$ (from either the edge count $M_{\mathrm{cc}}$ or a maximal vertex-disjoint packing at $\rho_0 \ge \frac{1}{2\Delta_0}$) takes $O(E_{\mathrm{eff}} / K_{\mathrm{floor}})$ extra stall steps, yielding $T \asymp \ln r_0 + E_{\mathrm{eff}} / L$; balancing $L \gtrsim T$ produces the square-root scale $\min(\sqrt{\ln M_{\mathrm{cc}}},\, \sqrt{r_0\ln(2\Delta_0)})$ in $X_{\mathrm{cc}}$. Throughout Proposition~(prop:backward-tree), fix
 \begin{equation}
   \beta \;:=\; e^{-5/2},
   \qquad
@@ -730,13 +554,13 @@ We now run backward induction on $t = T, \dots, 0$ for the cover cost. Define $U
 \begin{equation}
   \tau_q(\cG) \;\le\; M_*\,q\,\tPsi_t(\cH) + q\,U_t(\fs).
 \end{equation}
-At $t = T$, we have $\rank(\cG^{(s)}) \le k_s \le K_{\mathrm{floor}}$, $\rho_T > \sigma\rho_0 = K_{\mathrm{sr}} K_{\mathrm{floor}} q \ge K_{\mathrm{sr}} k_s q$, and $q < 1$, so Lemmas~(lem:small-edge)(2)(i) and~(lem:hardcore)(3) ($\alpha_T = 1$, $D \ge 0$) give $\tau_q(\cG) \le \tau_q(\cG^{(s)}) + q|\cG^{> k_s}| \le M_* q\,\tPsi_T(\cH) + q\,U_T(\fs)$.
+At $t = T$, we have $\rank(\cG^{(s)}) \le k_s \le K_{\mathrm{floor}}$, $\rho_T > \sigma\rho_0 = K_{\mathrm{sr}} K_{\mathrm{floor}} q \ge K_{\mathrm{sr}} k_s q$, and $q < 1$, so Lemmas~(lem:small-edge)(2) and~(lem:hardcore)(3) ($\alpha_T = 1$, $D \ge 0$) give $\tau_q(\cG) \le \tau_q(\cG^{(s)}) + q|\cG^{> k_s}| \le M_* q\,\tPsi_T(\cH) + q\,U_T(\fs)$.
 
-For the step $t \to t - 1$, every child $(A, \ell)$ satisfies $\tau_q(\cG) \le w_q(\cC^{\mathrm{step}}(\fs; A, \ell)) + \tau_q(\cG_{A, \ell})$, and the switching base is $R_{t-1} := \frac{c\gamma_t(\rho_{t-1}/q)}{1 - \gamma_t\rho_{t-1}} > \frac{c(1 - \sigma)}{T} L$.
+For the step $t \to t - 1$, every child $(A, \ell)$ satisfies $\tau_q(\cG) \le w_q(\cC^{\mathrm{step}}(\fs; A, \ell)) + \tau_q(\cG_{A, \ell})$, and the switching base is $R_{t-1} := \frac{c\gamma_t(\rho_{t-1}/q)}{1 - \gamma_t\rho_{t-1}} > \frac{c(1 - \sigma)}{T} L$. Write $h_2(u) := -u\ln u - (1 - u)\ln(1 - u)$ for binary entropy.
 
 In~(a), $R_{t-1} > \frac{e^{-19/6}}{15}\cdot 585\,C_{\mathrm{scale}} = 39\,C_{\mathrm{scale}}\,e^{-19/6} > 1.6436\,C_{\mathrm{scale}}$ ($\ln 1.6436 > 0.4968$). For $j \le k_i - k_{i+1} - 1 < \frac{2}{5\Lambda} k_i$, $\binom{|V'|}{\le j} < 2 e^{\frac{2}{5} k_i}$ and $k_i - j - 1 \ge k_{i+1} > 0.965 k_i \ge 613 \ge 1$ give $\binom{|V'|}{\le j} R_{t-1}^{-(k_i - j - 1)} < 2\,C_{\mathrm{scale}}^{-1} e^{-0.079 k_i}$. Summing Lemma~(lem:cliff-switching) over $j < k_i$ and $k_i \ge \lceil K_{\mathrm{floor}} \rceil \ge 635$ ($T < 2 K_{\mathrm{floor}}$) bounds the switching cost by $\frac{10^{-14}}{C_{\mathrm{scale}}\,T} q B_{\rho_{t-1}}(\cH) \le \frac{d_{\mathrm{sw}}}{T} q B_{\rho_{t-1}}(\cH)$.
 
-In~(b), $R_{t-1} > \frac{e^{-7/2}}{3 \cdot 6}\cdot 1{,}800\,C_{\mathrm{scale}} = 100\,C_{\mathrm{scale}}\,e^{-7/2} > 3.0197\,C_{\mathrm{scale}}$. For $j < \frac{1}{5} k_i$, $\Delta(\cG^{(i)}) \le \Delta_0 \le e^{k_i / 12}$ (as $\ln\Delta_0 \le X_0 \le \frac{1}{12} K_{\mathrm{floor}}$), $\binom{k_i - 1}{\le j} \le e^{h_2(0.2) k_i}$ (where $h_2(u) := -u\ln u - (1 - u)\ln(1 - u)$), and $k_i - j - 1 > 0.792 k_i \ge 1$ give $\Delta(\cG^{(i)})\binom{k_i - 1}{\le j} R_{t-1}^{-(k_i - j - 1)} < C_{\mathrm{scale}}^{-1} e^{-0.29 k_i}$. Summing Lemma~(lem:cliff-switching) over $j < k_i$ and $k_i \ge 142$ ($T < K_{\mathrm{floor}}$) bounds the switching cost by $\frac{10^{-12}}{C_{\mathrm{scale}}\,T} q B_{\rho_{t-1}}(\cH) \le \frac{d_{\mathrm{sw}}}{T} q B_{\rho_{t-1}}(\cH)$.
+In~(b), $R_{t-1} > \frac{e^{-7/2}}{3 \cdot 6}\cdot 1{,}800\,C_{\mathrm{scale}} = 100\,C_{\mathrm{scale}}\,e^{-7/2} > 3.0197\,C_{\mathrm{scale}}$. For $j < \frac{1}{5} k_i$, $\Delta(\cG^{(i)}) \le \Delta_0 \le e^{k_i / 12}$ (as $\ln\Delta_0 \le X_0 \le \frac{1}{12} K_{\mathrm{floor}}$), $\binom{k_i - 1}{\le j} \le e^{h_2(0.2) k_i}$, and $k_i - j - 1 > 0.792 k_i \ge 1$ give $\Delta(\cG^{(i)})\binom{k_i - 1}{\le j} R_{t-1}^{-(k_i - j - 1)} < C_{\mathrm{scale}}^{-1} e^{-0.29 k_i}$. Summing Lemma~(lem:cliff-switching) over $j < k_i$ and $k_i \ge 142$ ($T < K_{\mathrm{floor}}$) bounds the switching cost by $\frac{10^{-12}}{C_{\mathrm{scale}}\,T} q B_{\rho_{t-1}}(\cH) \le \frac{d_{\mathrm{sw}}}{T} q B_{\rho_{t-1}}(\cH)$.
 
 Averaging over $(A, \ell)$ via Theorem~(thm:outer-tree)(a), Lemma~(lem:thinning)(1)--(2) (using the zero-drift bound $\sum_A \nu_{\gamma_t}(A) D(\cH_A, \rho_t) \le D(\cH, \rho_{t-1})$), $1 < M_*$, and $\alpha_t + \frac{d_{\mathrm{sw}}}{T} = \alpha_{t-1}$ completes the induction for~(eq:backward-cost-ind).
 
@@ -760,10 +584,10 @@ To close~(b), every $F_T \in \cG_T(\omega)^{> k_s}$ is the image of some $E_0 \i
 \]
 If $E_{\mathrm{eff}} = \ln M_0$, then $2 M_0 e^{-E_{\mathrm{eff}} - P_{\mathrm{tail}}} = 2 e^{-P_{\mathrm{tail}}}$. If $E_{\mathrm{eff}} < \ln M_0$, then $|\cF| \ge 3$ ($M_0 = |\cF|$), and a maximal vertex-disjoint packing $\cP \subseteq \cF$ satisfies $|\cP| \ge \frac{M_0}{r_0\Delta_0}$. At $\rho_0 \ge \frac{1}{2\Delta_0}$, independence of $\cP$ gives $M_{\rho_0}(\cF) \ge |\cP|\rho_0^{r_0} \ge \frac{M_0}{r_0\Delta_0}(2\Delta_0)^{-r_0} = M_0 e^{-E_{\mathrm{eff}}}$, whence $2 M_0 e^{-E_{\mathrm{eff}} - P_{\mathrm{tail}}} \le 2(\ln 3) e^{-P_{\mathrm{tail}}}\tPsi_0(\cF, \rho_0)$ (using $2(\ln 3) e^{-105} < 10^{-44}$ at $P_{\mathrm{tail}} = 105$). Substituting the bound on $U_0(\fs_0)$ into~(eq:backward-cost-ind) at $t = 0$ proves both parts.
 
-\newpage
-
 ### Proof of Theorem~(thm:main-cover
 (a))
+
+We assemble the component reduction, 1D Mean Value Theorem extraction, and Propositions~(prop:harris-thinning) and~(prop:backward-tree) to prove the explicit $\frac{2}{3}$-prefactor bound.
 
 **Proof (Proof of Theorem~(thm:main-cover)(a)).** 
 We first reduce to a single $2$-section connected component. Passing from $(\cF, V_0)$ to $(\cF_0, \Vact(\cF_0))$ preserves both $M_p$ and $\tau_q$. Because the component active vertex sets $\{V_\alpha\}_{\alpha \in \cA}$ are pairwise disjoint, independence of $\{V_p \cap V_\alpha\}_{\alpha \in \cA}$ gives $M_p(\cF_0) = \sum_{\alpha \in \cA} M_p(\cF_{0, \alpha})$.
@@ -772,7 +596,7 @@ Likewise, in any minimum-weight cover $\cC \subseteq 2^{\Vact(\cF_0)} \setminus 
 
 Because every component $\cF_{0, \alpha}$ satisfies $N_0(\cF_{0, \alpha}) \le N_{\mathrm{cc}}$, $r_0(\cF_{0, \alpha}) \le r_0$, $\Delta_0(\cF_{0, \alpha}) \le \Delta_0$, and $M_0(\cF_{0, \alpha}) \le M_{\mathrm{cc}}$, and every threshold in Theorem~(thm:main-cover)(a)--(b) is nondecreasing in these four parameters, it suffices to prove Theorem~(thm:main-cover)(a) for a single component $(\cF_0, V)$ with $|V| = N_0 = N_{\mathrm{cc}} \ge 2$, $M_0 = M_{\mathrm{cc}}$, $X_0 = X_{\mathrm{cc}}$, and $1 \le r_0 \le N_0$ (the cases $|V| = 0$ and $|V| = 1$ are immediate).
 
-We handle the linear and Harris branches directly. If $p \ge 5\,r_0\,q$, Lemma~(lem:small-edge)(2)(i) at $\rho = p$ closes immediately. If $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0 \Delta_0)\,q$ (which holds in particular whenever $p \ge 1{,}800\Delta_0\ln(e r_0 \Delta_0)\,q$), put $p_0 := \min(p, \frac{1}{2\Delta_0})$ and $u_0 := -\ln(1 - p_0) > 0$. By Lemma~(lem:hardcore)(2)--(3) and the 1D Lagrange Mean Value Theorem on $h_{\cF_0}$ over $[\frac{1}{5} u_0, u_0]$, there exists $\rho_0 \in (\frac{1}{5} p_0, p_0) \subset (0, \frac{1}{2\Delta_0})$ satisfying $B_{\rho_0}(\cF_0) \le \frac{5}{4}\frac{M_p(\cF_0)}{-\ln(1 - p)}$ and $L := \rho_0 / q > 180\ln(e r_0 \Delta_0)$. Proposition~(prop:harris-thinning) ($K_{\mathrm{sr}} = 30$, $d_{\mathrm{H}} = \frac{1}{20}$) yields
+We handle the linear and Harris branches directly. If $p \ge 5\,r_0\,q$, Lemma~(lem:small-edge)(2) at $\rho = p$ closes immediately. If $\min(p, \frac{1}{2\Delta_0}) \ge 900\ln(e r_0 \Delta_0)\,q$ (which holds in particular whenever $p \ge 1{,}800\Delta_0\ln(e r_0 \Delta_0)\,q$), put $p_0 := \min(p, \frac{1}{2\Delta_0})$ and $u_0 := -\ln(1 - p_0) > 0$. By Lemma~(lem:hardcore)(2)--(3) and the 1D Lagrange Mean Value Theorem on $h_{\cF_0}$ over $[\frac{1}{5} u_0, u_0]$, there exists $\rho_0 \in (\frac{1}{5} p_0, p_0) \subset (0, \frac{1}{2\Delta_0})$ satisfying $B_{\rho_0}(\cF_0) \le \frac{5}{4}\frac{M_p(\cF_0)}{-\ln(1 - p)}$ and $L := \rho_0 / q > 180\ln(e r_0 \Delta_0)$. Proposition~(prop:harris-thinning) ($K_{\mathrm{sr}} = 30$, $d_{\mathrm{H}} = \frac{1}{20}$) yields
 \[
   \tau_q(\cF_0) \;\le\; M(30)\,\frac{21}{20}\,\frac{5}{4}\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)} \;<\; 1.435\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)} \;<\; \frac{3}{2}\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}.
 \]
@@ -790,7 +614,7 @@ Applying the 1D Lagrange Mean Value Theorem to $F$ on $[t_1, t_0]$ yields $t_* \
 \end{equation}
 with $L := \rho_0 / q > 585(\ln N_0)\ln(e r_0) > 95{,}123$ in~(A) and $L > 1{,}800 X_0 > 21{,}165$ in~(B).
 
-We close the remaining subcases via~(eq:mvt-sqrt-a) with $K_{\mathrm{sr}} = 100$, $d_{\mathrm{sw}} = \frac{1}{100}$, $C_{\mathrm{scale}} = 1$, and $P_{\mathrm{tail}} = 105$. If $r_0 \le K_{\mathrm{floor}} = \frac{1}{150} L$, then Lemma~(lem:small-edge)(2)(i) at $\rho = \rho_0$ yields $\tau_q(\cF_0) \le M(100)\frac{10}{7} q \frac{M_p(\cF_0)}{-\ln(1 - p)} < 1.476\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}$. If $M_{\rho_0}(\cF_0) \le \frac{1}{10}$, then $\frac{1}{7} L > 150\ln(e r_0)$ and $\frac{1}{7} L > 3{,}000$ in both~(A) and~(B), so Lemma~(lem:park-pham)(2) at $\eta_m = \frac{1}{7}, \delta_M = \frac{1}{10}$ yields
+We close the remaining subcases via~(eq:mvt-sqrt-a) with $K_{\mathrm{sr}} = 100$, $d_{\mathrm{sw}} = \frac{1}{100}$, $C_{\mathrm{scale}} = 1$, and $P_{\mathrm{tail}} = 105$. If $r_0 \le K_{\mathrm{floor}} = \frac{1}{150} L$, then Lemma~(lem:small-edge)(2) at $\rho = \rho_0$ yields $\tau_q(\cF_0) \le M(100)\frac{10}{7} q \frac{M_p(\cF_0)}{-\ln(1 - p)} < 1.476\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}$. If $M_{\rho_0}(\cF_0) \le \frac{1}{10}$, then $\frac{1}{7} L > 150\ln(e r_0)$ and $\frac{1}{7} L > 3{,}000$ in both~(A) and~(B), so Lemma~(lem:park-pham) at $\eta_m = \frac{1}{7}, \delta_M = \frac{1}{10}$ yields
 \[
   \tau_q(\cF_0) \;\le\; \left[\frac{7 + \ln 3}{6}\cdot 10\bigl(e^{1/10} - 1\bigr) + \frac{110\,e^{1/10}}{3{,}000}\right] q\,\frac{M_p(\cF_0)}{-\ln(1 - p)} \;<\; 1.464\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}.
 \]
@@ -811,9 +635,9 @@ Since $-\ln(1 - p) > p$, this establishes~(eq:main-cover-bound).
 **Proof (Proof of Theorem~(thm:main-cover)(b)).** 
 Fix $\varepsilon \in (0, 1/3]$, reduce by the connected-component argument in the proof of part~(a) to a single component $(\cF_0, V)$ ($N_0 = N_{\mathrm{cc}} \ge 2$, $M_0 = M_{\mathrm{cc}}$, $X_0 = X_{\mathrm{cc}}$, $1 \le r_0 \le N_0$), and set $K_{\mathrm{sr}} := \lceil 10\varepsilon^{-1}\ln(e/\varepsilon) \rceil \ge 63 > 30$.
 
-Putting $z := \ln(e/\varepsilon) \ge 1 + \ln 3$, we have $\ln 20 + z + \ln z < 5 z$, so Lemma~(lem:small-edge)(2)(i) gives $\frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}} \le \frac{\varepsilon}{4}\frac{\ln 20 + z + \ln z}{5 z} < \frac{\varepsilon}{4}$ and hence $M(K_{\mathrm{sr}}) < \frac{1}{1 - \varepsilon/4}$. Moreover, $K_{\mathrm{sr}} < 10\varepsilon^{-1} z + 1 < 11\varepsilon^{-1} z$, and since $z = 1 + 2\ln(\varepsilon^{-1/2}) \le 2\varepsilon^{-1/2} - 1$ we also have $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$.
+Putting $z := \ln(e/\varepsilon) \ge 1 + \ln 3$, we have $\ln 20 + z + \ln z < 5 z$, so Lemma~(lem:small-edge)(2) gives $\frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}} \le \frac{\varepsilon}{4}\frac{\ln 20 + z + \ln z}{5 z} < \frac{\varepsilon}{4}$ and hence $M(K_{\mathrm{sr}}) < \frac{1}{1 - \varepsilon/4}$. Moreover, $K_{\mathrm{sr}} < 10\varepsilon^{-1} z + 1 < 11\varepsilon^{-1} z$, and since $z = 1 + 2\ln(\varepsilon^{-1/2}) \le 2\varepsilon^{-1/2} - 1$ we also have $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$.
 
-We first close the linear and Harris branches of~(eq:main-cover-eps-hyp). If $p \ge\allowbreak \lceil 2\varepsilon^{-1}\ln(e/\varepsilon) \rceil r_0 q$, then Lemma~(lem:small-edge)(2)(i) closes immediately. Suppose instead that
+We first close the linear and Harris branches of~(eq:main-cover-eps-hyp). If $p \ge\allowbreak \lceil 2\varepsilon^{-1}\ln(e/\varepsilon) \rceil r_0 q$, then Lemma~(lem:small-edge)(2) closes immediately. Suppose instead that
 \[
   \min\!\left(p,\; \frac{1}{2\Delta_0}\right) \;\ge\; 200\,\varepsilon^{-2}\ln(e/\varepsilon)\,\ln(e r_0 \Delta_0)\,q,
 \]
@@ -826,20 +650,18 @@ so Proposition~(prop:harris-thinning) with $d_{\mathrm{H}} := \frac{\varepsilon}
   \tau_q(\cF_0) \;\le\; \frac{1 + \varepsilon/6}{(1 - \varepsilon/4)(1 - \varepsilon/3)}\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)} \;<\; \frac{1}{1 - \varepsilon}\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}.
 \]
 
-For the remaining two branches of~(eq:main-cover-eps-hyp) ($3{,}000\,\varepsilon^{-4}(\ln N_{\mathrm{cc}})\ln(e r_0)$ and $6{,}000\,\varepsilon^{-4} X_{\mathrm{cc}}$), assume $p < \lceil 2\varepsilon^{-1}\ln(e/\varepsilon)\rceil r_0 q$, which forces $N_0 \ge r_0 > 211{,}385$ in the global branch and $r_0 > 47{,}034$ in the $X_0$ branch. Here the $\varepsilon^{-4}$ scaling arises as the product of $\varepsilon^{-2}$ from extracting $\rho_0 > \frac{\varepsilon^2}{9} p$ via $F(t) = t^{-1} h_{\cF_0}(t^2)$ and $\varepsilon^{-2}$ from absorbing the $\frac{110\,e^{\delta_M}}{\eta_m L}$ tail of Lemma~(lem:park-pham)(2) at $\eta_m = \Theta(\varepsilon)$ into $O(\varepsilon)$.
+For the remaining two branches of~(eq:main-cover-eps-hyp) ($3{,}000\,\varepsilon^{-4}(\ln N_{\mathrm{cc}})\ln(e r_0)$ and $6{,}000\,\varepsilon^{-4} X_{\mathrm{cc}}$), assume $p < \lceil 2\varepsilon^{-1}\ln(e/\varepsilon)\rceil r_0 q$, which forces $N_0 \ge r_0 > 211{,}385$ in the global branch and $r_0 > 47{,}034$ in the $X_0$ branch. Here the $\varepsilon^{-4}$ scaling arises as the product of $\varepsilon^{-2}$ from extracting $\rho_0 > \frac{\varepsilon^2}{9} p$ via $F(t) = t^{-1} h_{\cF_0}(t^2)$ and $\varepsilon^{-2}$ from absorbing the $\frac{110\,e^{\delta_M}}{\eta_m L}$ tail of Lemma~(lem:park-pham) at $\eta_m = \Theta(\varepsilon)$ into $O(\varepsilon)$.
 
 Set $p_0 := \min(p, 2/3) \in (0, 2/3]$, $u_0 := -\ln(1 - p_0) > 0$, and $t_0 := \sqrt{u_0}$. Keep $\beta = e^{-5/2}$ and $\sigma = \frac{2}{3}$ fixed, and set $\alpha_{\mathrm{cut}} := \frac{\varepsilon}{3}$ (so $\theta_0 := \frac{\varepsilon^2}{9} \le \frac{1}{81} < \frac{1}{8}$ gives $\rho_0 > \theta_0 p$), $d_{\mathrm{sw}} := \frac{\varepsilon}{20}$, $\eta_m := \frac{\varepsilon}{8}$, and $\delta_M := \frac{\varepsilon}{4}$. Applying the 1D Lagrange Mean Value Theorem to $F(t) = t^{-1} h_{\cF_0}(t^2)$ over $[\alpha_{\mathrm{cut}} t_0, t_0]$ yields $\rho_0 \in (\frac{\varepsilon^2}{9} p, p_0) \subset (0, 2/3)$ with $B_{\rho_0}(\cF_0) + \tD(\cF_0, \rho_0) \le \frac{1}{1 - \varepsilon/3}\frac{M_p(\cF_0)}{-\ln(1 - p)}$ and $L := \rho_0 / q$.
 
-If $r_0 \le K_{\mathrm{floor}} := \frac{\sigma}{K_{\mathrm{sr}}} L$, Lemma~(lem:small-edge)(2)(i) ($M(K_{\mathrm{sr}}) < \frac{1}{1 - \varepsilon/4}$) closes immediately. If $M_{\rho_0}(\cF_0) \le \frac{\varepsilon}{4}$, then $\eta_m L \ge 250\ln(e r_0) > 150\ln(e r_0)$ and $\eta_m L > 979\,\varepsilon^{-1}$, so Lemma~(lem:park-pham)(2) yields $\tau_q(\cF_0) < \frac{1}{1 - \varepsilon} q \frac{M_p(\cF_0)}{-\ln(1 - p)}$.
+If $r_0 \le K_{\mathrm{floor}} := \frac{\sigma}{K_{\mathrm{sr}}} L$, Lemma~(lem:small-edge)(2) ($M(K_{\mathrm{sr}}) < \frac{1}{1 - \varepsilon/4}$) closes immediately. If $M_{\rho_0}(\cF_0) \le \frac{\varepsilon}{4}$, then $\eta_m L \ge 250\ln(e r_0) > 150\ln(e r_0)$ and $\eta_m L > 979\,\varepsilon^{-1}$, so Lemma~(lem:park-pham) yields $\tau_q(\cF_0) < \frac{1}{1 - \varepsilon} q \frac{M_p(\cF_0)}{-\ln(1 - p)}$.
 
 Assume $r_0 > K_{\mathrm{floor}}$ and $M_{\rho_0}(\cF_0) > \frac{\varepsilon}{4}$, so $\frac{M_p(\cF_0)}{-\ln(1 - p)} \ge \frac{M_{\rho_0}(\cF_0)}{-\ln(1 - \rho_0)} \ge \frac{\varepsilon}{4\ln 3}$. In the $X_0$ branch, if $\rho_0 < \frac{1}{2\Delta_0}$, Proposition~(prop:harris-thinning) at $\rho_0$ with $(K_{\mathrm{sr}}, d_{\mathrm{sw}})$ (using $L > \frac{1{,}000}{3}\varepsilon^{-2}\ln(e r_0\Delta_0) > \max(180, 6 K_{\mathrm{sr}}, 80\varepsilon^{-1})\ln(e r_0\Delta_0)$) closes directly.
 
 Otherwise ($\rho_0 \ge \frac{1}{2\Delta_0}$ in the $X_0$ branch, or the global branch), put $C_{\mathrm{scale}} := \frac{1}{9\varepsilon^2} \ge 1$, so $d_{\mathrm{sw}} = \frac{\varepsilon}{20} > 9\cdot 10^{-12}\varepsilon^2 = 10^{-12} / C_{\mathrm{scale}} > 10^{-14} / C_{\mathrm{scale}}$.
 
-In the global branch, $\Lambda := \ln N_0 > 12.26$ and $\ln(e r_0) > 13.26$, so $L > 3{,}000\,C_{\mathrm{scale}}\,\Lambda\ln(e r_0)$; combining this with $K_{\mathrm{sr}} < 11\varepsilon^{-1} z$ and $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$ yields
+In the global branch, $\Lambda := \ln N_0 > 12.26$ and $\ln(e r_0) > 13.26$, so $L > 3{,}000\,C_{\mathrm{scale}}\,\Lambda\ln(e r_0)$; combining this with $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$ yields
 \[
-  K_{\mathrm{floor}} \;>\; \frac{2{,}000}{99}\,\frac{\varepsilon^{-1}}{\ln(e/\varepsilon)}\,\Lambda\ln(e r_0)
-  \qquad\text{and}\qquad
   K_{\mathrm{floor}} \;>\; 11\,\varepsilon^{-1/2}\,\Lambda\ln(e r_0) \;>\; \frac{39}{10}\,\Lambda\ln(e r_0).
 \]
 Setting $w := \frac{1}{20} K_{\mathrm{floor}}\Lambda > 1{,}096\,\varepsilon^{-1/2} > 1{,}898$ (so $2\ln(1/\varepsilon) < 4\varepsilon^{-1/2}$ and $\frac{1}{2} w - 2\ln(1/\varepsilon) > 940$), all hypotheses of Proposition~(prop:backward-tree)(a) hold (since $L > 585\,C_{\mathrm{scale}}\,\Lambda\ln(e r_0)$), yielding $\tau_q(\cF_0) \le M(K_{\mathrm{sr}})\,q\,\tPsi_0(\cF_0, \rho_0) + \frac{4 K_{\mathrm{floor}} e^{-w}}{1 - e^{-\Lambda/20}}\,q$, whose additive tail is strictly below
@@ -847,10 +669,8 @@ Setting $w := \frac{1}{20} K_{\mathrm{floor}}\Lambda > 1{,}096\,\varepsilon^{-1/
   15\,w\,e^{-w}\,q \;<\; e^{-940}\varepsilon^2\,q \;<\; 10^{-40}\varepsilon\,q\,\frac{M_p(\cF_0)}{-\ln(1 - p)}.
 \]
 
-In the $X_0$ branch ($X_0 > 11.758$, $\rho_0 \ge \frac{1}{2\Delta_0}$), we have $L > 6{,}000\,C_{\mathrm{scale}}\,X_0$, while $K_{\mathrm{sr}} < 11\varepsilon^{-1} z$ and $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$ yield
+In the $X_0$ branch ($X_0 > 11.758$, $\rho_0 \ge \frac{1}{2\Delta_0}$), we have $L > 6{,}000\,C_{\mathrm{scale}}\,X_0$, while $K_{\mathrm{sr}} < 20\varepsilon^{-3/2}$ yields
 \[
-  K_{\mathrm{floor}} \;>\; \frac{4{,}000}{99}\,\frac{\varepsilon^{-1}}{\ln(e/\varepsilon)}\,X_0
-  \qquad\text{and}\qquad
   K_{\mathrm{floor}} \;>\; 22\,\varepsilon^{-1/2}\,X_0 \;>\; 258\,\varepsilon^{-1/2} \;>\; 12\,X_0.
 \]
 Setting $P_{\mathrm{tail}} := 110 + 2\ln(1/\varepsilon) \ge 105$ obeys $P_{\mathrm{tail}} < 68\varepsilon^{-1/2} < K_{\mathrm{floor}}$ uniformly on $(0, 1/3]$. Since $L > 1{,}800\,C_{\mathrm{scale}}\,X_0$, all hypotheses of Proposition~(prop:backward-tree)(b) hold; in its bound $\tau_q(\cF_0) \le M(K_{\mathrm{sr}})\,q\,\tPsi_0(\cF_0, \rho_0) + 2(\ln 3)\,e^{-P_{\mathrm{tail}}}\,q\,\tPsi_0(\cF_0, \rho_0) + 2\,e^{-P_{\mathrm{tail}}}\,q$, the two $e^{-P_{\mathrm{tail}}} = e^{-110}\varepsilon^2$ residual terms (using $\tPsi_0(\cF_0, \rho_0) < 2\frac{M_p(\cF_0)}{-\ln(1 - p)}$ and $1 \le \frac{4\ln 3}{\varepsilon}\frac{M_p(\cF_0)}{-\ln(1 - p)}$) sum to at most
@@ -865,7 +685,7 @@ Therefore, in both branches,
 establishing~(eq:main-cover-eps-bound). Sharpness of $c_* = 1$ is immediate for singletons $\cF = \{\{v_1\}\}$ and follows for $K_{b, \dots, b}^{(a)}$ ($a \ge 2$) at $q = 1 / b$ from $M_p(K_{b, \dots, b}^{(a)}) = -\ln(1 - (1 - (1 - p)^b)^a) = (1 - o(1)) b(-\ln(1 - p))$ as $p / (q\ln a) \to \infty$ while $\tau_q(K_{b, \dots, b}^{(a)}) = q b = 1$.
 
 ## Spanning \texorpdfstring{$1$
-{1}-Density Universality and Complete \texorpdfstring{$K_r$}{Kr}-Free Classification}
+{1}-Density Universality}
 
 ### Proof of Theorem~(thm:spanning
 (a) via pre-embedding and fragment covers)
@@ -910,344 +730,17 @@ For~(i), every subgraph $F \subseteq H$ with $v := v(F) \ge 2$ and $\Delta(F) \l
 
 For~(ii), if $F \subseteq H$ is bipartite with $v := v(F) \ge 2$ and $\Delta(F) \le \Delta$, then for $2 \le v \le 2\Delta$, Mantel's theorem gives $e(F) \le v^2/4$ and $4\Delta^2(v - 1) - (2\Delta - 1)v^2 = (2\Delta - v)((2\Delta - 1)v - 2\Delta) \ge 0$ yields $\frac{e(F)}{v - 1} \le \frac{\Delta^2}{2\Delta - 1}$; for $v \ge 2\Delta$, $\frac{e(F)}{v - 1} \le \frac{\Delta v}{2(v - 1)} \le \frac{\Delta^2}{2\Delta - 1}$. Applying Theorem~(thm:spanning)(a) at $\lambda = \frac{\Delta^2}{2\Delta - 1}$ and~(eq:first-moment) to $F = K_{\Delta, \Delta}$ proves~(ii).
 
-### Complete exact \texorpdfstring{$K_r$
-{Kr}-free \texorpdfstring{$1$}{1}-density classification}
+## Spread Large Deviations and Component-Localized Containers
 
-Fix integers $r \ge 3$ ($s := r - 1 \ge 2$) and $\Delta \ge 2$. Writing $v = s q_v + a$ ($q_v \ge 0$, $0 \le a \le s - 1$), the $s$-partite Tur\'an graph $T(v, s)$ satisfies $t_s(v) = \frac{(s - 1) v^2 - a(s - a)}{2 s}$ and $t_s(v + 1) - t_s(v) = v - q_v = \frac{(s - 1) v + a}{s}$.
-
-Tur\'an's theorem and handshaking yield the upper bound $\lamKr(r, \Delta) \le\allowbreak \lamTur(r, \Delta)$. Attaining $\lamTur(r, \Delta)$ at $v_{\mathrm{T}} := v_{\mathrm{T}}(r, \Delta)$ requires a $\Delta$-regular $K_r$-free graph on $v_{\mathrm{T}}$ vertices whose complement is $(v_{\mathrm{T}} - 1 - \Delta)$-regular with independence number at most $s$. Across all $(r, \Delta)$ outside the exceptional family $\cE$ of~(eq:exceptional-set), explicit complement and $s$-partite constructions achieve $\lamTur(r, \Delta)$. Precisely on $\cE$, closed-neighborhood pigeonhole on the complement forces a $q$-regular triangle-free graph on $2q + 1$ vertices ($q = 2m \ge 4$), which is impossible for $q \ge 3$ (Figure~(fig:kr-lattice)).
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[scale=0.62, >=Stealth]
-  \draw[->] (2.3,1.5) -- (8.0,1.5) node[right, font=\footnotesize] {$r$};
-  \draw[->] (2.3,1.5) -- (2.3,16.8) node[above, font=\footnotesize] {$\Delta$};
-  \foreach \r in {3,4,5,6,7} {
-    \draw[gray!25, very thin] (\r,2) -- (\r,16);
-    \node[below, font=\scriptsize] at (\r,1.5) {$\r$};
-  }
-  \foreach \d in {2,4,6,8,10,12,14,16} {
-    \draw[gray!25, very thin] (3,\d) -- (7,\d);
-    \node[left, font=\scriptsize] at (2.3,\d) {$\d$};
-  }
-  
-  \foreach \r in {3,4,5,6,7} {
-    \foreach \d in {2,...,16} {
-      \fill[blue!45!black] (\r,\d) circle (2.2pt);
-    }
-  }
-  
-  \draw[red!70!black, dashed, thick] (4,9) -- (5,14) -- (5.4,16);
-  
-  \draw[red!70!black, dotted, thick] (4,13) -- (4.43,16);
-  
-  \foreach \pt in {(4,9),(4,13),(5,14)} {
-    \fill[red!75!black] \pt circle (4.2pt);
-    \draw[red!75!black, thick] \pt circle (6.5pt);
-  }
-  
-  \draw[red!65!black, thin] (5.16,14.18) -- (5.45,14.5) -- (7.7,14.5);
-  \node[right, font=\scriptsize, red!70!black] at (7.7,14.5) {$(5,14)\;(m=2)$};
-  \draw[red!65!black, thin] (4.16,12.82) -- (4.45,12.5) -- (7.7,12.5);
-  \node[right, font=\scriptsize, red!70!black] at (7.7,12.5) {$(4,13)\;(m=3)$};
-  \draw[red!65!black, thin] (4.16,9.18) -- (4.45,9.5) -- (7.7,9.5);
-  \node[right, font=\scriptsize, red!70!black] at (7.7,9.5) {$(4,9):\ \frac{24}{5} < \frac{63}{13}$};
-
-  
-  \fill[blue!45!black] (8.0,7.5) circle (2.5pt);
-  \node[right, font=\footnotesize] at (8.3,7.5) {$\lamKr(r,\Delta) = \lamTur(r,\Delta)$};
-  \fill[red!75!black] (8.0,6.0) circle (4pt);
-  \draw[red!75!black, thick] (8.0,6.0) circle (6pt);
-  \node[right, font=\footnotesize] at (8.3,6.0) {$(r,\Delta) \in \cE$: strict gap $\lamKr < \lamTur$};
-  \node[right, font=\scriptsize, text width=6.1cm, align=left] at (7.9,3.8) {Rays $\Delta = (r-2)(2m+1)-1$ ($m \ge 2$, $r \ge 4$): complement residual $G'$ forces an infeasible $q$-regular triangle-free $(2q+1)$-vertex subgraph $H' = \overline{G'}$ ($q = 2m \ge 4$).};
-\end{tikzpicture}
-\caption{The $(r, \Delta)$ lattice of exact $K_r$-free bounded-degree $1$-densities (Theorem~(thm:spanning)(b)(iii)). Filled blue dots attain the Tur\'an ceiling $\lamTur(r, \Delta)$; circled red dots mark the exact exceptional family $\cE$ of~(eq:exceptional-set), beginning at $(4, 9)$.}
-\end{figure}
-
-**Proof (Proof of Theorem~(thm:spanning)(b)(iii)).** 
-We first establish monotonicity of the Tur\'an density ratio $t_s(v)/(v - 1)$ for $v \ge 2$. Writing $v = s q_v + a$ ($0 \le a \le s - 1$), expanding gives
-\begin{equation}
-  2s\bigl[t_s(v + 1)(v - 1) - t_s(v) v\bigr] \;=\; v\bigl[(s - 1)(v - 2) + 2a\bigr] + a(s - a - 2).
-\end{equation}
-The right-hand side of~(eq:turan-mono) is nonnegative for $0 \le a \le s - 2$ and equals $(s - 1)(v^2 - 1) > 0$ for $a = s - 1$. Thus $\frac{t_s(v + 1)}{v} \ge \frac{t_s(v)}{v - 1}$ for all $v \ge 2$, strictly when $a = s - 1$.
-
-Next we identify the unique maximizer $v_{\mathrm{T}}(r, \Delta)$ and closed form for $\lamTur(r, \Delta)$. Set $g(v) := \frac{\min(t_s(v), \lfloor \Delta v / 2 \rfloor)}{v - 1}$ and $v_0 := \lceil \frac{s\Delta}{s - 1} \rceil$. Always $2 \mid \Delta v_{\mathrm{T}}$ (if $2 \nmid \Delta v_0$, both $\Delta$ and $v_0$ are odd, so $v_{\mathrm{T}} = v_0 + 1$ is even).
-
-If $\Delta \le s - 1$, then $v_{\mathrm{T}} = v_0 = \Delta + 1$ with $t_s(\Delta + 1) = \binom{\Delta + 1}{2} = \frac{\Delta(\Delta + 1)}{2}$, and $g(v) < \frac{\Delta + 1}{2} = g(v_{\mathrm{T}})$ for every $v \neq \Delta + 1$. If $\Delta \ge s$ and $(s - 1) \mid \Delta$, write $\Delta = (s - 1)q$ ($q \ge 2$); then $v_{\mathrm{T}} = v_0 = s q$ (since $2 \mid s(s - 1)$), $T(s q, s)$ is $\Delta$-regular, and~(eq:turan-mono) (strict at $s q - 1$) together with $\frac{\Delta v}{2(v - 1)} < g(s q)$ for $v > s q$ shows $v_{\mathrm{T}} = s q$ is the strict unique maximizer.
-
-In the remaining case $\Delta \ge s$ with $(s - 1) \nmid \Delta$, we have $s \ge 3$ and $\Delta = (s - 1)q + b$ ($q \ge 1$, $1 \le b \le s - 2$). Put $k := s - 1 - b \in \{1, \dots, s - 2\}$, so $\Delta = (s - 1)(q + 1) - k$, $v_- := s q + b = \Delta + q$, and $v_0 = v_- + 1 = s(q + 1) - k = \Delta + q + 1 > \Delta$. In $T(v_0, s)$ ($b + 1$ parts of size $q + 1$ and $k$ parts of size $q$), $2 t_s(v_0) = \Delta v_0 + k q > \Delta v_0$, and for $v \ge v_0$, $t_s(v + 1) - t_s(v) \ge v_0 - q = \Delta + 1 > \lfloor \Delta(v + 1)/2 \rfloor - \lfloor \Delta v / 2 \rfloor$, so $g(v) = \frac{\lfloor \Delta v / 2 \rfloor}{v - 1}$ for all $v \ge v_0$.
-
-If $2 \nmid \Delta v_0$, then $\frac{\Delta(v_0 + 1)}{2 v_0} - \frac{\Delta v_0 - 1}{2(v_0 - 1)} = \frac{v_0 - \Delta}{2 v_0(v_0 - 1)} > 0$; for $v > v_{\mathrm{T}}$, $g(v) < g(v_{\mathrm{T}})$. On $2 \le v \le v_-$,~(eq:turan-mono) gives $g(v) \le \frac{t_s(v_-)}{v_- - 1}$ with $2 t_s(v_-) = \Delta v_- - b(q + 1)$ ($b(q + 1) \ge 2$). Since $v_- > \Delta$, both differences
-\[
-  \frac{\Delta(v_- + 1)}{v_-} - \frac{2 t_s(v_-)}{v_- - 1} = \frac{b(q + 1)v_- - \Delta}{v_-(v_- - 1)},
-  \qquad
-  \frac{\Delta(v_- + 2)}{v_- + 1} - \frac{2 t_s(v_-)}{v_- - 1} = \frac{b(q + 1)(v_- + 1) - 2\Delta}{(v_- + 1)(v_- - 1)}
-\]
-are strictly positive. Hence $v_{\mathrm{T}}$ is the strict unique maximizer of $g$, and $v_{\mathrm{T}} \ge \frac{s\Delta}{s - 1}$ gives $\lamTur(r, \Delta) = \frac{\Delta v_{\mathrm{T}}}{2(v_{\mathrm{T}} - 1)} \le \frac{s\Delta^2}{2(s\Delta - s + 1)}$.
-
-We now construct explicit $\Delta$-regular $K_r$-free graphs attaining $\lamTur(r, \Delta)$ for every $(r, \Delta) \notin \cE$. A $v$-vertex graph $F$ is $K_r$-free and $\Delta$-regular if and only if $G := \overline{F}$ is $(v - 1 - \Delta)$-regular with $\alpha(G) \le s$. Note that any balanced complete $p$-partite graph $K_{L, \dots, L}$ ($p \ge 2$ parts of size $L$, $2 \mid p L$) admits a $1$-factor: pair the parts with perfect matchings when $2 \mid p$, and when $2 \nmid p$ ($p \ge 3$, $2 \mid L$), split three parts into halves of size $L/2$ in a $3$-cycle of matchings and pair the remaining $p - 3$ parts.
-
-When $\Delta \le s - 1$, take $F = K_{\Delta + 1}$; when $(s - 1) \mid \Delta$, take $F = T(s q, s)$ (covering all $r = 3$). In the remaining case $\Delta = (s - 1)(q + 1) - k$ ($q \ge 1$, $1 \le k \le s - 2$), we have $v_0 - \Delta = q + 1$: if $2 \mid q$, then $2 \mid \Delta v_0$ ($v_{\mathrm{T}} = v_0$, complement degree $d' = q$); if $2 \nmid q$, then $\Delta \equiv v_0 \equiv k \pmod 2$, so $v_{\mathrm{T}} = v_0$ and $d' = q$ when $2 \mid k$, whereas $v_{\mathrm{T}} = v_0 + 1 = s(q + 1) - (k - 1)$ when $2 \nmid k$.
-
-We exhaust the five subcases outside $\cE$. When $q = 1$: if $2 \mid k$, take $G = \frac{v_0}{2} K_2$ ($1$-regular, $\alpha = s - k/2 < s$); if $2 \nmid k$, then $v_{\mathrm{T}} = 2s - (k - 1) \ge 6$ is even ($d' = 2$), so take $G = C_{v_{\mathrm{T}}}$ ($\alpha = s - \frac{k - 1}{2} \le s$). When $q = 2$, $v_{\mathrm{T}} = v_0 = 3s - k$ and $d' = 2$; take $G = (s - k) C_3 \sqcup C_{2k}$ if $k \ge 2$, or $G = (s - 2) C_3 \sqcup C_5$ if $k = 1$ ($\alpha = s$, giving $\overline{C_5 \sqcup C_3}$ at $(4, 5)$).
-
-When $q \ge 3$ and $2 \mid k$ ($k = 2\ell$, $1 \le \ell \le \lfloor (s - 2)/2 \rfloor$), we have $v_{\mathrm{T}} = v_0 = s(q + 1) - 2\ell$ and $d' = q$. For a perfect matching $M$ of $K_{q, q}$, $H_2 := \overline{K_{q, q} - M}$ is $q$-regular on $2q$ vertices with $\alpha(H_2) = \omega(K_{q, q} - M) = 2$; take $G = (s - 2\ell) K_{q + 1} \sqcup \ell H_2$ ($s - 2\ell \ge 2$, $\alpha = s$).
-
-When $q \ge 3$ is odd and $2 \nmid k$ ($t := k - 1 \in \{0, 2, \dots, s - 3\}$ even), we have $v_{\mathrm{T}} = v_0 + 1 = s(q + 1) - t$. In $T(v_{\mathrm{T}}, s)$, $s - t \ge 3$ parts have even size $q + 1$ (degree $\Delta + 1$) and $t$ parts have size $q \ge 3$ (degree $\Delta + 2$); delete a $1$-factor across the $s - t$ large parts and a $2q$-cycle between each of the $t/2$ pairs of small parts to obtain a $\Delta$-regular $s$-partite $F \subseteq T(v_{\mathrm{T}}, s)$.
-
-When $q \ge 4$ is even and $k \ge 3$ is odd ($k = 3 + 2\ell$, $s \ge 5$), we have $v_{\mathrm{T}} = v_0 = s(q + 1) - 3 - 2\ell$ and $d' = q$. Deleting a $1$-factor $M_3$ from $K_{q, q, q}$ ($2 \mid q$) yields a $(2q - 1)$-regular $3$-partite $F_3$, so $H_3 := \overline{F_3}$ is $q$-regular on $3q$ vertices with $\alpha(H_3) \le 3$; take $G = (s - 3 - 2\ell) K_{q + 1} \sqcup H_3 \sqcup \ell H_2$ ($\alpha \le s$). These five subcases exhaust every $(r, \Delta) \notin \cE$; the sole remaining pairs have $q = 2m \ge 4$ even and $k = 1$, which is precisely $\cE$.
-
-Next we prove that for every $(r, \Delta) \in \cE$ ($s \ge 3$, $q = 2m \ge 4$, $\Delta = (s - 1)(q + 1) - 1$, $v_{\mathrm{T}} = v_0 = s(q + 1) - 1$), every $K_r$-free graph $F$ on $v_0$ vertices with $\Delta(F) \le \Delta$ obeys
-\begin{equation}
-  e(F) \;\le\; \frac{\Delta v_0}{2} - 1.
-\end{equation}
-Suppose for contradiction that $e(F) = \frac{\Delta v_0}{2}$. By handshaking, $F$ is $\Delta$-regular, so $G := \overline{F}$ is $q$-regular on $s(q + 1) - 1$ vertices with $\alpha(G) \le s$.
-
-Let $I = \{x_1, \dots, x_t\}$ be a maximum independent set of $G$ ($t = \alpha(G) \le s$), and set $B_i := \{x_i\} \cup N_G(x_i)$ ($|B_i| = q + 1$). Maximality of $I$ implies $V(G) = \bigcup_{i=1}^t B_i$, forcing $t = s$ and $\sum_{i=1}^s |B_i| = |V(G)| + 1$. After relabeling, $B_3, \dots, B_s$ are pairwise disjoint and disjoint from $B_1 \cup B_2$. Since $\alpha(G) = s$, no two vertices of $N_G(x_i)$ ($i \ge 3$) can be nonadjacent, so each $B_i \cong K_{q + 1}$ ($i \ge 3$) is a $q$-regular component of $G$. Deleting $B_3 \sqcup \dots \sqcup B_s$ leaves a $q$-regular graph $G'$ on $2q + 1$ vertices with $\alpha(G') \le 2$, so $H' := \overline{G'}$ is a $q$-regular triangle-free graph on $2q + 1$ vertices.
-
-Pick any edge $a b \in E(H')$. Triangle-freeness makes $N_{H'}(a)$ and $N_{H'}(b)$ disjoint independent $q$-sets, leaving $\{z\} = V(H') \setminus (N_{H'}(a) \sqcup N_{H'}(b))$. Putting $U_a := N_{H'}(a) \setminus \{b\}$ and $U_b := N_{H'}(b) \setminus \{a\}$ (each of size $q - 1$), all $q$ neighbors of $z$ lie in $U_a \sqcup U_b$, so $d_a := |N_{H'}(z) \cap U_a| \ge 1$ and $d_b := |N_{H'}(z) \cap U_b| \ge 1$ satisfy $d_a + d_b = q$. Any $u^* \in N_{H'}(z) \cap U_a$ avoids $N_{H'}(a)$ (triangle-free with $a$) and $N_{H'}(z) \cap U_b$ (triangle-free with $z$), so its $q - 2$ neighbors outside $\{a, z\}$ lie in $U_b \setminus N_{H'}(z)$, forcing $q - 2 \le (q - 1) - d_b$ and hence $d_b \le 1$. Symmetrically $d_a \le 1$, giving $q = d_a + d_b \le 2$, contradicting $q \ge 4$ and proving~(eq:kr-exceptional-drop).
-
-Finally, we determine the exact closed form, unique maximizer $v^*$, and explicit attainment on $\cE$. Fix $(r, \Delta) \in \cE$ ($s \ge 3$, $m \ge 2$, $\Delta = (s - 1)(2m + 1) - 1$, $v_0 = s(2m + 1) - 1$, $v_- = v_0 - 1$). Here $v^* = s(2m + 1) = v_0 + 1$ if $2 \mid s$ ($2 \mid \Delta$) and $v^* = s(2m + 1) + 1 = v_0 + 2$ if $2 \nmid s$ ($2 \nmid \Delta(v_0 + 1)$), with $2 \mid \Delta v^*$ and $v^* \le 2\Delta$. For $v > v^*$, $\frac{\lfloor \Delta v / 2 \rfloor}{v - 1} < \frac{\Delta v^*}{2(v^* - 1)}$. When $2 \nmid s$, at $v = v_0 + 1$ we have $\frac{\Delta(v_0 + 2)}{2(v_0 + 1)} - \frac{\Delta(v_0 + 1) - 1}{2 v_0} = \frac{2m + 2}{2 v_0(v_0 + 1)} > 0$. At $v = v_0$,~(eq:kr-exceptional-drop) gives $e(F) \le \frac{\Delta v_0 - 2}{2}$ and
-\[
-  \frac{\Delta v^*}{2(v^* - 1)} - \frac{\Delta v_0 - 2}{2(v_0 - 1)} \;\ge\; \frac{\Delta(v_0 + 2)}{2(v_0 + 1)} - \frac{\Delta v_0 - 2}{2(v_0 - 1)} \;=\; \frac{2m + 2}{(v_0 + 1)(v_0 - 1)} \;>\; 0.
-\]
-On $2 \le v \le v_-$,~(eq:turan-mono) gives $\frac{e(F)}{v - 1} \le \frac{t_s(v_-)}{v_- - 1}$ with $2 t_s(v_-) = \Delta v_- - (s - 2)(2m + 1)$, and
-\begin{align*}
-  2(v_- - 1)(v_- + 2)\left(\frac{\Delta(v_- + 3)}{2(v_- + 2)} - \frac{t_s(v_-)}{v_- - 1}\right)
-  &\;=\; (s - 2)s(2m + 1)^2 - 3\Delta \\*
-  &\;\ge\; 3(2m + 1)^2 - 3(4m + 1) \;=\; 12 m^2 \;>\; 0.
-\end{align*}
-
-For attainment on $\cE$: if $2 \mid s$, delete a $1$-factor from $T(s(2m + 1), s)$; if $2 \nmid s$, $T(s(2m + 1) + 1, s)$ has one part $A = \{a_0, \dots, a_{2m + 1}\}$ of degree $\Delta + 1$ and $(s - 1)/2$ pairs $(B_t, C_t)$ of size $2m + 1$ and degree $\Delta + 2$; write $B_1 = \{b_0, \dots, b_{2m}\}$ and $C_1 = \{c_0, \dots, c_{2m}\}$. Deleting the $5m + 3$ edges
-\begin{align*}
-  &\{a_i b_i,\, a_{m + 1 + i} c_i,\, b_i c_i : 0 \le i \le m\} \\
-  &\qquad\sqcup \{b_{m + 1 + j} c_{m + 1 + j},\, b_{m + 1 + j} c_{m + 1 + ((j + 1) \bmod m)} : 0 \le j \le m - 1\}
-\end{align*}
-(simple because $m \ge 2$) from $(A, B_1, C_1)$ together with a $(4m + 2)$-cycle between each pair $(B_t, C_t)$ ($t \ge 2$) produces a $\Delta$-regular $s$-partite graph $F_{r, \Delta}^*$ on $v^*$ vertices, establishing~(eq:kr-free-bounds). Checking~(eq:k4-closed-form) at $r = 4$ ($s = 3$) and applying Theorem~(thm:spanning)(a) and~(eq:first-moment) to $F_{r, \Delta}^*$ completes the proof.
-
-## Self-Contained Rainbow and Uncoloured Hypergraph Universality
-
-This section proves Corollary~(cor:hypergraph-univ) completely from first principles on top of Theorem~(thm:main-cover)(a). To handle all palette sizes $Q \ge Q_0$ simultaneously and reduce randomly coloured avoidance to independent product sampling on $\binom{U}{k} \times [Q_0]$, Subsection~(subsec:hybrid-palette) combines palette-folding, continuous birthday separation, and fibrewise Bernoulli domination. Subsection~(subsec:master-cover) then lower-bounds $\tau_{q_{\mathrm{col}}}$ for the rainbow copy hypergraph $\cF_{H, Q}^{\rbw}(V_{\mathrm{host}})$ (Theorem~(thm:master-cover)) via a two-space product swap-bijection local lemma proved in Subsection~(subsec:prod-swap), where $\Omega := \Inj(U_1, V_1) \times \Inj(U_2, V_2)$ models simultaneous vertex embeddings $V(H) \hookrightarrow V'$ and rainbow edge-colourings $E(H) \hookrightarrow P'$ after deleting heavy vertices and colours. Finally, Subsection~(subsec:lambda-max-univ) pairs Theorem~(thm:master-cover) with Theorem~(thm:main-cover)(a) and exact bounded-degree $1$-density maxima (Theorem~(thm:lambda-max)) to establish Corollary~(cor:hypergraph-univ).
-
-### Product swap-bijection injection local lemma
-
-Let $U_1, V_1, U_2, V_2$ be finite sets with $|U_1| \le |V_1|$ and $|U_2| \le |V_2|$, and endow $\Omega := \Inj(U_1, V_1) \times \Inj(U_2, V_2)$ with the uniform probability measure. Given a finite index set $I$ and injections $g_{1, i} : U_{1, i} \hookrightarrow V_1$ ($U_{1, i} \subseteq U_1$) and $g_{2, i} : U_{2, i} \hookrightarrow V_2$ ($U_{2, i} \subseteq U_2$) for $i \in I$, put $A_i := \{(\phi_1, \phi_2) \in \Omega : \phi_1|_{U_{1, i}} = g_{1, i},\; \phi_2|_{U_{2, i}} = g_{2, i}\}$. Write $i \sim j$ ($i \neq j$) if $(U_{1, i} \cap U_{1, j}) \cup (g_{1, i}(U_{1, i}) \cap g_{1, j}(U_{1, j})) \cup (U_{2, i} \cap U_{2, j}) \cup (g_{2, i}(U_{2, i}) \cap g_{2, j}(U_{2, j})) \neq \emptyset$, and set $\Gamma(i) := \{j \in I \setminus \{i\} : i \sim j\}$.
-
-**Lemma (Product swap-bijection negative dependency).** 
-For every $i \in I$ and $S \subseteq I \setminus (\{i\} \cup \Gamma(i))$, letting $E_S := \bigcap_{j \in S} A_j^c$, we have $\Prb(A_i \mid E_S) \le \Prb(A_i)$ whenever $\Prb(E_S) > 0$. Consequently, by the asymmetric lopsided Lov\'asz local lemma of Erd\H{o}s and Spencer~\cite{ES91} (cf.\ Lu and Sz\'ekely~\cite{LSz07}), whenever $x_i \in [0, 1)$ ($i \in I$) satisfy $\Prb(A_i) \le x_i \prod_{j \in \Gamma(i)}(1 - x_j)$ for all $i \in I$, we have $\Prb\bigl(\bigcap_{i \in I} A_i^c\bigr) \ge \prod_{i \in I}(1 - x_i) > 0$.
-
-**Proof.** 
-Partition $\Omega$ into equal-sized fibres $F_{h_1, h_2} := \{(\phi_1, \phi_2) \in \Omega : \phi_1|_{U_{1, i}} = h_1,\; \phi_2|_{U_{2, i}} = h_2\}$ indexed by $(h_1, h_2) \in \Inj(U_{1, i}, V_1) \times \Inj(U_{2, i}, V_2)$ ($|F_{h_1, h_2}| = |A_i|$, $F_{g_{1, i}, g_{2, i}} = A_i$).
-
-Fix $(h_1, h_2)$. For each $s \in \{1, 2\}$, set $R_{s, 0} := g_{s, i}(U_{s, i})$ and $R_{s, 1} := h_s(U_{s, i})$, pick a bijection $\tau_s : R_{s, 1} \setminus R_{s, 0} \xrightarrow{\sim} R_{s, 0} \setminus R_{s, 1}$, define $\sigma_s : V_s \setminus R_{s, 0} \to V_s \setminus R_{s, 1}$ by $\sigma_s := \tau_s$ on $R_{s, 1} \setminus R_{s, 0}$ and $\mathrm{id}$ on $V_s \setminus (R_{s, 0} \cup R_{s, 1})$, and set $\Phi_s(\phi_s)|_{U_{s, i}} := h_s$ and $\Phi_s(\phi_s)|_{U_s \setminus U_{s, i}} := \sigma_s \circ (\phi_s|_{U_s \setminus U_{s, i}})$. Then $\Phi(\phi_1, \phi_2) := (\Phi_1(\phi_1), \Phi_2(\phi_2))$ is a bijection $F_{g_{1, i}, g_{2, i}} \xrightarrow{\sim} F_{h_1, h_2}$.
-
-If $(\phi_1, \phi_2) \in F_{g_{1, i}, g_{2, i}} \cap E_S$ and $\Phi(\phi_1, \phi_2) \in A_j$ for some $j \in S$, then for $s \in \{1, 2\}$ and $u \in U_{s, j}$ ($U_{s, j} \cap U_{s, i} = \emptyset$, $g_{s, j}(U_{s, j}) \cap R_{s, 0} = \emptyset$), the relation $\sigma_s(\phi_s(u)) = g_{s, j}(u) \notin R_{s, 0} \supseteq \sigma_s(R_{s, 1} \setminus R_{s, 0})$ forces $\phi_s(u) \in V_s \setminus (R_{s, 0} \cup R_{s, 1})$ and $\phi_s(u) = g_{s, j}(u)$, so $(\phi_1, \phi_2) \in A_j$, a contradiction. Summing $|A_i \cap E_S| \le |F_{h_1, h_2} \cap E_S|$ over $(h_1, h_2)$ gives $|A_i \cap E_S|\cdot|\Omega| \le |A_i|\cdot|E_S|$.
-
-### Fibrewise hybrid Bernoulli domination, palette-folding, and birthday separation
-
-To apply Theorem~(thm:main-cover) to randomly coloured $k$-graphs, we must pass from the mutually exclusive colour choices on each edge $e \in E_0$ to an independent product-Bernoulli measure on $E_0 \times [Q]$; because every rainbow copy uses at most one colour per edge, Bernoulli's inequality dominates the avoidance probability in one step. To cover all infinitely many palette sizes $Q \ge Q_0$ simultaneously without losing a $Q$-dependent factor, we fold $Q \in [Q_0, Q_*]$ down to $Q_0$ and separate all $Q \ge Q_*$ simultaneously via continuous uniform labels.
-
-**Lemma (Single-valued fibrewise hybrid Bernoulli domination).** 
-Let $E_0$ be a finite set, $Q \ge 1$ an integer, $p \in [0, 1]$, and $\cF \subseteq 2^{E_0 \times [Q]} \setminus \{\emptyset\}$ be single-valued on $E_0$ ($|F \cap (\{e\} \times [Q])| \le 1$ for all $F \in \cF$ and $e \in E_0$). For independent $G \sim \pi_p^{E_0}$ and $\chi_Q \sim \Unif([Q])^{E_0}$, set $R_{\mathrm{real}} := \{(e, \chi_Q(e)) : e \in G\}$ and let $R_{\mathrm{ind}} \sim \pi_{p/Q}^{E_0 \times [Q]}$. Then $\Prb(R_{\mathrm{real}} \in \cI(\cF)) \le \Prb(R_{\mathrm{ind}} \in \cI(\cF))$.
-
-**Proof.** 
-Enumerate $E_0 = \{e_1, \dots, e_m\}$. For $0 \le \ell \le m$, let $R^{(\ell)} := \bigsqcup_{j=1}^m (\{e_j\} \times R_j^{(\ell)})$ have independent fibres where $R_j^{(\ell)}$ ($j \le \ell$) is $\emptyset$ with probability $1 - p$ and $\{c\}$ with probability $p / Q$ ($c \in [Q]$), while $R_j^{(\ell)} \sim \pi_{p/Q}^{[Q]}$ ($j > \ell$), so $R^{(m)} \stackrel{d}{=} R_{\mathrm{real}}$ and $R^{(0)} \stackrel{d}{=} R_{\mathrm{ind}}$.
-
-Fix $\ell \in \{1, \dots, m\}$, couple $R^{(\ell)}$ and $R^{(\ell - 1)}$ on $R_{-\ell} := \bigsqcup_{j \neq \ell} (\{e_j\} \times R_j^{(\ell)})$, and condition on $R_{-\ell} = W$. If $W \notin \cI(\cF)$, both conditional probabilities are $0$.
-
-If $W \in \cI(\cF)$, let $C_*(W)$ be the set of colours $c \in [Q]$ for which some $F \in \cF$ satisfies $(e_\ell, c) \in F$ and $F \setminus \{(e_\ell, c)\} \subseteq W$. Single-valuedness on $\{e_\ell\}$ implies that for every $S \subseteq [Q]$, $W \cup (\{e_\ell\} \times S) \in \cI(\cF)$ holds if and only if $S \cap C_*(W) = \emptyset$. Putting $a := |C_*(W)|$ and $x := p / Q \in [0, 1]$, Bernoulli's inequality $1 - a x \le (1 - x)^a$ yields
-\[
-  \Prb\bigl(R^{(\ell)} \in \cI(\cF) \mid R_{-\ell} = W\bigr) \;=\; 1 - a x \;\le\; (1 - x)^a \;=\; \Prb\bigl(R^{(\ell - 1)} \in \cI(\cF) \mid R_{-\ell} = W\bigr).
-\]
-Averaging over $W$ and telescoping over $\ell = 1, \dots, m$ completes the proof.
-
-**Lemma (Palette-folding reduction and global birthday separation).** \hfill
-
-- \textup{(Palette-folding.)} Let $E_0$ be a finite set, $p \in (0, 1]$, and $Q \ge Q_0 \ge 1$ be integers. For independent $G \sim \pi_p^{E_0}$ and $\chi_Q \sim \Unif([Q])^{E_0}$, set $a := \lfloor Q / Q_0 \rfloor \ge 1$, $p' := \frac{a Q_0}{Q} p \in (p / 2, p]$, $G_{\mathrm{trim}} := \{e \in G : \chi_Q(e) \le a Q_0\}$, and $\widetilde{\chi}_{Q_0}(e) := \lceil \chi_Q(e) / a \rceil \in [Q_0]$ for $e \in G_{\mathrm{trim}}$. Then $(G_{\mathrm{trim}}, \widetilde{\chi}_{Q_0})$ has the exact law of $\pi_{p'}^{E_0}$ with an independent $\Unif([Q_0])$-colouring, and every $\widetilde{\chi}_{Q_0}$-rainbow subset of $G_{\mathrm{trim}}$ is a $\chi_Q$-rainbow subset of $G$.
-
-- \textup{(Global birthday separation.)} For i.i.d.\ $U_e \sim \Unif((0, 1])$ ($e \in \binom{[n]}{k}$) with $\chi_Q(e) := \lceil Q U_e \rceil$ and any integer $Q_* \ge 1$, the event $\cE_{\mathrm{sep}}(Q_*)$ that $|U_e - U_{e'}| \ge 1 / Q_*$ for all distinct $e, e' \in \binom{[n]}{k}$ obeys $\Prb(\cE_{\mathrm{sep}}(Q_*)^c) < n^{2k} / Q_*$, and on $\cE_{\mathrm{sep}}(Q_*)$ the colouring $\chi_Q$ is injective on $\binom{[n]}{k}$ for every integer $Q \ge Q_*$ simultaneously.
-
-**Proof.** 
-For~(1), writing $Q = a Q_0 + b$ ($0 \le b < Q_0 \le a Q_0$) gives $\frac{a Q_0}{Q} > \frac{1}{2}$, $\Prb(e \notin G_{\mathrm{trim}}) = (1 - p) + p\frac{b}{Q} = 1 - p'$, and $\Prb(e \in G_{\mathrm{trim}},\, \widetilde{\chi}_{Q_0}(e) = c) = p\frac{a}{Q} = \frac{p'}{Q_0}$ independently across $e \in E_0$, while $\widetilde{\chi}_{Q_0}(e_1) \neq \widetilde{\chi}_{Q_0}(e_2)$ implies $\chi_Q(e_1) \neq \chi_Q(e_2)$. For~(2), i.i.d.\ $U, V \sim \Unif((0, 1])$ satisfy $\Prb(|U - V| < 1/Q_*) = 1 - (1 - 1/Q_*)^2 < 2/Q_*$; union-bounding over $\binom{\binom{n}{k}}{2} < \frac{1}{2} n^{2k}$ pairs gives $\Prb(\cE_{\mathrm{sep}}(Q_*)^c) < n^{2k} / Q_*$, and for $Q \ge Q_*$, $\chi_Q(e) = \chi_Q(e') = c$ forces $|U_e - U_{e'}| < 1/Q \le 1/Q_*$.
-
-### Sharpened \texorpdfstring{$4^k$
-{4\string^k}-base master rainbow almost-spanning \texorpdfstring{$k$}{k}-graph cover lemma}
-
-Note why Theorem~(thm:master-cover) requires colour slack $Q \ge (1 + \delta_{\mathrm{col}}) e(H)$: when $Q = e(H)$, every rainbow copy of $H$ must use colour $1$ on some edge, so the singleton cover $\{\{(e, 1)\} : e \in \binom{V_{\mathrm{host}}}{k}\}$ has weight $\binom{\tilde{n}}{k}\,q / e(H)$, collapsing $\tau_{q/Q}$ by $\Theta(e(H)) = \Theta(\tilde{n})$ relative to the single-edge scale $m = \tilde{n}^k q$ (and in particular at $m = \tilde{n}$ for a $k$-matching with $e(H) = \Theta(\tilde{n})$ and $q \asymp \tilde{n}^{-(k - 1)}$, collapsing $\tau_{q/Q}$ from $\Omega(\tilde{n})$ to $O(1)$). With colour slack $\eta_{\mathrm{col}} > 0$, deleting heavy host vertices and heavy colours simultaneously leaves room to apply Lemma~(lem:prod-swap) (with the lopsided local lemma) using symmetric $(6/5)^{v + e}$ weights, cutting the exponential base to $4^k$.
-
-**Lemma (Vertex-rooted and edge-rooted embedding counts).** 
-Let $k \ge 2$ and $\Delta \ge 1$ be integers, let $H$ be a $k$-graph with $\Delta(H) \le \Delta$, and let $C$ be a $k$-graph without isolated vertices having $e(C) = t \ge 1$ edges and $u(C) = u \ge 1$ connected components (in its $2$-section). Let $\Emb(C, H)$ be the set of injective homomorphisms $\theta : V(C) \hookrightarrow V(H)$ ($\theta(e) \in E(H)$ for all $e \in E(C)$). Then:
-
-- $|\Emb(C, H)| \le v(H)^u (\Delta(k - 1)!)^t$, and for any $w \in V(C)$ and $z \in V(H)$, $|\{\theta \in \Emb(C, H) : \theta(w) = z\}| \le v(H)^{u - 1}(\Delta(k - 1)!)^t$.
-
-- For any $f_0 \in E(C)$ and $e_0 \in E(H)$, $|\{\theta \in \Emb(C, H) : \theta(f_0) = e_0\}| \le \frac{k}{\Delta}\,v(H)^{u - 1}(\Delta(k - 1)!)^t$; consequently, $|\Emb(C, H)| \le \frac{k}{\Delta}\,e(H)\,v(H)^{u - 1}(\Delta(k - 1)!)^t$.
-
-**Proof.** 
-Decomposing $C$ into its $u$ connected components reduces both parts to a single connected $k$-graph $D$ with $e(D) = t_0 \ge 1$ and no isolated vertices, fixing linear orders on $V(D)$ and $E(D)$.
-
-For~(1), given $\theta(w_0) = z_0$, set $W_0 := \{w_0\}$, let $e_1 \in E(D)$ be the first edge containing $a_1 := w_0$, put $W_1 := e_1$, and while $W_j \subsetneq V(D)$, pick the first $e_{j+1} \in E(D)$ meeting both $W_j$ and $V(D) \setminus W_j$ (guaranteed by $2$-section connectedness), pick the first $a_{j+1} \in e_{j+1} \cap W_j$, and set $W_{j+1} := W_j \cup e_{j+1}$, stopping at $W_s = V(D)$ ($1 \le s \le t_0$). At each step $j = 1, \dots, s$, there are at most $\Delta$ edges $f_j = \theta(e_j) \in E(H)$ containing $\theta(a_j)$ and at most $(k - 1)!$ bijections $e_j \setminus W_{j-1} \to f_j \setminus \theta(e_j \cap W_{j-1})$, giving at most $(\Delta(k - 1)!)^s \le (\Delta(k - 1)!)^{t_0}$ vertex-rooted embeddings.
-
-For~(2), given $\theta(f_0) = e_0$, there are $k!$ bijections $\theta|_{f_0} : f_0 \xrightarrow{\sim} e_0$; initializing $W_1 := f_0$ ($e_1 := f_0$) and running the remaining $s - 1 \le t_0 - 1$ steps yields at most $k!(\Delta(k - 1)!)^{t_0 - 1} = \frac{k}{\Delta}(\Delta(k - 1)!)^{t_0}$ edge-rooted embeddings. Summing over $e_0 \in E(H)$ on the component containing $f_0$ and multiplying by part~(1) on the other $u - 1$ components proves~(2).
-
-**Theorem (Master rainbow almost-spanning $k$-graph cover lemma).** 
-Let $k \ge 2$ and $\Delta \ge 1$ be integers, $\eta \in (0, 1)$, $\delta_{\mathrm{col}} > 0$, $\eta_{\mathrm{col}} := \frac{\delta_{\mathrm{col}}}{1 + \delta_{\mathrm{col}}}$, and $K_1^{\rbw}(k, \Delta) := 144\,\Delta\,(k - 1)!\,4^k$. Let $|V_{\mathrm{host}}| = \tilde{n} \ge 1$, let $H$ be a $k$-graph with $v(H) \le (1 - \eta)\tilde{n}$, $\Delta(H) \le \Delta$, and $e(H) \ge 1$, and let $Q \in \mathbb{Z}$ satisfy $Q \ge (1 + \delta_{\mathrm{col}}) e(H)$ (so $e(H) \le (1 - \eta_{\mathrm{col}}) Q$). Define on $\binom{V_{\mathrm{host}}}{k} \times [Q]$ the rainbow copy hypergraph
-\[
-  \cF_{H, Q}^{\rbw}(V_{\mathrm{host}}) \;:=\; \Bigl\{\bigl\{(\phi(e), \sigma(e)) : e \in E(H)\bigr\} : \phi \in \Inj(V(H), V_{\mathrm{host}}),\; \sigma \in \Inj(E(H), [Q])\Bigr\}.
-\]
-For every $q > 0$ and $m \ge \tilde{n}$ satisfying $\tilde{n}^{v(F)} q^{e(F)} \ge K_1^{\rbw}(k, \Delta)^{e(F)} m$ for all $F \subseteq H$ with $e(F) \ge 1$, setting $q_{\mathrm{col}} := q / Q$ gives
-\begin{equation}
-  \tau_{q_{\mathrm{col}}}\bigl(\cF_{H, Q}^{\rbw}(V_{\mathrm{host}})\bigr) \;\ge\; \frac{\min(\eta, \eta_{\mathrm{col}})}{k}\,m.
-\end{equation}
-
-**Proof.** 
-Here $\tilde{n} > v(H) \ge k \ge 2$ gives $\tilde{n} \ge 3$ and $Q > e(H) \ge 1$ gives $Q \ge 2$, so $\cF_{H, Q}^{\rbw}(V_{\mathrm{host}}) \neq \emptyset$. Restricting any cover $\cC$ to
-\[
-  \cC^* \;:=\; \left\{C \in \cC : C \text{ is single-valued on } \binom{V_{\mathrm{host}}}{k},\; \text{injective on } [Q],\; 1 \le |C| \le e(H)\right\}
-\]
-preserves coverage without increasing $w_{q_{\mathrm{col}}}$.
-
-If $\tilde{n} < 8$, induction on $k \ge 2$ shows $K_1^{\rbw}(k, \Delta) \ge 144(k - 1)! 4^k > e \cdot 7^k$ (at $k = 2$, $2{,}304 > e \cdot 49$, and stepping $k \to k + 1$ multiplies by $4k \ge 8 > 7$), so a single edge $F_0 \subseteq H$ gives $q \ge K_1^{\rbw} m / \tilde{n}^k > e m$. Fixing $\phi_0 \in \Inj(V(H), V_{\mathrm{host}})$ and sampling $\sigma \sim \Unif(\Inj(E(H), [Q]))$, the elementary falling-factorial bound $(M)_t \ge (M/e)^t$ for integers $M \ge 1$ and $0 \le t \le M$ (since $t \mapsto e^t (M)_t / M^t$ is log-concave with values $1$ at $t = 0$ and $e^M M! / M^M > 1$ at $t = M$) yields $1 \le \sum_{C \in \cC^*} \frac{1}{(Q)_{|C|}} \le \sum_{C \in \cC^*} (e/Q)^{|C|}$, whence $w_{q_{\mathrm{col}}}(\cC^*) = \sum_{C \in \cC^*} (q/e)^{|C|}(e/Q)^{|C|} \ge q/e > m > \frac{\min(\eta, \eta_{\mathrm{col}})}{k} m$.
-
-Assume now that $\tilde{n} \ge 8$, and suppose for contradiction that $w_{q_{\mathrm{col}}}(\cC^*) < \frac{\min(\eta, \eta_{\mathrm{col}})}{k} m$. For each $C \in \cC^*$, let $C_{\mathrm{gr}} := \{f : (f, c) \in C\}$ ($e(C_{\mathrm{gr}}) = |C|$, $v(C_{\mathrm{gr}}) \le k|C|$), $\Col(C) := \{c : (f, c) \in C\}$ ($|\Col(C)| = |C|$), and $\chi_C : E(C_{\mathrm{gr}}) \xrightarrow{\sim} \Col(C)$. Put $\cC_v := \{C \in \cC^* : v \in V(C_{\mathrm{gr}})\}$, $\cC_c := \{C \in \cC^* : c \in \Col(C)\}$, and delete the heavy vertex and colour sets
-\[
-  X_{\mathrm{vert}} := \left\{v \in V_{\mathrm{host}} : w_{q_{\mathrm{col}} / 2}(\cC_v) \ge \frac{3 m}{\tilde{n}}\right\},
-  \qquad
-  X_{\mathrm{col}} := \left\{c \in [Q] : w_{q_{\mathrm{col}} / 2}(\cC_c) \ge \frac{3 m}{k Q}\right\}.
-\]
-Using $t 2^{-t} \le \frac{1}{2}$ ($t \ge 1$), double counting gives $|X_{\mathrm{vert}}|\frac{3m}{\tilde{n}} \le \frac{k}{2} w_{q_{\mathrm{col}}}(\cC^*) < \frac{\eta}{2} m$ and $|X_{\mathrm{col}}|\frac{3m}{k Q} \le \frac{1}{2} w_{q_{\mathrm{col}}}(\cC^*) < \frac{\eta_{\mathrm{col}}}{2 k} m$. Hence $V' := V_{\mathrm{host}} \setminus X_{\mathrm{vert}}$ has $n' := |V'| > (1 - \frac{\eta}{6})\tilde{n} > \max(v(H), \frac{5}{6}\tilde{n})$ and $P' := [Q] \setminus X_{\mathrm{col}}$ has $Q' := |P'| > (1 - \frac{\eta_{\mathrm{col}}}{6}) Q > \max(e(H), \frac{5}{6} Q)$ ($Q' \ge e(H) + 1 \ge 2$).
-
-Sample $(\phi, \sigma) \sim \Unif(\Inj(V(H), V') \times \Inj(E(H), P'))$. Let $\cT$ be all triples $\tau = (B, C, \psi)$ with $C \in \cC^*$, $V(C_{\mathrm{gr}}) \subseteq V'$, $\Col(C) \subseteq P'$, $B \subseteq H$ without isolated vertices, and $\psi : V(B) \xrightarrow{\sim} V(C_{\mathrm{gr}})$ an isomorphism $B \cong C_{\mathrm{gr}}$ (inducing $\rho_\tau := \chi_C \circ \psi$).
-
-Define $A_\tau := \{\phi|_{V(B)} = \psi,\; \sigma|_{E(B)} = \rho_\tau\}$ and $x_\tau := (\frac{6}{5})^{v(B) + e(B)} \Prb(A_\tau) = \frac{(6/5)^{v(B)}}{(n')_{v(B)}}\frac{(6/5)^{e(B)}}{(Q')_{e(B)}}$. Since $(n')_v \ge (n'/e)^v$, $\frac{2^t}{(Q')_t} \le 1$ for $1 \le t \le Q' - 1$ (every factor satisfies $Q' - j \ge 2$), $36e < 100$ (so $\frac{36e}{25} < 4$), $\tilde{n} \ge 8$, $v(B) \ge k \ge 2$, and $1 \le e(B) \le Q' - 1$, we have $x_\tau \le \frac{(6/5)^{v(B)}}{(n')_{v(B)}} < (4/\tilde{n})^{v(B)} \le \frac{1}{4}$; moreover, at $t = 1$, $\frac{6/5}{(Q')_1} < \frac{36}{25 Q}$, while for $t \ge 2$, $\frac{(6/5)^t}{(Q')_t} < (4/Q)^t$.
-
-Next, for any $z \in V' \sqcup V(H) \sqcup P' \sqcup E(H)$ and integers $v, t, u \ge 1$, we bound the count $N_z(v, t, u)$ of triples $\tau = (B, C, \psi) \in \cT$ touching $z$ with $(v(B), e(B), u(B)) = (v, t, u)$ uniformly by
-\begin{equation}
-  N_z(v, t, u) \;\le\; 3\left(\frac{2 Q \Delta(k - 1)!}{q}\right)^t \tilde{n}^{u - 1} m,
-\end{equation}
-identifying each $\tau$ with $C \in \cC^*$ and $\theta := \psi^{-1} \in \Emb(C_{\mathrm{gr}}, H)$. For host elements: if $z \in V'$ ($z \notin X_{\mathrm{vert}}$), there are fewer than $\frac{3 m}{\tilde{n}}(2Q/q)^t$ choices of $C \in \cC_z$ of size $t$, each admitting at most $v(H)^u(\Delta(k - 1)!)^t \le \tilde{n}^u(\Delta(k - 1)!)^t$ embeddings by Lemma~(lem:emb-count)(1); if $z \in P'$ ($z \notin X_{\mathrm{col}}$), there are fewer than $\frac{3 m}{k Q}(2Q/q)^t$ choices of $C \in \cC_z$, each admitting at most $\frac{k}{\Delta} e(H) v(H)^{u - 1}(\Delta(k - 1)!)^t < k Q\tilde{n}^{u - 1}(\Delta(k - 1)!)^t$ embeddings by Lemma~(lem:emb-count)(2) and $e(H) < Q$.
-
-For guest elements, $w_{q_{\mathrm{col}}}(\cC^*) < \frac{m}{k}$ yields fewer than $\frac{m}{k}(Q/q)^t$ choices of $C \in \cC^*$ of size $t$. If $z \in V(H)$, there are $v \le k t \le k\cdot 2^t$ choices for the preimage $w \in V(C_{\mathrm{gr}})$ with $\theta(w) = z$ and at most $\tilde{n}^{u - 1}(\Delta(k - 1)!)^t$ vertex-rooted embeddings by Lemma~(lem:emb-count)(1); if $z \in E(H)$, there are $t \le 2^t$ choices for the preimage edge $f_0 \in E(C_{\mathrm{gr}})$ with $\theta(f_0) = z$ and at most $\frac{k}{\Delta} v(H)^{u - 1}(\Delta(k - 1)!)^t \le k\tilde{n}^{u - 1}(\Delta(k - 1)!)^t$ edge-rooted embeddings by Lemma~(lem:emb-count)(2). All four cases establish~(eq:master-Nz).
-
-Across the $u$ components of $B$, the density hypothesis gives $q^{-t} \le (K_1^{\rbw})^{-t} \tilde{n}^v m^{-u}$ (with $(\tilde{n}/m)^{u - 1} \le 1$). Inserting~(eq:master-Nz) at $t = 1$ ($v = k, u = 1$) gives $\sum_{\tau \ni z, e(B) = 1} x_\tau < \frac{3 \cdot 2 \cdot 36}{25 \cdot 144} = \frac{3}{50}$. For $t \ge 2$, each $t_j$-edge component has at most $(k - 1)t_j + 1$ vertices, so $v(B) \le (k - 1)t + u$, $\sum_{u=1}^t \sum_{v=k}^{(k - 1)t + u} 4^v < \frac{16}{9} 4^{k t}$, and $\frac{8\Delta(k - 1)! 4^k}{K_1^{\rbw}} = \frac{1}{18}$ gives
-\[
-  \sum_{\substack{\tau \ni z \\ e(B) \ge 2}} x_\tau \;<\; 3\cdot\frac{16}{9}\sum_{t = 2}^{\infty} 18^{-t} \;=\; \frac{8}{459}.
-\]
-Thus $\sum_{\tau \ni z} x_\tau < \frac{3}{50} + \frac{8}{459} = \frac{1777}{22950}$. Because $e^7 > 1096 > (4/3)^{24}$ implies $1 - x \ge e^{-\frac{7}{6} x}$ on $[0, 1/4]$ and $\frac{7}{6}\cdot 2 \cdot \frac{1777}{22950} = \frac{12439}{68850} < \frac{2}{11} < \ln(\frac{6}{5})$, every $\tau_0 \in \cT$ (touching $2(v(B_0) + e(B_0))$ elements $z$) obeys $x_{\tau_0}\prod_{\tau' \in \Gamma(\tau_0)}(1 - x_{\tau'}) > \Prb(A_{\tau_0})$. Lemma~(lem:prod-swap) yields a rainbow embedding avoiding $\cC^*$, a contradiction, proving~(eq:master-cover-bound).
-
-### Exact maximum \texorpdfstring{$1$
-{1}-densities and proof of Corollary~(cor:hypergraph-univ)}
-
-**Theorem (Exact attainment of $\lambda_{\max}(k, \Delta)$ and $\lambda_{k\text{-}\mathrm{part}}(k, \Delta)$).** 
-Let $k \ge 2$ and $\Delta \ge 1$ be integers, let $v_0 \ge k$ be maximal with $\binom{v_0 - 1}{k - 1} \le \Delta$, set $v_1 := k\lceil (v_0 + 1)/k \rceil$, and set $s_0 := \lfloor \Delta^{1/(k - 1)} \rfloor \ge 1$. Then $\max_{H : \Delta(H) \le \Delta} m_1(H) = \lambda_{\max}(k, \Delta)$ and $\max\{m_1(H) : H \text{ is } k\text{-partite},\; \Delta(H) \le \Delta\} = \lambda_{k\text{-}\mathrm{part}}(k, \Delta)$ satisfy~(eq:lambda-max-cor), and each maximum is attained by an explicit finite $k$-graph of maximum degree at most $\Delta$.
-
-**Proof.** 
-For general $k$-graphs: because $k \mid v_1$, every $v > v_1$ obeys $\frac{\lfloor \Delta v / k \rfloor}{v - 1} \le \frac{\Delta v}{k(v - 1)} < \frac{\lfloor \Delta v_1 / k \rfloor}{v_1 - 1}$, while on $k \le v \le v_0$, $g(v) := \frac{\binom{v}{k}}{v - 1}$ has $\frac{g(v + 1)}{g(v)} = \frac{v^2 - 1}{v^2 - (k - 1)v} > 1$. Attainment holds via $K_{v_0}^{(k)}$ at $v_0$, or at $v^* \in \{v_0 + 1, \dots, v_1\}$ by choosing an $e^*$-edge $k$-graph $F^*$ on $[v^*]$ ($e^* := \lfloor \Delta v^* / k \rfloor < \binom{v^*}{k}$) minimizing $\sum_{u=1}^{v^*} \deg_{F^*}(u)^2$: if $\deg(x) \ge \Delta + 1$ and $\deg(y) \le \Delta - 1$, some $(k - 1)$-set $S \subseteq [v^*] \setminus \{x, y\}$ has $S \cup \{x\} \in E(F^*)$ and $S \cup \{y\} \notin E(F^*)$, and swapping $S \cup \{x\} \mapsto S \cup \{y\}$ strictly decreases $\sum \deg^2$.
-
-For $k$-partite $F$ with part sizes $a_1 \le \dots \le a_k$ ($v = \sum a_j \ge 2$): if $a_1 = 0$, $e(F) = 0$; if $a_k > a_1 \ge 1$, then $v - 1 \ge k a_1$ and $e(F) \le \Delta a_1$ give $\frac{e(F)}{v - 1} \le \frac{\Delta}{k} < \frac{\Delta(s_0 + 1)}{k(s_0 + 1) - 1}$; if $a_1 = \dots = a_k = s \ge 1$, then $e(F) \le \min(s^k, \Delta s)$, with $\frac{s^k}{k s - 1}$ increasing on $1 \le s \le s_0$ and $\frac{\Delta s}{k s - 1}$ decreasing on $s \ge s_0 + 1$. Attainment holds via $K_{s_0, \dots, s_0}^{(k)}$ and the union of any $\Delta$ edge-disjoint cyclic $1$-factors $\{\{(1, x), (2, x + c_2), \dots, (k, x + c_k)\} : x \in \mathbb{Z}_{s_0 + 1}\}$ ($\mathbf{c} \in \mathbb{Z}_{s_0 + 1}^{k - 1}$, since $(s_0 + 1)^{k - 1} > \Delta$).
-
-**Proof (Proof of Corollary~(cor:hypergraph-univ)).** 
-If $\lambda < \frac{1}{k - 1}$ or $e(H) = 0$, rainbow containment holds deterministically. Assume $\lambda \ge \frac{1}{k - 1}$, $n \ge n_0^{\rbw}(k, \Delta, \eta, \delta_{\mathrm{col}}, \alpha)$, and $p \in (0, 1]$ with $p \ge C_{k, \Delta, \alpha}^{\rbw}(\ln n)^2 n^{-1/\lambda}$. Fix $U \subseteq [n]$ ($\tilde{n} := |U| \ge \alpha n$), a $k$-graph $H$ on $[v]$ ($k \le v \le (1 - \eta)\tilde{n} < n$, $\Delta(H) \le \Delta$, $m_1(H) \le \lambda$, $e(H) \ge 1$), and $Q \ge Q_0 := \lceil(1 + \delta') e(H)\rceil$ ($2 \le Q_0 \le 2 e(H) \le n^k$).
-
-Applying Lemma~(lem:palette-fold)(1) on $E_0 := \binom{U}{k}$ ($p' \in (p/2, p]$, $p_{\mathrm{col}}' := p'/Q_0 \in (0, 1/2] \subset (0, 1)$) and Lemma~(lem:hybrid-dom) to $\cF_{H, Q_0}^{\rbw}(U)$ reduces the failure event to the independent product measure on $\binom{U}{k} \times [Q_0]$. Here $N_{\mathrm{cc}} \le N_0 \le \binom{\tilde{n}}{k} Q_0 < n^{2k}$ gives $\ln N_{\mathrm{cc}} < 2k\ln n$, and $e r_0 < n^{k + 1}$ gives $\ln(e r_0) < (k + 1)\ln n$.
-
-Setting $q := \frac{p}{4 C_0 k(k + 1)(\ln n)^2}$ and $q_{\mathrm{col}} := q / Q_0$ gives $p_{\mathrm{col}}' / q_{\mathrm{col}} = p' / q > 2 C_0 k(k + 1)(\ln n)^2 > C_0(\ln N_{\mathrm{cc}})\ln(e r_0)$ and $q \ge K_1^{\rbw}(k, \Delta)\tilde{n}^{-1/\lambda}$. Theorem~(thm:master-cover) ($m = \tilde{n}$) gives $\tau_{q_{\mathrm{col}}}(\cF_{H, Q_0}^{\rbw}(U)) \ge \frac{\eta_{\mathrm{eff}}}{k}\tilde{n} \ge \frac{\eta_{\mathrm{eff}}\alpha}{k} n$, so Theorem~(thm:main-cover)(a) yields
-\begin{equation}
-  -\ln \Prb\bigl(H \not\subseteq_{\rbw, Q} G[U]\bigr) \;\ge\; M_{p'/Q_0}\bigl(\cF_{H, Q_0}^{\rbw}(U)\bigr) \;>\; c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}\,\alpha\,n\,(\ln n)^2 \;=:\; E_n.
-\end{equation}
-
-Set $Q_* := \lceil n^{2k} \exp(E_n / 3) \rceil$ ($Q_* - Q_0 + 1 < n^{2k}\exp(E_n / 3)$). For $n \ge \max(3, \Delta, 2k)$, $2^n < n^{2n - 3}$ bounds the number of pairs $(U, H)$ by $2^n \cdot n \cdot (\Delta n)\cdot n^{\Delta n} < \exp((\Delta + 2) n \ln n)$, and $2k\ln n \le n\ln n$.
-
-Because $n \ge n_0^{\rbw}$ implies $(\Delta + 3) n \ln n \le \frac{1}{3} E_n$ and $E_n / 12 > \ln 2$, union-bounding~(eq:rbw-univ-M) over all $(U, H)$ ($e(H) \ge 1$) and $Q \in [Q_0(H), Q_*]$ (total at most $\exp(-E_n / 3)$) together with $\Prb(\cE_{\mathrm{sep}}(Q_*)^c) < n^{2k}/Q_* \le \exp(-E_n / 3)$ from Lemma~(lem:palette-fold)(2) (covering all $Q > Q_*$ simultaneously) yields failure probability at most $2\exp(-E_n / 3) < \exp(-E_n / 4)$. Parts~(i) and~(ii) follow from $v(F) \ge (k - 1)e(F) + 1$ on loose $k$-hyperforests, Theorem~(thm:lambda-max), and Markov's inequality on $\lfloor (1 - \eta)n / v(F^*) \rfloor$ vertex-disjoint copies of each extremizer.
-
-## Lower Tails, Convex Interpolation, and Proof of Corollary~(cor:lower-tails
+### Weak LP duality and proof of Corollary~(cor:spread-ld
 )
 
-To pass from individual Janson lower tails to simultaneous universal lower tails across all $H \in \cU_{k, \Delta, \eta}(n; \lambda_1, \lambda_k)$, we lower-bound $\Phi_H(n, \tilde{q})$ uniformly in terms of $(\lambda_1, \lambda_k)$. Combining the $1$-density constraint $v \ge 1 + e/\lambda_1$ with the $k$-density constraint $v \ge k + (e - 1)/\lambda_k$ shows that single edges minimize $n^v \tilde{q}^e$ once $\tilde{q} \ge n^{-1/\lambda_k}$ (yielding exact $\frac{p}{\tilde{q}} \cdot n^k\tilde{q} = n^k p$ Poisson cancellation of $(\ln n)^2$), while in the intermediate window $n^{-1/\lambda_1} \le \tilde{q} < n^{-1/\lambda_k}$ taking the unique convex combination that cancels $e$ produces the interpolation exponent $\beta = \frac{(k - 1)\lambda_k - 1}{\lambda_k - \lambda_1}$.
-
-**Lemma (Exact $m_1$-to-$m_{(k)}$ convex interpolation).** 
-Let $k \ge 2$, $n \ge 2$, $\lambda_1 \ge \frac{1}{k - 1}$, $\lambda_k \ge 0$, and let $H$ be a $k$-graph with $e(H) \ge 1$, $m_1(H) \le \lambda_1$, and $m_{(k)}(H) \le \lambda_k$. For every $\tilde{q} \ge n^{-1/\lambda_1}$, define
-\begin{equation}
-  \Psi_{k; \lambda_1, \lambda_k}(n, \tilde{q}) \;:=\; \begin{cases}
-    n^k\,\tilde{q} & \text{if } \lambda_k \le \lambda_1 \text{ or } \tilde{q} \ge n^{-1/\lambda_k}, \\[3pt]
-    n\,(n\,\tilde{q}^{\lambda_1})^\beta & \text{if } \lambda_k > \lambda_1 \text{ and } n^{-1/\lambda_1} \le \tilde{q} < n^{-1/\lambda_k},
-  \end{cases}
-\end{equation}
-where $\beta := \frac{(k - 1)\lambda_k - 1}{\lambda_k - \lambda_1} > 0$ when $\lambda_k > \lambda_1$. Then $\Phi_H(n, \tilde{q}) \ge \Psi_{k; \lambda_1, \lambda_k}(n, \tilde{q}) \ge n$.
-
-**Proof.** 
-Fix $F \subseteq H$ with $e := e(F) \ge 1$ and $v := v(F) \ge k$, and put $\alpha := -\log_n \tilde{q} \le 1/\lambda_1$. Always $v \ge 1 + e/\lambda_1$; if $e \ge 2$, then $v \ge k + 1$ forces $0 < \frac{e - 1}{v - k} \le m_{(k)}(H) \le \lambda_k$ (so $e \ge 2$ is vacuous when $\lambda_k = 0$) and $v \ge k + (e - 1)/\lambda_k$.
-
-If $\lambda_k \le \lambda_1$ or ($\lambda_k > \lambda_1$ and $\tilde{q} \ge n^{-1/\lambda_k}$), then $e = 1$ gives $n^v \tilde{q}^e \ge n^k \tilde{q} \ge n$, while $e \ge 2$ ($\lambda_k > 0$, $n^{1/\lambda_k}\tilde{q} \ge 1$) gives $n^v \tilde{q}^e = n^k \tilde{q}\cdot n^{v - k}\tilde{q}^{e - 1} \ge n^k \tilde{q}(n^{1/\lambda_k}\tilde{q})^{e - 1} \ge n^k \tilde{q} \ge n$.
-
-If $\lambda_k > \lambda_1$ and $n^{-1/\lambda_1} \le \tilde{q} < n^{-1/\lambda_k}$, set $\theta := \frac{\alpha - 1/\lambda_k}{1/\lambda_1 - 1/\lambda_k} \in (0, 1]$, so $\frac{\theta}{\lambda_1} + \frac{1 - \theta}{\lambda_k} = \alpha$. For $e \ge 2$,
-\[
-  v - \alpha e \;\ge\; \theta\!\left(1 + \frac{e}{\lambda_1}\right) + (1 - \theta)\!\left(k + \frac{e - 1}{\lambda_k}\right) - \alpha e \;=\; 1 + \beta(1 - \alpha\lambda_1),
-\]
-and for $e = 1$, $v - \alpha \ge 1 + \beta(1 - \alpha\lambda_1)$ likewise holds. Exponentiating in base $n$ gives $n^v \tilde{q}^e \ge n(n\tilde{q}^{\lambda_1})^\beta \ge n$.
-
-**Proof (Proof of Corollary~(cor:lower-tails)).** 
-For~(a), since $e(H) \ge 1$ and $v(H) \le (1 - \eta)n$, we have $n \ge k + 1 \ge 3$. Put $Q_0 := \lceil(1 + \delta') e(H)\rceil \in [2, n^k]$, apply Lemmas~(lem:palette-fold)(1) and~(lem:hybrid-dom) ($p' \in (p/2, p]$, $p_{\mathrm{col}}' := p'/Q_0 \in (0, 1/2]$), and set $q := K_1^{\rbw}(k, \Delta)\tilde{q}_H = p / L_H(n)$ and $q_{\mathrm{col}} := q / Q_0$. On $\cF_{H, Q_0}^{\rbw}([n])$ ($r_0 = e(H)$, $C_0(\ln N_{\mathrm{cc}})\ln(e r_0) < 2 C_0 k(k + 1)(\ln n)^2$), we have
-\[
-  \frac{p_{\mathrm{col}}'}{q_{\mathrm{col}}} \;=\; \frac{p'}{q} \;>\; \frac{1}{2}\,L_H(n) \;=\; \min\bigl(5\,r_0,\; 2\,C_0\,k(k + 1)\,(\ln n)^2\bigr) \;\ge\; K_*\bigl(\cF_{H, Q_0}^{\rbw}([n])\bigr)
-\]
-and $\Phi_H(n, q / K_1^{\rbw}) = \Phi_H(n, \tilde{q}_H) \ge n$. Applying Theorem~(thm:master-cover) ($m = \Phi_H(n, \tilde{q}_H)$) and Theorem~(thm:main-cover)(a) yields
-\begin{align*}
-  -\ln\Prb\bigl(H \not\subseteq_{\rbw, Q} G\bigr)
-  &\;\ge\; \frac{p}{3 q}\,\frac{\eta_{\mathrm{eff}}}{k}\,\Phi_H(n, \tilde{q}_H) \\
-  &\;=\; c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}}\,\frac{p}{\tilde{q}_H}\,\Phi_H(n, \tilde{q}_H) \;\ge\; c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}}\,(\ln n)^2\,\Phi_H(n, \tilde{q}),
-\end{align*}
-establishing~(eq:janson-indiv) (since $\tilde{q}_H \ge \tilde{q}$ and $q' \mapsto p\,n^{v(F)}(q')^{e(F) - 1}$ is nondecreasing for $e(F) \ge 1$). For the converse lower bound at $p \in (0, 1/2]$, pick any $F_* \subseteq H$ with $e(F_*) \ge 1$, delete its isolated vertices so $K_n^{(k)}$ contains at most $n^{v(F_*)}$ copies of $F_*$, intersect their downward-closed avoidance events via Harris's inequality, and apply $1 - x \ge e^{-2x}$ ($x = p^{e(F_*)} \in (0, 1/2]$) to obtain $\Prb(H \not\subseteq_{\rbw, Q} G) \ge \Prb(H \not\subseteq G) \ge \exp(-2\Phi_H(n, p)) \ge \exp(-2 n^{v(F_*)} p^{e(F_*)})$.
-
-For~(b), restrict to $\cU^+ := \{H \in \cU_{k, \Delta, \eta}(n; \lambda_1, \lambda_k) : e(H) \ge 1\}$, which satisfies $|\cU^+| \le \exp((\Delta + 1) n \ln n)$. By Lemma~(lem:convex-interp) (with~(eq:psi-interp)) and part~(a), we obtain $\Prb(H \not\subseteq_{\rbw, Q} G) \le \exp(-E(n, p))$ for $E(n, p) := c_{k, \Delta, \eta, \delta_{\mathrm{col}}}^{\mathrm{Pois}} \frac{p}{\tilde{q}} \Psi_{k; \lambda_1, \lambda_k}(n, \tilde{q}) \ge c_{k, \eta, \delta_{\mathrm{col}}}^{\mathrm{J}} n (\ln n)^2$.
-
-Set $Q_* := \lceil n^{2k}\exp(E(n, p)/3)\rceil$. The bound $n \ge n_0^{\mathrm{tail}}$ guarantees $(\Delta + 2) n \ln n \le \frac{1}{3} E(n, p)$ and $E(n, p)/12 > \ln 2$. Union-bounding over $\cU^+ \times [Q_0(H), Q_*]$ together with $\Prb(\cE_{\mathrm{sep}}(Q_*)^c) < n^{2k}/Q_* \le \exp(-E(n, p)/3)$ yields failure probability strictly below $2\exp(-E(n, p)/3) < \exp(-E(n, p)/4)$, establishing~(eq:univ-tail-interp) and~(eq:univ-tail-pois) (with $\frac{p}{\tilde{q}}\cdot n^k\tilde{q} = n^k p$ cancelling $(\ln n)^2$ identically in the Poisson regime).
-
-**Remark ($d$-degenerate $k$-graphs, planar graphs, and high-girth graphs).** 
-Peeling a degeneracy ordering of any $v$-vertex ($v \ge k$) sub-hypergraph $F$ of a $d$-degenerate $k$-graph $H$ ($k \ge 2$, $d \ge 1$) removes at most $d$ edges per vertex for $v - k$ steps and leaves at most $1$ edge on the last $k$ vertices, so $e(F) \le d(v - k) + 1$, giving $m_1(H) \le d$ and $m_{(k)}(H) \le d$. Hence Corollary~(cor:hypergraph-univ) gives vertex-resilient optimal-palette rainbow universality for all bounded-degree $d$-degenerate $k$-graphs at $p \ge C_{k, \Delta, \alpha}^{\rbw}(\ln n)^2 n^{-1/d}$, and Corollary~(cor:lower-tails)(b)(ii) ($\lambda_k = \lambda_1 = d$) yields the log-free Poisson universal lower tail $\exp(-\frac{c^{\mathrm{Pois}}}{4} n^k p)$ right at $n^{-1/d}$. Likewise, planar graphs ($e(F) \le 3v(F) - 6$ for $v(F) \ge 3$) satisfy $m_1(H) \le \frac{3}{2}, 2, \frac{12}{5}, \frac{30}{11}$ for $\Delta = 2, 3, 4, 5$ (attained by $K_3, K_4$, the octahedron, and the icosahedron; sharpening~\cite[Corollary~5.5]{CMMR26} for $\Delta \in \{4, 5\}$ via Theorem~(thm:spanning)(a), cf.~\cite[Corollary~1.4]{HZ26}) and $m_1(H), m_2(H) < 3$ for $\Delta \ge 6$ (Poisson lower tail $\exp(-\Omega(n^2 p))$ at $p \ge C_{2, \Delta}^{\rbw}(\ln n)^2 n^{-1/3}$), while girth at least $g \ge 3$ gives $m_1(H) \le \max\bigl(1, \frac{\Delta g}{2(g - 1)}\bigr)$.
-
-## Spread Large Deviations, Question~7.1, Benchmarks, and Component-Localized Containers
-
-### Weak LP duality and proof of Corollary~(cor:spread-cs71
-)
-
-**Proof (Proof of Corollary~(cor:spread-cs71)).** 
-For part~(i), taking $y_S := \ind_{S \in \cC}$ for any integral cover $\cC$ gives $\tau_{q_0}^*(\cF) \le \tau_{q_0}(\cF)$, so Theorem~(thm:main-cover)(a)--(b) immediately yields~(eq:spread-ld). Moreover, if $\cF \neq \emptyset$ supports a $(q_0, W)$-spread probability measure $\mu$ ($W > 0$), then for every fractional cover $y$ interchanging finite sums gives
+**Proof (Proof of Corollary~(cor:spread-ld)).** 
+Taking $y_S := \ind_{S \in \cC}$ for any integral cover $\cC$ gives $\tau_{q_0}^*(\cF) \le \tau_{q_0}(\cF)$, so Theorem~(thm:main-cover)(a)--(b) immediately yields~(eq:spread-ld). Moreover, if $\cF \neq \emptyset$ supports a $(q_0, W)$-spread probability measure $\mu$ ($W > 0$), then for every fractional cover $y$ interchanging finite sums gives
 \[
   1 \;=\; \sum_{E \in \cF} \mu(E) \;\le\; \sum_{E \in \cF} \mu(E)\sum_{\emptyset \neq S \subseteq E} y_S \;=\; \sum_{\emptyset \neq S \subseteq V_0} y_S \sum_{\substack{E \in \cF \\ S \subseteq E}} \mu(E) \;\le\; W^{-1}\sum_{\emptyset \neq S \subseteq V_0} y_S\,q_0^{|S|},
 \]
-so taking the infimum over $y$ gives $\tau_{q_0}^*(\cF) \ge W$.
-
-For part~(ii), note that $\cF[V_p] = \emptyset$ holds if and only if $V_p \in \cI(\cF)$, and for any $q > 0$, $\tau_q(\cF) = \tau_q(\cF_0)$ is attained by a cover in $2^{\Vact(\cF_0)} \setminus \{\emptyset\}$ of $\cF_0$ (hence of $\cF$). The cases $p = 0$ ($\cG = \cF_0$, $w_0(\cG) = 0$), $p = 1$ ($\cG = \emptyset$ if $\cF_0 = \emptyset$, $\cG = \cF_0$ if $\cF_0 \neq \emptyset$), and $\cF_0 = \emptyset$ ($\cG = \emptyset$) are immediate. Assume $p \in (0, 1)$ and $\cF_0 \neq \emptyset$. At $q_* := p / K_{\mathrm{poly}}(\cF_0)$ (note $K_{\mathrm{poly}}(\cF_0) \ge 1{,}800$), Theorem~(thm:main-cover)(a) gives $M_p(\cF) \ge \frac{2}{3} K_{\mathrm{poly}}(\cF_0)\,\tau_{q_*}(\cF_0)$, so picking a $q_*$-optimal cover $\cG_* \subseteq 2^{\Vact(\cF_0)} \setminus \{\emptyset\}$ of $\cF_0$ yields the boosted bound.
-
-For~(eq:cs71-bound), for each component $\cF_{0, \alpha}$ ($\alpha \in \cA$), Theorem~(thm:main-cover)(a) (using $K_{\mathrm{poly}}(\cF_{0, \alpha}) \ge 1{,}800$) and Lemma~(lem:small-edge)(2)(ii) at $\rho = p$ (trivial if $|V_\alpha| = 1$) give $M_p(\cF_{0, \alpha}) \ge \tau_{p / K_{\mathrm{CS}}(\cF_{0, \alpha})}(\cF_{0, \alpha})$. If moreover $M_{\min(p, 2/3)}(\cF_{0, \alpha}) \le \ln(450\ln(e r_{0, \alpha}))$, put $\rho_0 := \min(p, 2/3) \ge \frac{2}{3} p$, $\eta_m := \frac{1}{2}$, and $q_\alpha := \frac{p}{450\ln(e r_{0, \alpha})}$, so $L = \rho_0 / q_\alpha \ge 300\ln(e r_{0, \alpha}) \ge 300$. Applying Lemma~(lem:park-pham)(1) yields
-\begin{align*}
-  \tau_{q_\alpha}(\cF_{0, \alpha})
-  &\;\le\; \left(2 + \frac{260}{300\ln(e r_{0, \alpha})}\right)\frac{e^{M_{\rho_0}(\cF_{0, \alpha})} - 1}{300\ln(e r_{0, \alpha})} \\
-  &\;<\; \frac{450\ln(e r_{0, \alpha})}{100\ln(e r_{0, \alpha})\ln 450}\,M_{\rho_0}(\cF_{0, \alpha}) \;<\; M_p(\cF_{0, \alpha}),
-\end{align*}
-since $(e^x - 1)/x$ increases on $(0, \infty)$. Thus
-\[
-  M_p(\cF_{0, \alpha}) \;\ge\; \tau_{p / K_{\mathrm{CS}}(\cF_{0, \alpha}; p)}(\cF_{0, \alpha}) \;\ge\; \tau_{p / K_{\mathrm{CS}}(\cF_0; p)}(\cF_{0, \alpha})
-\]
-holds for every $\alpha \in \cA$; summing over $\alpha \in \cA$ and choosing a $(p / K_{\mathrm{CS}}(\cF_0; p))$-optimal cover $\cG \subseteq 2^{\Vact(\cF_0)} \setminus \{\emptyset\}$ yields~(eq:cs71-bound).
-
-### Sharpness, blowup, and phase-transition benchmarks
-
-Four concrete hypergraph families calibrate Theorem~(thm:main-cover) and Corollary~(cor:spread-cs71) and certify the sharpness of our structural thresholds:
-
-- *$W$ disjoint copies of perfect matchings $W \cdot \cF_{\mathrm{PM*}(m)$ ($m \ge 3$, $N_0 = m(2m - 1)W$, $N_{\mathrm{cc}} = m(2m - 1)$, $r_0 = m$, $\Delta_0 = (2m - 3)!!$, $q_0 = ((2m - 1)!!)^{-1/m} \sim \frac{e}{2m}$).} The uniform measure on the $W(2m - 1)!!$ copy-matchings is $(q_0, W)$-spread with $W = \tau_{q_0}^* = \tau_{q_0}$. Isolating vertex~$1$ in each copy gives $M_p(W \cdot \cF_{\mathrm{PM}}(m)) \le e(1 + o_m(1))\frac{-\ln(1 - p)}{q_0} W$ for all $p \in (0, 1)$, while component localization $N_{\mathrm{cc}} \le m(2m - 1)$ makes $K_*(W \cdot \cF_{\mathrm{PM}}(m)) \le 6{,}500\ln(m(2m - 1))\ln(e m)$ completely independent of $W$, yielding $\frac{2(-\ln(1 - p))}{3 q_0} W \le M_p(W \cdot \cF_{\mathrm{PM}}(m))$ for every $W \ge 1$ and $p \in [K_* q_0, 1)$. By contrast, Bell's optimal-rate Park--Pham bound~\cite{Bel23} recovers only $(2W)^{1/m}$, and Campos and Cheng~\cite[Theorem~1.2]{CC26} force $\delta < q_0$ for all $m \ge 1$, violating $q_0 < \delta$.
-
-- *Complete multipartite $K_{b, \dots, b*^{(a)}$ and $1$-connected large-$M_p$ hub-plus-path witness.} On $K_{b, \dots, b}^{(a)}$ ($a \ge 2$, $N_{\mathrm{cc}} = a b$, $r_0 = a$), we have $W = \tau_{q_0}^* = \tau_{q_0} = \min(q_0 b, (q_0 b)^a)$; as $b \to \infty$ at $b p = -\ln(1 - (1 - e^{-1})^{1/r_0})$, the limit $M_p(K_{b, \dots, b}^{(r_0)}) \to 1$ certifies $K^*(1) = 1$, $K^*(2) \ge 1.5850$ (vs.\ $K_{\mathrm{sub}}(2) = 1.753$), $K^*(3) \ge 1.95349$ (vs.\ $K_{\mathrm{sub}}(3) = 2.362$), and $K^*(r_0) = \Omega(\ln r_0)$ (matching our bounded-/polynomial-degree and small-$M_p$ single-log bounds).
-
-On a single edge $\{E_0\}$, Lemma~(lem:small-edge)(2)'s ratio $\Ex_{\mu_t}[w_q(\cK)] / (q B_t) = \frac{(1 + q/\lambda_t)^{r_0} - 1}{r_0(q/\lambda_t)}$ holds with exact equality. For any target $C_M \gg \ln(450\ln(e r_0))$, gluing $K_M^{(r_0)}$ ($M = \lceil e^{r_0^2} \rceil$) at one vertex to a loose path of $L_{\mathrm{path}} := \lceil C_M / p^{r_0} \rceil$ edges of size $r_0$ at $p = \frac{1}{10 M}$ produces a $1$-connected hypergraph $\cF_{\mathrm{hybrid}}(r_0, M, L_{\mathrm{path}})$ with $M_p \approx C_M \gg \ln(450\ln(e r_0))$, super-exponential $(N_{\mathrm{cc}}, \Delta_0, M_{\mathrm{cc}})$, and
-\[
-  \frac{\Ex_{\mu_t}[w_q(\cK)]}{q\,B_t} \;=\; \bigl(1 - O(10^{-r_0}/r_0!)\bigr)\,\frac{(1 + q/\lambda_t)^{r_0} - 1}{r_0(q/\lambda_t)}
-\]
-for all $t \in (0, p]$ (since disjoint edges force $\tau(Z) = 0$ in Lemma~(lem:small-edge)(1)), locking the ODE of Lemma~(lem:small-edge) to $(1 + o(1))\frac{r_0}{\ln r_0}$ even after small-$M_p$ component splitting.
-
-- *Atom $K_M^{(k)* = \binom{[M]}{k}$ at $q_0 M = 3k$ ($1 \le k < M/3$).} The uniform measure is $(q_0, 3)$-spread and $y_{\{v\}} \equiv 1/k$ gives $\tau_{q_0}^*(K_M^{(k)}) = 3$, whereas Harris's inequality ($\prod_{S \in \cC}(1 - q_0^{|S|}) \ge \exp(-w_{q_0}(\cC)/(1 - q_0))$) plus Chernoff ($\Prb(\Bin(M, q_0) \le k) \le e^{-(2 - \ln 3)k}$) and a mixed cover give $(1 - q_0)(2 - \ln 3) k \le \tau_{q_0}(K_M^{(k)}) \le 2.5 k + 0.5 + O(k^2 / M)$, matching $M_p(K_M^{(k)}) \sim 3k\frac{-\ln(1 - p)}{q_0}$ ($p \gg q_0$) up to a constant while $\tau_{q_0}^*$ loses $\Theta(k)$.
-
-- *Bipartite hard-core phase-transition gadget $\cH_{\mathrm{bip*}(a, b)$.} Let $L := E_0^L \sqcup L_{\mathrm{aux}}$ and $R := E_0^R \sqcup R_{\mathrm{aux}}$ be disjoint sets with $|E_0^L| = |E_0^R| = a$ and $|L_{\mathrm{aux}}| = |R_{\mathrm{aux}}| = b \ge a$, and set $V := L \sqcup R$ and $E_0 := E_0^L \sqcup E_0^R$. The hypergraph $\cH_{\mathrm{bip}}(a, b) := \{E_0\} \cup \bigl(\{\{x, y\} : x \in L,\; y \in R\} \setminus \{\{x, y\} : x \in E_0^L,\; y \in E_0^R\}\bigr)$ ($r_0 = 2a$, $\Delta_0 = a + b$) has partition function $Z_{\cH}(\lambda) = 2((1 + \lambda)^b - 1)(1 + \lambda)^a + (1 + \lambda)^{2a} - \lambda^{2a}$. At $\rho = 1/2$ ($\lambda = 1$), every vertex has $p_{\{v\}}^{\cH, 1/2} \to \frac{1}{4} = \frac{1}{2}\rho$ (with no heavy vertices), yet any straddling proper subset $J \subsetneq E_0$ satisfies $p_J^{\cH, 1/2} / (1/2)^{|J|} = (1 - 2^{-(r_0 - |J|)})(1 + o_{b - a}(1))\,2^{-(\Delta_0 - r_0 + 1)} \ll \beta^{|J|}$. This defeats Harris correlation, cluster expansion, and heavy-vertex peeling above $\rho_0 = \Omega(1/\Delta_0)$, certifying the necessity of Proposition~(prop:backward-tree)(b) once $\rho_0 \ge \frac{1}{2\Delta_0}$.
+so taking the infimum over $y$ gives $\tau_{q_0}^*(\cF) \ge W$. Substituting this into~(eq:spread-ld) completes the proof.
 
 ### Component-localized linear-in-\texorpdfstring{$K_*(\cH_0)$
 {K*(H0)} hypergraph containers}
@@ -1290,10 +783,6 @@ The language models Gemini 4 Carbon and Gemini 4 Neon did the heavy lifting on b
 *Universality and tolerance*,
 Proc.\ 41st IEEE Symposium on Foundations of Computer Science (2000), 14--21.
 
-- **[Bel23]** T.~Bell,
-*The Park--Pham theorem with optimal convergence rate*,
-Electron.\ J.\ Combin.\ **30** (2023), no.~2, Paper No.~2.25, [arXiv:2210.03691](https://arxiv.org/abs/2210.03691).
-
 - **[CC26]** M.~Campos and X.~Cheng,
 *Containers meets Park--Pham*,
 [arXiv:2612.07914](https://arxiv.org/abs/2612.07914) (2026).
@@ -1314,10 +803,6 @@ Random Structures Algorithms **50** (2017), no.~3, 380--393.
 *An improved upper bound on the density of universal random graphs*,
 Random Structures Algorithms **46** (2015), no.~2, 274--299.
 
-- **[ES91]** P.~Erd\H{o}s and J.~H.~Spencer,
-*Lopsided Lov\'asz local lemma and Latin transversals*,
-Discrete Appl.\ Math.\ **30** (1991), no.~2--3, 151--154.
-
 - **[FKL19]** A.~Ferber, G.~Kronenberg, and K.~Luh,
 *Optimal threshold for a random graph to be $2$-universal*,
 Trans.\ Amer.\ Math.\ Soc.\ **372** (2019), no.~6, 4239--4262.
@@ -1334,10 +819,6 @@ Ann.\ of Math.\ (2) **194** (2021), no.~2, 475--495.
 *Universality thresholds in random graphs via polynomial transfer*,
 [arXiv:2612.26620](https://arxiv.org/abs/2612.26620) (2026).
 
-- **[Jan90]** S.~Janson,
-*Poisson approximation for large deviations*,
-Random Structures Algorithms **1** (1990), no.~2, 221--229.
-
 - **[JKV08]** A.~Johansson, J.~Kahn, and V.~Vu,
 *Factors in random graphs*,
 Random Structures Algorithms **33** (2008), no.~1, 1--28.
@@ -1346,10 +827,6 @@ Random Structures Algorithms **33** (2008), no.~1, 1--28.
 *Thresholds and expectation thresholds*,
 Combin.\ Probab.\ Comput.\ **16** (2007), no.~3, 495--502.
 
-- **[Le26]** L.~V.~H.~Le,
-*Simultaneous rainbow and uncoloured spanning $1$-density universality in random $k$-uniform hypergraphs*,
-Zenodo (2026), [doi:10.5281/zenodo.25365181](https://doi.org/10.5281/zenodo.25365181).
-
 - **[LSz07]** L.~Lu and L.~Sz\'ekely,
 *Using Lov\'asz local lemma in the space of random injections*,
 Electron.\ J.\ Combin.\ **14** (2007), no.~1, Research Paper~63, 13~pp.
@@ -1357,10 +834,6 @@ Electron.\ J.\ Combin.\ **14** (2007), no.~1, Research Paper~63, 13~pp.
 - **[Mon19]** R.~Montgomery,
 *Spanning trees in random graphs*,
 Adv.\ Math.\ **356** (2019), 106793.
-
-- **[PP16]** O.~Parczyk and Y.~Person,
-*Spanning structures and universality in sparse hypergraphs*,
-Random Structures Algorithms **49** (2016), no.~4, 819--844, [arXiv:1504.02243](https://arxiv.org/abs/1504.02243).
 
 - **[PP24]** J.~Park and H.~T.~Pham,
 *A proof of the Kahn--Kalai conjecture*,
