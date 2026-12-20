@@ -3,14 +3,15 @@ module
 public import Thinning
 
 /-!
-# CliffSwitching: Non-Minimal Cliff Switching and Uniform Large-Subset $c$-Badness
+# CliffSwitching: Local-Degree Unified Cliff Switching and Uniform Large-Subset $c$-Badness
 
 Formalizes Section 3, Lemmas 3.1 and 3.2:
-- Residual top-window families `gRemStar`, `kAStar`, `fTop`, `fTopRout`, `cCliffTop`, `fSurvStar`.
-- Lemma 3.1(1) (`routable_switching_bound`): expected $q$-weight of $c$-routable top edges
-  of size $k_i - j$.
-- Lemma 3.1(2) (`cliff_switching_bound`): expected $q$-weight of non-minimal top-window $c$-cliffs
-  of size $k_i - j$.
+- Residual top-window families `gRemStar`, `kAStar`, `fTop`, `cCliff`, `fSurvStar`.
+- Lemma 3.1 (`unified_cliff_switching_bound`, `fullEdge_cliff_switching_bound`):
+  local-degree unified $c$-cliff switching bound (with both global $\binom{|V|}{\le j}$
+  and local-degree $\Delta(\mathcal{G}_{\mathrm{rem}})\binom{k_i - 1}{\le j}$ bounds,
+  absorbing full-edge routable sets $I = F$ and proper-subset cliffs $I \subsetneq F$)
+  and its prefactor-$1$ specialization to full edges $\mathcal{F}_{\mathrm{top}} \cap \mathcal{C}_{\mathrm{cliff}}$.
 - Lemma 3.2 (`uniform_c_badness`): every proper subset $J \subsetneq F$ of size $|J| \ge k_{i+1}$
   for $F \in \mathcal{F}_{\mathrm{surv}}^*(A)$ lies in $\mathcal{I}(\mathcal{H}_A)$ and is $c$-bad.
 -/
@@ -40,19 +41,12 @@ def fTop (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α)) (k_next : ℕ) (A :
     Finset (Finset α) :=
   (kAStar V ℋ 𝒢_rem A).filter fun F => k_next < F.card
 
-/-- $\mathcal{F}_{\mathrm{top}, c\text{-rout}}(A) = \{F \in \mathcal{F}_{\mathrm{top}}(A) : \exists u \in F, p_{F \setminus \{u\}}^{\mathcal{H}_A, \rho'} \ge (c \rho')^{|F| - 1}\}$. -/
-noncomputable def fTopRout (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α))
+/-- The Unified Cliff Family $\mathcal{C}_{\mathrm{cliff}}(A)$ absorbing both full-edge
+routable sets $I = F \in \mathcal{F}_{\mathrm{top}}(A)$ and proper-subset cliffs $I \subsetneq F$. -/
+noncomputable def cCliff (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α))
     (k_next : ℕ) (ρ γ c : ℝ) (A : Finset α) : Finset (Finset α) :=
   open Classical in
-  (fTop V ℋ 𝒢_rem k_next A).filter fun F =>
-    ∃ u ∈ F, (c * thinNextDensity ρ γ) ^ (F.card - 1) ≤
-      hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (F.erase u)
-
-/-- The non-minimal top-window $c$-cliff family $\mathcal{C}_{\mathrm{cliff}}^{\mathrm{top}}(A)$. -/
-noncomputable def cCliffTop (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α))
-    (k_next : ℕ) (ρ γ c : ℝ) (A : Finset α) : Finset (Finset α) :=
-  open Classical in
-  (indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A)).filter fun I =>
+  (thinRemVerts V ℋ A).powerset.filter fun I =>
     k_next < I.card ∧
     (∃ F ∈ fTop V ℋ 𝒢_rem k_next A, I ⊆ F) ∧
     hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I <
@@ -60,12 +54,13 @@ noncomputable def cCliffTop (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α))
     ∃ v ∈ I, (c * thinNextDensity ρ γ) ^ (I.card - 1) ≤
       hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (I.erase v)
 
-/-- Surviving top-window hyperedges $\mathcal{F}_{\mathrm{surv}}^*(A)$. -/
+/-- Surviving top-window hyperedges
+$\mathcal{F}_{\mathrm{surv}}^*(A) = \{F \in \mathcal{F}_{\mathrm{top}}(A) : \neg\exists I \in \mathcal{C}_{\mathrm{cliff}}(A), I \subseteq F\}$. -/
 noncomputable def fSurvStar (V : Finset α) (ℋ 𝒢_rem : Finset (Finset α))
     (k_next : ℕ) (ρ γ c : ℝ) (A : Finset α) : Finset (Finset α) :=
   open Classical in
-  (fTop V ℋ 𝒢_rem k_next A \ fTopRout V ℋ 𝒢_rem k_next ρ γ c A).filter fun F =>
-    ∀ I ∈ cCliffTop V ℋ 𝒢_rem k_next ρ γ c A, ¬ I ⊆ F
+  (fTop V ℋ 𝒢_rem k_next A).filter fun F =>
+    ∀ I ∈ cCliff V ℋ 𝒢_rem k_next ρ γ c A, ¬ I ⊆ F
 
 /-! ## Private Helper Lemmas (Subset-Uniqueness, Conditioning, & Thinning) -/
 
@@ -146,82 +141,33 @@ private lemma global_pair_injective
       _ = A₂ := Finset.union_sdiff_cancel_right hdisj₂
   exact ⟨hA, hI⟩
 
-/-- Thinning-law identity for `A* = A ∪ J` with `J ∈ indepSets V_A ℋ_A`. -/
-private lemma thinLaw_union_eq
-    {V : Finset α} {ℋ : Finset (Finset α)} {ρ γ : ℝ} {A J : Finset α}
-    (hℋ : IsAntichainOn V ℋ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
-    (hA : A ∈ indepSets V ℋ) (hJ : J ∈ indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A)) :
-    thinLaw V ℋ ρ γ (A ∪ J) =
-      thinLaw V ℋ ρ γ A * (γ / (1 - γ)) ^ J.card *
-        hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) J := by
-  have hdisjAJ : Disjoint A J := Finset.disjoint_left.2 fun x hxA hxJ => by
-    have hxVA : x ∈ thinRemVerts V ℋ A := (mem_indepSets.1 hJ).1 hxJ
-    exact (Finset.mem_sdiff.1 hxVA).2 (Finset.mem_union_left _ hxA)
-  have hAJ_indep : A ∪ J ∈ indepSets V ℋ :=
-    (indepSets_thin_iff hℋ hA hdisjAJ).2 hJ
-  have h1γ : 1 - γ ≠ 0 := (sub_pos.2 hγ1).ne'
-  simp only [thinLaw, hAJ_indep, ↓reduceIte, hcMarg]
-  rw [Finset.mul_sum]
-  symm
-  refine Finset.sum_bij (fun R _ => A ∪ R) ?_ ?_ ?_ ?_
-  · intro R hR
-    rcases Finset.mem_filter.1 hR with ⟨hR_indep, hJR⟩
-    have hdisjAR : Disjoint A R := Finset.disjoint_left.2 fun x hxA hxR => by
-      have hxVA : x ∈ thinRemVerts V ℋ A := (mem_indepSets.1 hR_indep).1 hxR
-      exact (Finset.mem_sdiff.1 hxVA).2 (Finset.mem_union_left _ hxA)
-    exact Finset.mem_filter.2 ⟨(indepSets_thin_iff hℋ hA hdisjAR).2 hR_indep,
-      Finset.union_subset_union_right hJR⟩
-  · intro R₁ hR₁ R₂ hR₂ heq
-    have hdisj₁ : Disjoint A R₁ := Finset.disjoint_left.2 fun x hxA hxR => by
-      have hxVA : x ∈ thinRemVerts V ℋ A := (mem_indepSets.1 (Finset.mem_filter.1 hR₁).1).1 hxR
-      exact (Finset.mem_sdiff.1 hxVA).2 (Finset.mem_union_left _ hxA)
-    have hdisj₂ : Disjoint A R₂ := Finset.disjoint_left.2 fun x hxA hxR => by
-      have hxVA : x ∈ thinRemVerts V ℋ A := (mem_indepSets.1 (Finset.mem_filter.1 hR₂).1).1 hxR
-      exact (Finset.mem_sdiff.1 hxVA).2 (Finset.mem_union_left _ hxA)
-    calc R₁ = (A ∪ R₁) \ A := (Finset.union_sdiff_cancel_left hdisj₁).symm
-      _ = (A ∪ R₂) \ A := by rw [heq]
-      _ = R₂ := Finset.union_sdiff_cancel_left hdisj₂
-  · intro Y hY
-    rcases Finset.mem_filter.1 hY with ⟨hY_indep, hAJY⟩
-    have hAY : A ⊆ Y := Finset.subset_union_left.trans hAJY
-    have hJY : J ⊆ Y := Finset.subset_union_right.trans hAJY
-    refine ⟨Y \ A, Finset.mem_filter.2 ⟨?_, ?_⟩, Finset.union_sdiff_of_subset hAY⟩
-    · rw [← indepSets_thin_iff hℋ hA Finset.disjoint_sdiff, Finset.union_sdiff_of_subset hAY]
-      exact hY_indep
-    · exact Finset.subset_sdiff.2 ⟨hJY, hdisjAJ.symm⟩
-  · intro R hR
-    rcases Finset.mem_filter.1 hR with ⟨hR_indep, hJR⟩
-    have hdisjAR : Disjoint A R := Finset.disjoint_left.2 fun x hxA hxR => by
-      have hxVA : x ∈ thinRemVerts V ℋ A := (mem_indepSets.1 hR_indep).1 hxR
-      exact (Finset.mem_sdiff.1 hxVA).2 (Finset.mem_union_left _ hxA)
-    have hfact := thin_joint_factorization hℋ hρ0 hρ1 hγ0 hγ1 hA hR_indep
-    have hcardAR : (A ∪ R).card = A.card + R.card := Finset.card_union_of_disjoint hdisjAR
-    have hcardAJ : (A ∪ J).card = A.card + J.card := Finset.card_union_of_disjoint hdisjAJ
-    have hJleR : J.card ≤ R.card := Finset.card_le_card hJR
-    have hsub_eq : (A ∪ R).card - (A ∪ J).card = R.card - J.card := by omega
-    have hpow_split : (1 - γ) ^ R.card = (1 - γ) ^ J.card * (1 - γ) ^ (R.card - J.card) := by
-      rw [← pow_add, Nat.add_sub_of_le hJleR]
-    calc thinLaw V ℋ ρ γ A * (γ / (1 - γ)) ^ J.card *
-          hcProb (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) R
-        = (γ / (1 - γ)) ^ J.card *
-          (thinLaw V ℋ ρ γ A * hcProb (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) R) := by
-          ring
-      _ = (γ / (1 - γ)) ^ J.card * (hcProb V ℋ ρ (A ∪ R) * γ ^ A.card * (1 - γ) ^ R.card) := by
-          rw [hfact]
-      _ = hcProb V ℋ ρ (A ∪ R) * γ ^ (A ∪ J).card * (1 - γ) ^ ((A ∪ R).card - (A ∪ J).card) := by
-          rw [hsub_eq, hcardAJ, hpow_split, pow_add, div_pow]
-          field_simp [h1γ]
+/-- Any hyperedge of `ℋ₀` has zero hard-core marginal probability. -/
+private lemma hcMarg_eq_zero_of_mem
+    {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {ρ₀ : ℝ} {F : Finset α}
+    (hF : F ∈ ℋ₀) :
+    hcMarg V₀ ℋ₀ ρ₀ F = 0 := by
+  unfold hcMarg
+  have hemp : (indepSets V₀ ℋ₀).filter (F ⊆ ·) = ∅ := by
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro R hR
+    rcases Finset.mem_filter.1 hR with ⟨hR_indep, hFR⟩
+    exact (mem_indepSets.1 hR_indep).2 F hF hFR
+  rw [hemp, Finset.sum_empty]
+
+/-- Monotonicity of `binomLe n j` in `n`. -/
+private lemma binomLe_mono_left {n₁ n₂ j : ℕ} (hle : n₁ ≤ n₂) :
+    binomLe n₁ j ≤ binomLe n₂ j :=
+  Finset.sum_le_sum fun b _ => Nat.choose_le_choose b hle
 
 /-- Conditioned vertex-blocking probability identity for hard-core independent sets containing
 `I \ {v}`: `Pr(I \ {v} ⊆ R ∧ v ∈ U(R)) = p_{I \ {v}} - p_I / ρ₀`. -/
 private lemma sum_hcProb_blocked_containing
     {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {ρ₀ : ℝ} {I : Finset α} {v : α}
-    (h0 : 0 < ρ₀) (h1 : ρ₀ < 1) (hI : I ∈ indepSets V₀ ℋ₀) (hv : v ∈ I) :
+    (h0 : 0 < ρ₀) (h1 : ρ₀ < 1) (hvV₀ : v ∈ V₀) (hv : v ∈ I) :
     ∑ R ∈ (indepSets V₀ ℋ₀).filter (fun R => I.erase v ⊆ R ∧ v ∈ blockedSet V₀ ℋ₀ R),
       hcProb V₀ ℋ₀ ρ₀ R =
     hcMarg V₀ ℋ₀ ρ₀ (I.erase v) - hcMarg V₀ ℋ₀ ρ₀ I / ρ₀ := by
   let J := I.erase v
-  have hvV₀ : v ∈ V₀ := (mem_indepSets.1 hI).1 hv
   have hvJ : v ∉ J := Finset.notMem_erase v I
   have hInsJ : insert v J = I := Finset.insert_erase hv
   let S := (indepSets V₀ ℋ₀).filter (J ⊆ ·)
@@ -296,215 +242,6 @@ private lemma sum_hcProb_blocked_containing
     ring
   linarith [hsum_part, hS_val, hS₁_val, hS₂_eq, hcomb]
 
-/-- General injective-reindexing inequality for sums of nonnegative reals. -/
-private lemma sum_le_sum_of_injOn_nonneg {ι κ : Type*} [DecidableEq κ]
-    {s : Finset ι} {t : Finset κ} {f : ι → ℝ} {g : κ → ℝ} (φ : ι → κ)
-    (hmaps : ∀ i ∈ s, φ i ∈ t) (hinj : Set.InjOn φ s)
-    (hle : ∀ i ∈ s, f i ≤ g (φ i)) (hg : ∀ k ∈ t, 0 ≤ g k) :
-    ∑ i ∈ s, f i ≤ ∑ k ∈ t, g k := by
-  calc ∑ i ∈ s, f i
-      ≤ ∑ i ∈ s, g (φ i) := Finset.sum_le_sum hle
-    _ = ∑ k ∈ s.image φ, g k := (Finset.sum_image hinj).symm
-    _ ≤ ∑ k ∈ t, g k :=
-        Finset.sum_le_sum_of_subset_of_nonneg
-          (fun k hk => by rcases Finset.mem_image.1 hk with ⟨i, hi, rfl⟩; exact hmaps i hi)
-          (fun k hk _ => hg k hk)
-
-/-- Lemma 3.1(1) ($c$-Routable Switching Bound). -/
-theorem routable_switching_bound
-    {V : Finset α} {ℋ 𝒢_rem : Finset (Finset α)} {k_cur k_next j : ℕ}
-    {ρ γ c q : ℝ}
-    (hℋ : IsAntichainOn V ℋ) (h𝒢sub : 𝒢_rem ⊆ ℋ)
-    (hrank : ∀ E ∈ 𝒢_rem, E.card ≤ k_cur)
-    (hk1 : 1 ≤ k_next) (hklt : k_next < k_cur) (hj : j ≤ k_cur - k_next - 1)
-    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
-    (hc0 : 0 < c) (hc1 : c < 1) (hq : 0 < q) :
-    ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
-      coverWeight q ((fTopRout V ℋ 𝒢_rem k_next ρ γ c A).filter fun F => F.card = k_cur - j) ≤
-    (binomLe V.card j : ℝ) *
-      ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (k_cur - j - 1) * q *
-      (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) := by
-  classical
-  have _ := hc1
-  set m := k_cur - j
-  set ρ' := thinNextDensity ρ γ
-  set C := ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q
-  have hm1 : 1 ≤ m := by omega
-  have h1γρ : 0 < 1 - γ * ρ := by nlinarith
-  have h1γ : 0 < 1 - γ := sub_pos.2 hγ1
-  have hC0 : 0 ≤ C := by
-    positivity
-  let dom : Finset (Σ _ : Finset α, Finset α) :=
-    (indepSets V ℋ).sigma fun A => (fTopRout V ℋ 𝒢_rem k_next ρ γ c A).filter fun F => F.card = m
-  let codom : Finset ((Σ _ : Finset α, α) × Finset α) :=
-    ((indepSets V ℋ).sigma (blockedSet V ℋ)) ×ˢ (V.powerset.filter fun T => T.card ≤ j)
-  -- For each `p = ⟨A, F⟩ ∈ dom`, pick canonical `u ∈ F` and parent `E' ∈ 𝒢_rem`.
-  have hpick : ∀ p ∈ dom,
-      ∃ (u : α) (E' : Finset α),
-        u ∈ p.2 ∧
-        (c * ρ') ^ (m - 1) ≤ hcMarg (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) ρ' (p.2.erase u) ∧
-        E' ∈ 𝒢_rem ∧ E' \ p.1 ∈ gRemStar V ℋ 𝒢_rem p.1 ∧ p.2 ⊆ E' \ p.1 := by
-    intro p hp
-    rcases Finset.mem_sigma.1 hp with ⟨_, hFfilt⟩
-    rcases Finset.mem_filter.1 hFfilt with ⟨hFrout, hFcard⟩
-    rcases Finset.mem_filter.1 hFrout with ⟨hFtop, ⟨u, huF, hu_ge⟩⟩
-    rcases exists_parent_of_subset_fTop ⟨p.2, hFtop, Finset.Subset.refl p.2⟩ with ⟨E', hE', hG, hsub⟩
-    exact ⟨u, E', huF, hFcard ▸ hu_ge, hE', hG, hsub⟩
-  have hLHS : ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
-      coverWeight q ((fTopRout V ℋ 𝒢_rem k_next ρ γ c A).filter fun F => F.card = m) =
-      ∑ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m := by
-    rw [Finset.sum_sigma]
-    refine Finset.sum_congr rfl fun A _ => ?_
-    unfold coverWeight
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun F hF => ?_
-    rw [(Finset.mem_filter.1 hF).2]
-  by_cases hdom : dom.Nonempty
-  swap
-  · rw [Finset.not_nonempty_iff_eq_empty.1 hdom] at hLHS
-    rw [hLHS, Finset.sum_empty]
-    have hsum_nonneg : 0 ≤ ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card :=
-      Finset.sum_nonneg fun A _ => mul_nonneg (thinLaw_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 A) (Nat.cast_nonneg _)
-    have hRHS_nonneg : 0 ≤ (binomLe V.card j : ℝ) * C *
-        (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) :=
-      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hC0) hsum_nonneg
-    simpa only [C, mul_assoc] using hRHS_nonneg
-  have : Nonempty α := ⟨(hpick hdom.choose hdom.choose_spec).choose⟩
-  let uOf (p : Σ _ : Finset α, Finset α) : α :=
-    if h : p ∈ dom then (hpick p h).choose else Classical.arbitrary α
-  let EOf (p : Σ _ : Finset α, Finset α) : Finset α :=
-    if h : p ∈ dom then (hpick p h).choose_spec.choose else ∅
-  let φ (p : Σ _ : Finset α, Finset α) : (Σ _ : Finset α, α) × Finset α :=
-    (⟨p.1 ∪ p.2.erase (uOf p), uOf p⟩, EOf p \ p.2)
-  have hφ_mem : ∀ p ∈ dom, φ p ∈ codom := by
-    intro p hp
-    have hspec := (hpick p hp).choose_spec.choose_spec
-    have hu_eq : uOf p = (hpick p hp).choose := by simp only [uOf, hp, ↓reduceDIte]
-    have hE_eq : EOf p = (hpick p hp).choose_spec.choose := by simp only [EOf, hp, ↓reduceDIte]
-    rcases hspec with ⟨huF, _, hE', _, hFsub⟩
-    rw [← hu_eq] at huF
-    rw [← hE_eq] at hE' hFsub
-    rcases Finset.mem_sigma.1 hp with ⟨hA, hFfilt⟩
-    rcases Finset.mem_filter.1 hFfilt with ⟨hFrout, hFcard⟩
-    have hFtop : p.2 ∈ fTop V ℋ 𝒢_rem k_next p.1 := (Finset.mem_filter.1 hFrout).1
-    have hFhyp : p.2 ∈ thinRemHyp ℋ p.1 := (Finset.mem_filter.1 (Finset.mem_filter.1 hFtop).1).1
-    have hℋA : IsAntichainOn (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) :=
-      thinRemHyp_isAntichainOn hℋ hA
-    have hJsub : p.2.erase (uOf p) ⊂ p.2 := Finset.erase_ssubset huF
-    have hJindep : p.2.erase (uOf p) ∈ indepSets (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) :=
-      ssubset_mem_indepSets_of_antichain hℋA hFhyp hJsub
-    have hFVA : p.2 ⊆ thinRemVerts V ℋ p.1 := (hℋA.1 p.2 hFhyp).2
-    have hdisjAF : Disjoint p.1 p.2 := Finset.disjoint_left.2 fun x hxA hxF =>
-      (Finset.mem_sdiff.1 (hFVA hxF)).2 (Finset.mem_union_left _ hxA)
-    have hdisjAJ : Disjoint p.1 (p.2.erase (uOf p)) := hdisjAF.mono_right (Finset.erase_subset _ _)
-    have hAstar : p.1 ∪ p.2.erase (uOf p) ∈ indepSets V ℋ :=
-      (indepSets_thin_iff hℋ hA hdisjAJ).2 hJindep
-    have huBlk : uOf p ∈ blockedSet V ℋ (p.1 ∪ p.2.erase (uOf p)) := by
-      simp only [blockedSet, Finset.mem_filter, Finset.mem_sdiff]
-      have huVA : uOf p ∈ thinRemVerts V ℋ p.1 := hFVA huF
-      have huV : uOf p ∈ V := (Finset.mem_sdiff.1 huVA).1
-      have huNotA : uOf p ∉ p.1 := fun h => (Finset.mem_sdiff.1 huVA).2 (Finset.mem_union_left _ h)
-      refine ⟨⟨huV, ?_⟩, ?_⟩
-      · simp [huNotA]
-      · have hins : insert (uOf p) (p.1 ∪ p.2.erase (uOf p)) = p.1 ∪ p.2 := by
-          rw [← Finset.union_insert, Finset.insert_erase huF]
-        rw [hins, indepSets_thin_iff hℋ hA hdisjAF, mem_indepSets]
-        intro hcontr
-        exact hcontr.2 p.2 hFhyp (Finset.Subset.refl p.2)
-    have hTmem : EOf p \ p.2 ∈ V.powerset.filter fun T => T.card ≤ j := by
-      rw [Finset.mem_filter, Finset.mem_powerset]
-      have hFsubE : p.2 ⊆ EOf p := hFsub.trans Finset.sdiff_subset
-      have hEV : EOf p ⊆ V := (hℋ.1 (EOf p) (h𝒢sub hE')).2
-      have hEcard : (EOf p).card ≤ k_cur := hrank (EOf p) hE'
-      have hTcard : (EOf p \ p.2).card = (EOf p).card - p.2.card := Finset.card_sdiff_of_subset hFsubE
-      exact ⟨Finset.sdiff_subset.trans hEV, by omega⟩
-    exact Finset.mem_product.2 ⟨Finset.mem_sigma.2 ⟨hAstar, huBlk⟩, hTmem⟩
-  have hφ_inj : Set.InjOn φ dom := by
-    intro p₁ hp₁ p₂ hp₂ heq
-    have hp₁' : p₁ ∈ dom := Finset.mem_coe.1 hp₁
-    have hp₂' : p₂ ∈ dom := Finset.mem_coe.1 hp₂
-    have hspec₁ := (hpick p₁ hp₁').choose_spec.choose_spec
-    have hspec₂ := (hpick p₂ hp₂').choose_spec.choose_spec
-    have hu₁ : uOf p₁ = (hpick p₁ hp₁').choose := by simp only [uOf, hp₁', ↓reduceDIte]
-    have hE₁ : EOf p₁ = (hpick p₁ hp₁').choose_spec.choose := by simp only [EOf, hp₁', ↓reduceDIte]
-    have hu₂ : uOf p₂ = (hpick p₂ hp₂').choose := by simp only [uOf, hp₂', ↓reduceDIte]
-    have hE₂ : EOf p₂ = (hpick p₂ hp₂').choose_spec.choose := by simp only [EOf, hp₂', ↓reduceDIte]
-    rcases hspec₁ with ⟨huF₁, _, hE₁', hG₁, hsub₁⟩
-    rcases hspec₂ with ⟨huF₂, _, hE₂', hG₂, hsub₂⟩
-    rw [← hu₁] at huF₁; rw [← hE₁] at hE₁' hG₁ hsub₁
-    rw [← hu₂] at huF₂; rw [← hE₂] at hE₂' hG₂ hsub₂
-    have h1 : (⟨p₁.1 ∪ p₁.2.erase (uOf p₁), uOf p₁⟩ : Σ _ : Finset α, α) =
-        ⟨p₂.1 ∪ p₂.2.erase (uOf p₂), uOf p₂⟩ := congrArg Prod.fst heq
-    have hT : EOf p₁ \ p₁.2 = EOf p₂ \ p₂.2 := congrArg Prod.snd heq
-    have hAstar_eq : p₁.1 ∪ p₁.2.erase (uOf p₁) = p₂.1 ∪ p₂.2.erase (uOf p₂) :=
-      congrArg Sigma.fst h1
-    have hu_eq : uOf p₁ = uOf p₂ := by
-      have := congrArg Sigma.snd h1
-      simpa using this
-    have hZ : p₁.1 ∪ p₁.2 = p₂.1 ∪ p₂.2 := by
-      calc p₁.1 ∪ p₁.2 = insert (uOf p₁) (p₁.1 ∪ p₁.2.erase (uOf p₁)) := by
-            rw [← Finset.union_insert, Finset.insert_erase huF₁]
-        _ = insert (uOf p₂) (p₂.1 ∪ p₂.2.erase (uOf p₂)) := by rw [hAstar_eq, hu_eq]
-        _ = p₂.1 ∪ p₂.2 := by rw [← Finset.union_insert, Finset.insert_erase huF₂]
-    rcases global_pair_injective hE₁' hG₁ hsub₁ hE₂' hG₂ hsub₂ hZ hT with ⟨hAeq, hFeq⟩
-    cases p₁; cases p₂; simp only at hAeq hFeq; subst hAeq; subst hFeq; rfl
-  have hpt : ∀ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m ≤ C * thinLaw V ℋ ρ γ (φ p).1.1 := by
-    intro p hp
-    have hspec := (hpick p hp).choose_spec.choose_spec
-    have hu_eq : uOf p = (hpick p hp).choose := by simp only [uOf, hp, ↓reduceDIte]
-    rcases hspec with ⟨huF, hu_ge, _, _, _⟩
-    rw [← hu_eq] at huF hu_ge
-    rcases Finset.mem_sigma.1 hp with ⟨hA, hFfilt⟩
-    rcases Finset.mem_filter.1 hFfilt with ⟨hFrout, hFcard⟩
-    have hFtop : p.2 ∈ fTop V ℋ 𝒢_rem k_next p.1 := (Finset.mem_filter.1 hFrout).1
-    have hFhyp : p.2 ∈ thinRemHyp ℋ p.1 := (Finset.mem_filter.1 (Finset.mem_filter.1 hFtop).1).1
-    have hℋA := thinRemHyp_isAntichainOn hℋ hA
-    have hJindep := ssubset_mem_indepSets_of_antichain hℋA hFhyp (Finset.erase_ssubset huF)
-    have hlaw := thinLaw_union_eq hℋ hρ0 hρ1 hγ0 hγ1 hA hJindep
-    have hJcard : (p.2.erase (uOf p)).card = m - 1 := by
-      rw [Finset.card_erase_of_mem huF, hFcard]
-    rw [hJcard] at hlaw
-    have hlaw_nonneg : 0 ≤ thinLaw V ℋ ρ γ p.1 := thinLaw_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 p.1
-    have hstep : thinLaw V ℋ ρ γ p.1 * (γ / (1 - γ)) ^ (m - 1) * (c * ρ') ^ (m - 1) ≤
-        thinLaw V ℋ ρ γ (p.1 ∪ p.2.erase (uOf p)) := by
-      rw [hlaw]
-      exact mul_le_mul_of_nonneg_left hu_ge (mul_nonneg hlaw_nonneg (by positivity))
-    have halg : C * ((γ / (1 - γ)) ^ (m - 1) * (c * ρ') ^ (m - 1)) = q ^ m := by
-      have hbase : ((1 - γ * ρ) / (c * γ * (ρ / q))) * (γ / (1 - γ)) * (c * ρ') = q := by
-        simp only [ρ', thinNextDensity]
-        field_simp [h1γρ.ne', h1γ.ne', hc0.ne', hγ0.ne', hρ0.ne', hq.ne']
-      calc C * ((γ / (1 - γ)) ^ (m - 1) * (c * ρ') ^ (m - 1))
-          = (((1 - γ * ρ) / (c * γ * (ρ / q))) * (γ / (1 - γ)) * (c * ρ')) ^ (m - 1) * q := by
-            simp only [C, mul_pow]; ring
-        _ = q ^ (m - 1) * q := by rw [hbase]
-        _ = q ^ m := by rw [← pow_succ, Nat.sub_add_cancel hm1]
-    calc thinLaw V ℋ ρ γ p.1 * q ^ m
-        = C * (thinLaw V ℋ ρ γ p.1 * (γ / (1 - γ)) ^ (m - 1) * (c * ρ') ^ (m - 1)) := by
-          rw [← halg]; ring
-      _ ≤ C * thinLaw V ℋ ρ γ (φ p).1.1 := mul_le_mul_of_nonneg_left hstep hC0
-  have hRHS : ∑ x ∈ codom, C * thinLaw V ℋ ρ γ x.1.1 =
-      (binomLe V.card j : ℝ) * C *
-        (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) := by
-    rw [Finset.sum_product, Finset.sum_sigma]
-    have hinner : ∀ A ∈ indepSets V ℋ,
-        ∑ u ∈ blockedSet V ℋ A, ∑ _T ∈ V.powerset.filter (fun T => T.card ≤ j),
-          C * thinLaw V ℋ ρ γ A =
-        (binomLe V.card j : ℝ) * C * (thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) := by
-      intro A _
-      simp only [Finset.sum_const, nsmul_eq_mul, card_powerset_filter_le]
-      ring
-    rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum]
-  have hmain : ∑ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m ≤
-      ∑ x ∈ codom, C * thinLaw V ℋ ρ γ x.1.1 :=
-    sum_le_sum_of_injOn_nonneg φ hφ_mem hφ_inj hpt fun x _ =>
-      mul_nonneg hC0 (thinLaw_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 x.1.1)
-  rw [hLHS]
-  rw [hRHS] at hmain
-  linarith [show (binomLe V.card j : ℝ) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q *
-      (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) =
-      (binomLe V.card j : ℝ) * C *
-      (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) by simp only [C]; ring]
-
 /-- Joint thinning weight of independent sets `Y* ⊇ A*` blocking vertex `v`. -/
 private noncomputable def cliffWeight (V : Finset α) (ℋ : Finset (Finset α))
     (ρ γ : ℝ) (Astar : Finset α) (v : α) : ℝ :=
@@ -575,54 +312,44 @@ private lemma sum_cliffWeight_eq_expectedBlocked (V : Finset α) (ℋ : Finset (
         rw [hfiltA, ← Finset.mul_sum, sum_bernProb Ystar γ, mul_one]
     _ = expectedBlocked V ℋ ρ := rfl
 
-/-- Pointwise switching inequality for a single non-minimal top-window $c$-cliff `(A, I)` with
-chosen witness `v ∈ I`. -/
+/-- Pointwise switching inequality for a single unified $c$-cliff `(A, I)` with
+chosen witness `v ∈ I` and conditioned blocking lower bound parameter `θ > 0`. -/
 private lemma cliff_pointwise_bound
-    {V : Finset α} {ℋ : Finset (Finset α)} {m : ℕ} {ρ γ c q : ℝ}
+    {V : Finset α} {ℋ : Finset (Finset α)} {m : ℕ} {ρ γ c q θ : ℝ}
     {A I : Finset α} {v : α}
     (hℋ : IsAntichainOn V ℋ) (hm1 : 1 ≤ m)
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
-    (hc0 : 0 < c) (hc1 : c < 1) (hq : 0 < q)
+    (hc0 : 0 < c) (hq : 0 < q) (hθ0 : 0 < θ)
     (hA : A ∈ indepSets V ℋ)
-    (hIindep : I ∈ indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A))
+    (hIVA : I ⊆ thinRemVerts V ℋ A)
     (hIcard : I.card = m) (hvI : v ∈ I)
-    (hIbad : hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I <
-      (c * thinNextDensity ρ γ) ^ m)
-    (hv_ge : (c * thinNextDensity ρ γ) ^ (m - 1) ≤
-      hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (I.erase v)) :
+    (hblk_diff : θ * (c * thinNextDensity ρ γ) ^ (m - 1) ≤
+      hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (I.erase v) -
+      hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I /
+        thinNextDensity ρ γ) :
     thinLaw V ℋ ρ γ A * q ^ m ≤
-      ((1 / (1 - c)) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q) *
+      ((1 / θ) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q) *
         cliffWeight V ℋ ρ γ (A ∪ I.erase v) v := by
   set ρ' := thinNextDensity ρ γ
-  set K := (1 / (1 - c)) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q
+  set K := (1 / θ) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q
   set J := I.erase v
   set Astar := A ∪ J
   have h1γρ : 0 < 1 - γ * ρ := by nlinarith
   have h1γ : 0 < 1 - γ := sub_pos.2 hγ1
-  have h1c : 0 < 1 - c := sub_pos.2 hc1
   have hρ'0 : 0 < ρ' := thinNextDensity_pos hρ0 hρ1 hγ0 hγ1
   have hρ'1 : ρ' < 1 := thinNextDensity_lt_one hρ0 hρ1 hγ0 hγ1
   have hK0 : 0 ≤ K := by positivity
   have hJcard : J.card = m - 1 := by rw [Finset.card_erase_of_mem hvI, hIcard]
-  have hIVA : I ⊆ thinRemVerts V ℋ A := (mem_indepSets.1 hIindep).1
   have hdisjAJ : Disjoint A J := Finset.disjoint_left.2 fun x hxA hxJ =>
     (Finset.mem_sdiff.1 (hIVA (Finset.erase_subset _ _ hxJ))).2 (Finset.mem_union_left _ hxA)
   -- Step A: lower bound the conditioned blocking probability in `ℋ_A`.
-  have hblk_id := sum_hcProb_blocked_containing hρ'0 hρ'1 hIindep hvI
-  have hdiv_lt : hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) ρ' I / ρ' <
-      c * (c * ρ') ^ (m - 1) := by
-    have hpow : (c * ρ') ^ m / ρ' = c * (c * ρ') ^ (m - 1) := by
-      have hm_eq : m = (m - 1) + 1 := (Nat.sub_add_cancel hm1).symm
-      conv_lhs => rw [hm_eq, pow_succ]
-      field_simp [hρ'0.ne']
-    rw [← hpow]
-    exact div_lt_div_of_pos_right hIbad hρ'0
-  have hblk_ge : (1 - c) * (c * ρ') ^ (m - 1) ≤
+  have hblk_id := sum_hcProb_blocked_containing (ℋ₀ := thinRemHyp ℋ A) hρ'0 hρ'1 (hIVA hvI) hvI
+  have hblk_ge : θ * (c * ρ') ^ (m - 1) ≤
       ∑ R ∈ (indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A)).filter
           (fun R => J ⊆ R ∧ v ∈ blockedSet (thinRemVerts V ℋ A) (thinRemHyp ℋ A) R),
         hcProb (thinRemVerts V ℋ A) (thinRemHyp ℋ A) ρ' R := by
     rw [hblk_id]
-    linarith
+    exact hblk_diff
   -- Step B: rewrite the sum via `thin_joint_factorization` and map `R ↦ A ∪ R` into `cliffWeight`.
   let Rset := (indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A)).filter
     (fun R => J ⊆ R ∧ v ∈ blockedSet (thinRemVerts V ℋ A) (thinRemHyp ℋ A) R)
@@ -678,18 +405,18 @@ private lemma cliff_pointwise_bound
       exact mul_nonneg (mul_nonneg (hcProb_nonneg hℋ.1 hρ0 hρ1 Ystar) (pow_nonneg hγ0.le _))
         (pow_nonneg h1γ.le _)
   have hlaw_nonneg : 0 ≤ thinLaw V ℋ ρ γ A := thinLaw_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 A
-  have hcomb : thinLaw V ℋ ρ γ A * ((1 - c) * (c * ρ') ^ (m - 1)) ≤
+  have hcomb : thinLaw V ℋ ρ γ A * (θ * (c * ρ') ^ (m - 1)) ≤
       ((1 - γ) / γ) ^ (m - 1) * cliffWeight V ℋ ρ γ Astar v :=
     (mul_le_mul_of_nonneg_left hblk_ge hlaw_nonneg).trans hsum_le
   -- Step C: combine the algebra factor.
-  have hfac : K * ((1 - c) * (c * ρ') ^ (m - 1)) = q ^ m * ((1 - γ) / γ) ^ (m - 1) := by
+  have hfac : K * (θ * (c * ρ') ^ (m - 1)) = q ^ m * ((1 - γ) / γ) ^ (m - 1) := by
     have hbase : ((1 - γ * ρ) / (c * γ * (ρ / q))) * (c * ρ') = q * ((1 - γ) / γ) := by
       simp only [ρ', thinNextDensity]
       field_simp [h1γρ.ne', h1γ.ne', hc0.ne', hγ0.ne', hρ0.ne', hq.ne']
-    calc K * ((1 - c) * (c * ρ') ^ (m - 1))
+    calc K * (θ * (c * ρ') ^ (m - 1))
         = (((1 - γ * ρ) / (c * γ * (ρ / q))) * (c * ρ')) ^ (m - 1) * q := by
           simp only [K, mul_pow]
-          field_simp [h1c.ne']
+          field_simp [hθ0.ne']
       _ = (q * ((1 - γ) / γ)) ^ (m - 1) * q := by rw [hbase]
       _ = (q ^ (m - 1) * q) * ((1 - γ) / γ) ^ (m - 1) := by rw [mul_pow]; ring
       _ = q ^ m * ((1 - γ) / γ) ^ (m - 1) := by rw [← pow_succ, Nat.sub_add_cancel hm1]
@@ -697,59 +424,68 @@ private lemma cliff_pointwise_bound
   have hmul : (thinLaw V ℋ ρ γ A * q ^ m) * ((1 - γ) / γ) ^ (m - 1) ≤
       (K * cliffWeight V ℋ ρ γ Astar v) * ((1 - γ) / γ) ^ (m - 1) := by
     have h1 : (thinLaw V ℋ ρ γ A * q ^ m) * ((1 - γ) / γ) ^ (m - 1) =
-        (thinLaw V ℋ ρ γ A * ((1 - c) * (c * ρ') ^ (m - 1))) * K := by
+        (thinLaw V ℋ ρ γ A * (θ * (c * ρ') ^ (m - 1))) * K := by
       calc (thinLaw V ℋ ρ γ A * q ^ m) * ((1 - γ) / γ) ^ (m - 1)
           = thinLaw V ℋ ρ γ A * (q ^ m * ((1 - γ) / γ) ^ (m - 1)) := by ring
-        _ = thinLaw V ℋ ρ γ A * (K * ((1 - c) * (c * ρ') ^ (m - 1))) := by rw [hfac]
-        _ = (thinLaw V ℋ ρ γ A * ((1 - c) * (c * ρ') ^ (m - 1))) * K := by ring
+        _ = thinLaw V ℋ ρ γ A * (K * (θ * (c * ρ') ^ (m - 1))) := by rw [hfac]
+        _ = (thinLaw V ℋ ρ γ A * (θ * (c * ρ') ^ (m - 1))) * K := by ring
     rw [h1]
-    calc (thinLaw V ℋ ρ γ A * ((1 - c) * (c * ρ') ^ (m - 1))) * K
+    calc (thinLaw V ℋ ρ γ A * (θ * (c * ρ') ^ (m - 1))) * K
         ≤ (((1 - γ) / γ) ^ (m - 1) * cliffWeight V ℋ ρ γ Astar v) * K :=
           mul_le_mul_of_nonneg_right hcomb hK0
       _ = (K * cliffWeight V ℋ ρ γ Astar v) * ((1 - γ) / γ) ^ (m - 1) := by ring
   exact le_of_mul_le_mul_right hmul hpow_pos
 
-/-- Lemma 3.1(2) (Non-Minimal Cliff Switching Bound). -/
-theorem cliff_switching_bound
+/-- Shared fiberwise local-degree cliff-switching core parameterized by subfamily `𝒞 ⊆ cCliff`
+and conditioned blocking lower-bound factor `θ > 0`. -/
+private lemma cliff_switching_core
     {V : Finset α} {ℋ 𝒢_rem : Finset (Finset α)} {k_cur k_next j : ℕ}
-    {ρ γ c q : ℝ}
+    {ρ γ c q θ : ℝ} {𝒞 : Finset α → Finset (Finset α)}
     (hℋ : IsAntichainOn V ℋ) (h𝒢sub : 𝒢_rem ⊆ ℋ)
     (hrank : ∀ E ∈ 𝒢_rem, E.card ≤ k_cur)
     (hk1 : 1 ≤ k_next) (hklt : k_next < k_cur)
-    (hj1 : 1 ≤ j) (hj : j ≤ k_cur - k_next - 1)
+    (hj : j ≤ k_cur - k_next - 1)
     (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
-    (hc0 : 0 < c) (hc1 : c < 1) (hq : 0 < q) :
+    (hc0 : 0 < c) (hq : 0 < q) (hθ0 : 0 < θ)
+    (h𝒞_sub : ∀ A ∈ indepSets V ℋ, 𝒞 A ⊆ cCliff V ℋ 𝒢_rem k_next ρ γ c A)
+    (h𝒞_blk : ∀ A ∈ indepSets V ℋ, ∀ I ∈ 𝒞 A, ∀ v ∈ I,
+      (c * thinNextDensity ρ γ) ^ (I.card - 1) ≤
+        hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (I.erase v) →
+      θ * (c * thinNextDensity ρ γ) ^ (I.card - 1) ≤
+        hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) (I.erase v) -
+        hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I /
+          thinNextDensity ρ γ) :
     ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
-      coverWeight q ((cCliffTop V ℋ 𝒢_rem k_next ρ γ c A).filter fun I => I.card = k_cur - j) ≤
-    (1 / (1 - c)) * (binomLe V.card j : ℝ) *
+      coverWeight q ((𝒞 A).filter fun I => I.card = k_cur - j) ≤
+    (1 / θ) *
+      min (binomLe V.card j : ℝ) ((maxDeg 𝒢_rem : ℝ) * (binomLe (k_cur - 1) j : ℝ)) *
       ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (k_cur - j - 1) * q *
       expectedBlocked V ℋ ρ := by
   classical
-  have _ := hc1
   set m := k_cur - j
   set ρ' := thinNextDensity ρ γ
-  set K := (1 / (1 - c)) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q
+  set K := (1 / θ) * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q
+  set B := min (binomLe V.card j : ℝ) ((maxDeg 𝒢_rem : ℝ) * (binomLe (k_cur - 1) j : ℝ))
   have hm1 : 1 ≤ m := by omega
   have h1γρ : 0 < 1 - γ * ρ := by nlinarith
-  have h1c : 0 < 1 - c := sub_pos.2 hc1
   have hK0 : 0 ≤ K := by positivity
+  have hB0 : 0 ≤ B := le_min (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
   let dom : Finset (Σ _ : Finset α, Finset α) :=
-    (indepSets V ℋ).sigma fun A => (cCliffTop V ℋ 𝒢_rem k_next ρ γ c A).filter fun I => I.card = m
-  let codom : Finset ((Finset α × α) × Finset α) :=
-    ((indepSets V ℋ) ×ˢ V) ×ˢ (V.powerset.filter fun T => T.card ≤ j)
+    (indepSets V ℋ).sigma fun A => (𝒞 A).filter fun I => I.card = m
   have hpick : ∀ p ∈ dom,
       ∃ (v : α) (E' : Finset α),
         v ∈ p.2 ∧
         (c * ρ') ^ (m - 1) ≤ hcMarg (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) ρ' (p.2.erase v) ∧
         E' ∈ 𝒢_rem ∧ E' \ p.1 ∈ gRemStar V ℋ 𝒢_rem p.1 ∧ p.2 ⊆ E' \ p.1 := by
     intro p hp
-    rcases Finset.mem_sigma.1 hp with ⟨_, hIfilt⟩
-    rcases Finset.mem_filter.1 hIfilt with ⟨hIcliff, hIcard⟩
+    rcases Finset.mem_sigma.1 hp with ⟨hA, hIfilt⟩
+    rcases Finset.mem_filter.1 hIfilt with ⟨hI𝒞, hIcard⟩
+    have hIcliff := h𝒞_sub p.1 hA hI𝒞
     rcases Finset.mem_filter.1 hIcliff with ⟨_, _, hItop, _, ⟨v, hvI, hv_ge⟩⟩
     rcases exists_parent_of_subset_fTop hItop with ⟨E', hE', hG, hsub⟩
     exact ⟨v, E', hvI, hIcard ▸ hv_ge, hE', hG, hsub⟩
   have hLHS : ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
-      coverWeight q ((cCliffTop V ℋ 𝒢_rem k_next ρ γ c A).filter fun I => I.card = m) =
+      coverWeight q ((𝒞 A).filter fun I => I.card = m) =
       ∑ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m := by
     rw [Finset.sum_sigma]
     refine Finset.sum_congr rfl fun A _ => ?_
@@ -762,11 +498,10 @@ theorem cliff_switching_bound
   · rw [Finset.not_nonempty_iff_eq_empty.1 hdom] at hLHS
     rw [hLHS, Finset.sum_empty]
     have hexp_nonneg : 0 ≤ expectedBlocked V ℋ ρ := expectedBlocked_nonneg hℋ.1 hρ0 hρ1
-    have hRHS_nonneg : 0 ≤ K * (binomLe V.card j : ℝ) * expectedBlocked V ℋ ρ :=
-      mul_nonneg (mul_nonneg hK0 (Nat.cast_nonneg _)) hexp_nonneg
-    have hEq : (1 / (1 - c)) * (binomLe V.card j : ℝ) *
-        ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q * expectedBlocked V ℋ ρ =
-        K * (binomLe V.card j : ℝ) * expectedBlocked V ℋ ρ := by
+    have hRHS_nonneg : 0 ≤ K * B * expectedBlocked V ℋ ρ :=
+      mul_nonneg (mul_nonneg hK0 hB0) hexp_nonneg
+    have hEq : (1 / θ) * B * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q *
+        expectedBlocked V ℋ ρ = K * B * expectedBlocked V ℋ ρ := by
       simp only [K]; ring
     linarith
   have : Nonempty α := ⟨(hpick hdom.choose hdom.choose_spec).choose⟩
@@ -774,162 +509,295 @@ theorem cliff_switching_bound
     if h : p ∈ dom then (hpick p h).choose else Classical.arbitrary α
   let EOf (p : Σ _ : Finset α, Finset α) : Finset α :=
     if h : p ∈ dom then (hpick p h).choose_spec.choose else ∅
-  let φ (p : Σ _ : Finset α, Finset α) : (Finset α × α) × Finset α :=
-    ((p.1 ∪ p.2.erase (vOf p), vOf p), EOf p \ p.2)
-  have hφ_mem : ∀ p ∈ dom, φ p ∈ codom := by
+  let φ₁ (p : Σ _ : Finset α, Finset α) : Finset α × α :=
+    (p.1 ∪ p.2.erase (vOf p), vOf p)
+  have hφ₁_mem : ∀ p ∈ dom, φ₁ p ∈ (indepSets V ℋ) ×ˢ V := by
     intro p hp
     have hspec := (hpick p hp).choose_spec.choose_spec
     have hv_eq : vOf p = (hpick p hp).choose := by simp only [vOf, hp, ↓reduceDIte]
-    have hE_eq : EOf p = (hpick p hp).choose_spec.choose := by simp only [EOf, hp, ↓reduceDIte]
-    rcases hspec with ⟨hvI, _, hE', _, hIsub⟩
+    rcases hspec with ⟨hvI, _, _, _, _⟩
     rw [← hv_eq] at hvI
-    rw [← hE_eq] at hE' hIsub
     rcases Finset.mem_sigma.1 hp with ⟨hA, hIfilt⟩
-    rcases Finset.mem_filter.1 hIfilt with ⟨hIcliff, hIcard⟩
-    have hIindep : p.2 ∈ indepSets (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) :=
-      (Finset.mem_filter.1 hIcliff).1
+    have hI𝒞 : p.2 ∈ 𝒞 p.1 := (Finset.mem_filter.1 hIfilt).1
+    have hIcliff := h𝒞_sub p.1 hA hI𝒞
+    rcases Finset.mem_filter.1 hIcliff with ⟨hIpow, _, ⟨F, hFtop, hIF⟩, _, _⟩
+    have hIVA : p.2 ⊆ thinRemVerts V ℋ p.1 := Finset.mem_powerset.1 hIpow
+    have hFhyp : F ∈ thinRemHyp ℋ p.1 := (Finset.mem_filter.1 (Finset.mem_filter.1 hFtop).1).1
+    have hℋA : IsAntichainOn (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) :=
+      thinRemHyp_isAntichainOn hℋ hA
+    have hJssubF : p.2.erase (vOf p) ⊂ F :=
+      Finset.ssubset_of_ssubset_of_subset (Finset.erase_ssubset hvI) hIF
     have hJindep : p.2.erase (vOf p) ∈ indepSets (thinRemVerts V ℋ p.1) (thinRemHyp ℋ p.1) :=
-      indepSets_downward hIindep (Finset.erase_subset _ _)
-    have hIVA : p.2 ⊆ thinRemVerts V ℋ p.1 := (mem_indepSets.1 hIindep).1
+      ssubset_mem_indepSets_of_antichain hℋA hFhyp hJssubF
     have hdisjAJ : Disjoint p.1 (p.2.erase (vOf p)) := Finset.disjoint_left.2 fun x hxA hxJ =>
       (Finset.mem_sdiff.1 (hIVA (Finset.erase_subset _ _ hxJ))).2 (Finset.mem_union_left _ hxA)
     have hAstar : p.1 ∪ p.2.erase (vOf p) ∈ indepSets V ℋ :=
       (indepSets_thin_iff hℋ hA hdisjAJ).2 hJindep
     have hvV : vOf p ∈ V := (Finset.mem_sdiff.1 (hIVA hvI)).1
-    have hTmem : EOf p \ p.2 ∈ V.powerset.filter fun T => T.card ≤ j := by
-      rw [Finset.mem_filter, Finset.mem_powerset]
+    exact Finset.mem_product.2 ⟨hAstar, hvV⟩
+  have hfiber_bound : ∀ av ∈ (indepSets V ℋ) ×ˢ V,
+      ∑ p ∈ dom.filter (fun p => φ₁ p = av), thinLaw V ℋ ρ γ p.1 * q ^ m ≤
+      B * (K * cliffWeight V ℋ ρ γ av.1 av.2) := by
+    intro av _
+    let fib := dom.filter (fun p => φ₁ p = av)
+    -- Pointwise bound on the fiber.
+    have hpt : ∀ p ∈ fib, thinLaw V ℋ ρ γ p.1 * q ^ m ≤ K * cliffWeight V ℋ ρ γ av.1 av.2 := by
+      intro p hp
+      rcases Finset.mem_filter.1 hp with ⟨hpdom, hφeq⟩
+      have hspec := (hpick p hpdom).choose_spec.choose_spec
+      have hv_eq : vOf p = (hpick p hpdom).choose := by simp only [vOf, hpdom, ↓reduceDIte]
+      rcases hspec with ⟨hvI, hv_ge, _, _, _⟩
+      rw [← hv_eq] at hvI hv_ge
+      rcases Finset.mem_sigma.1 hpdom with ⟨hA, hIfilt⟩
+      rcases Finset.mem_filter.1 hIfilt with ⟨hI𝒞, hIcard⟩
+      have hIVA : p.2 ⊆ thinRemVerts V ℋ p.1 :=
+        Finset.mem_powerset.1 (Finset.mem_filter.1 (h𝒞_sub p.1 hA hI𝒞)).1
+      have hblk_diff := h𝒞_blk p.1 hA p.2 hI𝒞 (vOf p) hvI (hIcard.symm ▸ hv_ge)
+      rw [hIcard] at hblk_diff
+      have hbound := cliff_pointwise_bound hℋ hm1 hρ0 hρ1 hγ0 hγ1 hc0 hq hθ0 hA hIVA hIcard hvI hblk_diff
+      have hAstar_eq : p.1 ∪ p.2.erase (vOf p) = av.1 := congrArg Prod.fst hφeq
+      have hv_av : vOf p = av.2 := congrArg Prod.snd hφeq
+      rwa [hAstar_eq, hv_av] at hbound
+    -- Cardinality bound on the fiber via `p ↦ EOf p \ p.2`.
+    let ψ (p : Σ _ : Finset α, Finset α) : Finset α := EOf p \ p.2
+    have hψ_inj : Set.InjOn ψ fib := by
+      intro p₁ hp₁ p₂ hp₂ heq
+      rcases Finset.mem_filter.1 (Finset.mem_coe.1 hp₁) with ⟨hp₁dom, hφ₁eq⟩
+      rcases Finset.mem_filter.1 (Finset.mem_coe.1 hp₂) with ⟨hp₂dom, hφ₂eq⟩
+      have hspec₁ := (hpick p₁ hp₁dom).choose_spec.choose_spec
+      have hspec₂ := (hpick p₂ hp₂dom).choose_spec.choose_spec
+      have hv₁ : vOf p₁ = (hpick p₁ hp₁dom).choose := by simp only [vOf, hp₁dom, ↓reduceDIte]
+      have hE₁ : EOf p₁ = (hpick p₁ hp₁dom).choose_spec.choose := by simp only [EOf, hp₁dom, ↓reduceDIte]
+      have hv₂ : vOf p₂ = (hpick p₂ hp₂dom).choose := by simp only [vOf, hp₂dom, ↓reduceDIte]
+      have hE₂ : EOf p₂ = (hpick p₂ hp₂dom).choose_spec.choose := by simp only [EOf, hp₂dom, ↓reduceDIte]
+      rcases hspec₁ with ⟨hvI₁, _, hE₁', hG₁, hsub₁⟩
+      rcases hspec₂ with ⟨hvI₂, _, hE₂', hG₂, hsub₂⟩
+      rw [← hv₁] at hvI₁; rw [← hE₁] at hE₁' hG₁ hsub₁
+      rw [← hv₂] at hvI₂; rw [← hE₂] at hE₂' hG₂ hsub₂
+      have hφeq : φ₁ p₁ = φ₁ p₂ := hφ₁eq.trans hφ₂eq.symm
+      have hAstar_eq : p₁.1 ∪ p₁.2.erase (vOf p₁) = p₂.1 ∪ p₂.2.erase (vOf p₂) :=
+        congrArg Prod.fst hφeq
+      have hv_eq : vOf p₁ = vOf p₂ := congrArg Prod.snd hφeq
+      have hZ : p₁.1 ∪ p₁.2 = p₂.1 ∪ p₂.2 := by
+        calc p₁.1 ∪ p₁.2 = insert (vOf p₁) (p₁.1 ∪ p₁.2.erase (vOf p₁)) := by
+              rw [← Finset.union_insert, Finset.insert_erase hvI₁]
+          _ = insert (vOf p₂) (p₂.1 ∪ p₂.2.erase (vOf p₂)) := by rw [hAstar_eq, hv_eq]
+          _ = p₂.1 ∪ p₂.2 := by rw [← Finset.union_insert, Finset.insert_erase hvI₂]
+      rcases global_pair_injective hE₁' hG₁ hsub₁ hE₂' hG₂ hsub₂ hZ heq with ⟨hAeq, hIeq⟩
+      cases p₁; cases p₂; simp only at hAeq hIeq; subst hAeq; subst hIeq; rfl
+    have hcard_eq : fib.card = (fib.image ψ).card := (Finset.card_image_of_injOn hψ_inj).symm
+    have hfib_global : fib.card ≤ binomLe V.card j := by
+      rw [hcard_eq, ← card_powerset_filter_le V j]
+      refine Finset.card_le_card fun T hT => ?_
+      rcases Finset.mem_image.1 hT with ⟨p, hp, rfl⟩
+      rcases Finset.mem_filter.1 hp with ⟨hpdom, _⟩
+      have hspec := (hpick p hpdom).choose_spec.choose_spec
+      have hE_eq : EOf p = (hpick p hpdom).choose_spec.choose := by simp only [EOf, hpdom, ↓reduceDIte]
+      rcases hspec with ⟨_, _, hE', _, hIsub⟩
+      rw [← hE_eq] at hE' hIsub
+      have hIcard : p.2.card = m := (Finset.mem_filter.1 (Finset.mem_sigma.1 hpdom).2).2
       have hIsubE : p.2 ⊆ EOf p := hIsub.trans Finset.sdiff_subset
       have hEV : EOf p ⊆ V := (hℋ.1 (EOf p) (h𝒢sub hE')).2
       have hEcard : (EOf p).card ≤ k_cur := hrank (EOf p) hE'
-      have hTcard : (EOf p \ p.2).card = (EOf p).card - p.2.card := Finset.card_sdiff_of_subset hIsubE
-      exact ⟨Finset.sdiff_subset.trans hEV, by omega⟩
-    exact Finset.mem_product.2 ⟨Finset.mem_product.2 ⟨hAstar, hvV⟩, hTmem⟩
-  have hφ_inj : Set.InjOn φ dom := by
-    intro p₁ hp₁ p₂ hp₂ heq
-    have hp₁' : p₁ ∈ dom := Finset.mem_coe.1 hp₁
-    have hp₂' : p₂ ∈ dom := Finset.mem_coe.1 hp₂
-    have hspec₁ := (hpick p₁ hp₁').choose_spec.choose_spec
-    have hspec₂ := (hpick p₂ hp₂').choose_spec.choose_spec
-    have hv₁ : vOf p₁ = (hpick p₁ hp₁').choose := by simp only [vOf, hp₁', ↓reduceDIte]
-    have hE₁ : EOf p₁ = (hpick p₁ hp₁').choose_spec.choose := by simp only [EOf, hp₁', ↓reduceDIte]
-    have hv₂ : vOf p₂ = (hpick p₂ hp₂').choose := by simp only [vOf, hp₂', ↓reduceDIte]
-    have hE₂ : EOf p₂ = (hpick p₂ hp₂').choose_spec.choose := by simp only [EOf, hp₂', ↓reduceDIte]
-    rcases hspec₁ with ⟨hvI₁, _, hE₁', hG₁, hsub₁⟩
-    rcases hspec₂ with ⟨hvI₂, _, hE₂', hG₂, hsub₂⟩
-    rw [← hv₁] at hvI₁; rw [← hE₁] at hE₁' hG₁ hsub₁
-    rw [← hv₂] at hvI₂; rw [← hE₂] at hE₂' hG₂ hsub₂
-    have hAstar_eq : p₁.1 ∪ p₁.2.erase (vOf p₁) = p₂.1 ∪ p₂.2.erase (vOf p₂) :=
-      congrArg (fun x => x.1.1) heq
-    have hv_eq : vOf p₁ = vOf p₂ := congrArg (fun x => x.1.2) heq
-    have hT : EOf p₁ \ p₁.2 = EOf p₂ \ p₂.2 := congrArg Prod.snd heq
-    have hZ : p₁.1 ∪ p₁.2 = p₂.1 ∪ p₂.2 := by
-      calc p₁.1 ∪ p₁.2 = insert (vOf p₁) (p₁.1 ∪ p₁.2.erase (vOf p₁)) := by
-            rw [← Finset.union_insert, Finset.insert_erase hvI₁]
-        _ = insert (vOf p₂) (p₂.1 ∪ p₂.2.erase (vOf p₂)) := by rw [hAstar_eq, hv_eq]
-        _ = p₂.1 ∪ p₂.2 := by rw [← Finset.union_insert, Finset.insert_erase hvI₂]
-    rcases global_pair_injective hE₁' hG₁ hsub₁ hE₂' hG₂ hsub₂ hZ hT with ⟨hAeq, hIeq⟩
-    cases p₁; cases p₂; simp only at hAeq hIeq; subst hAeq; subst hIeq; rfl
-  have hpt : ∀ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m ≤
-      K * cliffWeight V ℋ ρ γ (φ p).1.1 (φ p).1.2 := by
-    intro p hp
-    have hspec := (hpick p hp).choose_spec.choose_spec
-    have hv_eq : vOf p = (hpick p hp).choose := by simp only [vOf, hp, ↓reduceDIte]
-    rcases hspec with ⟨hvI, hv_ge, _, _, _⟩
-    rw [← hv_eq] at hvI hv_ge
-    rcases Finset.mem_sigma.1 hp with ⟨hA, hIfilt⟩
-    rcases Finset.mem_filter.1 hIfilt with ⟨hIcliff, hIcard⟩
-    rcases Finset.mem_filter.1 hIcliff with ⟨hIindep, _, _, hIbad, _⟩
-    rw [hIcard] at hIbad
-    dsimp only [φ]
-    exact cliff_pointwise_bound hℋ hm1 hρ0 hρ1 hγ0 hγ1 hc0 hc1 hq hA hIindep hIcard hvI hIbad hv_ge
-  have hRHS : ∑ x ∈ codom, K * cliffWeight V ℋ ρ γ x.1.1 x.1.2 =
-      K * (binomLe V.card j : ℝ) * expectedBlocked V ℋ ρ := by
-    rw [Finset.sum_product, Finset.sum_product]
-    simp only [Finset.sum_const, nsmul_eq_mul, card_powerset_filter_le]
-    have hswap : ∀ Astar ∈ indepSets V ℋ, ∀ v ∈ V,
-        (binomLe V.card j : ℝ) * (K * cliffWeight V ℋ ρ γ Astar v) =
-        (K * (binomLe V.card j : ℝ)) * cliffWeight V ℋ ρ γ Astar v := fun _ _ _ _ => by ring
-    calc ∑ Astar ∈ indepSets V ℋ, ∑ v ∈ V,
-          (binomLe V.card j : ℝ) * (K * cliffWeight V ℋ ρ γ Astar v)
-        = ∑ Astar ∈ indepSets V ℋ, ∑ v ∈ V,
-            (K * (binomLe V.card j : ℝ)) * cliffWeight V ℋ ρ γ Astar v :=
-          Finset.sum_congr rfl fun Astar hA => Finset.sum_congr rfl fun v hv => hswap Astar hA v hv
-      _ = (K * (binomLe V.card j : ℝ)) *
-            ∑ Astar ∈ indepSets V ℋ, ∑ v ∈ V, cliffWeight V ℋ ρ γ Astar v := by
-          simp only [← Finset.mul_sum]
-      _ = K * (binomLe V.card j : ℝ) * expectedBlocked V ℋ ρ := by
-          rw [sum_cliffWeight_eq_expectedBlocked]
+      have hTcard : (ψ p).card = (EOf p).card - p.2.card := Finset.card_sdiff_of_subset hIsubE
+      exact Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.sdiff_subset.trans hEV), by omega⟩
+    have hfib_local : fib.card ≤ maxDeg 𝒢_rem * binomLe (k_cur - 1) j := by
+      rw [hcard_eq]
+      let loc := (𝒢_rem.filter (av.2 ∈ ·)).biUnion
+        (fun E' => (E'.erase av.2).powerset.filter (fun T => T.card ≤ j))
+      have hsub_loc : fib.image ψ ⊆ loc := by
+        intro T hT
+        rcases Finset.mem_image.1 hT with ⟨p, hp, rfl⟩
+        rcases Finset.mem_filter.1 hp with ⟨hpdom, hφeq⟩
+        have hspec := (hpick p hpdom).choose_spec.choose_spec
+        have hv_eq : vOf p = (hpick p hpdom).choose := by simp only [vOf, hpdom, ↓reduceDIte]
+        have hE_eq : EOf p = (hpick p hpdom).choose_spec.choose := by simp only [EOf, hpdom, ↓reduceDIte]
+        rcases hspec with ⟨hvI, _, hE', _, hIsub⟩
+        rw [← hv_eq] at hvI
+        rw [← hE_eq] at hE' hIsub
+        have hv_av : vOf p = av.2 := congrArg Prod.snd hφeq
+        rw [hv_av] at hvI
+        have hIcard : p.2.card = m := (Finset.mem_filter.1 (Finset.mem_sigma.1 hpdom).2).2
+        have hIsubE : p.2 ⊆ EOf p := hIsub.trans Finset.sdiff_subset
+        have hEcard : (EOf p).card ≤ k_cur := hrank (EOf p) hE'
+        have hTcard : (ψ p).card = (EOf p).card - p.2.card := Finset.card_sdiff_of_subset hIsubE
+        refine Finset.mem_biUnion.2 ⟨EOf p, Finset.mem_filter.2 ⟨hE', hIsubE hvI⟩, ?_⟩
+        refine Finset.mem_filter.2 ⟨Finset.mem_powerset.2 ?_, by omega⟩
+        intro x hx
+        rcases Finset.mem_sdiff.1 hx with ⟨hxE, hxI⟩
+        exact Finset.mem_erase.2 ⟨fun hxeq => hxI (hxeq ▸ hvI), hxE⟩
+      calc (fib.image ψ).card
+          ≤ loc.card := Finset.card_le_card hsub_loc
+        _ ≤ ∑ E' ∈ 𝒢_rem.filter (av.2 ∈ ·),
+              ((E'.erase av.2).powerset.filter (fun T => T.card ≤ j)).card :=
+            Finset.card_biUnion_le
+        _ = ∑ E' ∈ 𝒢_rem.filter (av.2 ∈ ·), binomLe (E'.erase av.2).card j :=
+            Finset.sum_congr rfl fun E' _ => card_powerset_filter_le (E'.erase av.2) j
+        _ ≤ ∑ _E' ∈ 𝒢_rem.filter (av.2 ∈ ·), binomLe (k_cur - 1) j := by
+            refine Finset.sum_le_sum fun E' hE' => ?_
+            rcases Finset.mem_filter.1 hE' with ⟨hE'𝒢, hvE'⟩
+            have hE'card : (E'.erase av.2).card ≤ k_cur - 1 := by
+              rw [Finset.card_erase_of_mem hvE']
+              have := hrank E' hE'𝒢
+              omega
+            exact binomLe_mono_left hE'card
+        _ = vertexDeg 𝒢_rem av.2 * binomLe (k_cur - 1) j := by
+            simp [vertexDeg]
+        _ ≤ maxDeg 𝒢_rem * binomLe (k_cur - 1) j :=
+            Nat.mul_le_mul_right _ (vertexDeg_le_maxDeg 𝒢_rem av.2)
+    have hfib_le_B : (fib.card : ℝ) ≤ B := by
+      refine le_min (Nat.cast_le.2 hfib_global) ?_
+      exact_mod_cast hfib_local
+    have hwt_nonneg : 0 ≤ K * cliffWeight V ℋ ρ γ av.1 av.2 :=
+      mul_nonneg hK0 (cliffWeight_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 av.1 av.2)
+    calc ∑ p ∈ fib, thinLaw V ℋ ρ γ p.1 * q ^ m
+        ≤ ∑ _p ∈ fib, K * cliffWeight V ℋ ρ γ av.1 av.2 := Finset.sum_le_sum hpt
+      _ = (fib.card : ℝ) * (K * cliffWeight V ℋ ρ γ av.1 av.2) := by
+          simp [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ B * (K * cliffWeight V ℋ ρ γ av.1 av.2) :=
+          mul_le_mul_of_nonneg_right hfib_le_B hwt_nonneg
   have hmain : ∑ p ∈ dom, thinLaw V ℋ ρ γ p.1 * q ^ m ≤
-      ∑ x ∈ codom, K * cliffWeight V ℋ ρ γ x.1.1 x.1.2 :=
-    sum_le_sum_of_injOn_nonneg φ hφ_mem hφ_inj hpt fun x _ =>
-      mul_nonneg hK0 (cliffWeight_nonneg hℋ.1 hρ0 hρ1 hγ0 hγ1 x.1.1 x.1.2)
+      ∑ av ∈ (indepSets V ℋ) ×ˢ V, B * (K * cliffWeight V ℋ ρ γ av.1 av.2) := by
+    rw [← Finset.sum_fiberwise_of_maps_to (s := dom) (t := (indepSets V ℋ) ×ˢ V) (g := φ₁)
+      hφ₁_mem (fun p => thinLaw V ℋ ρ γ p.1 * q ^ m)]
+    exact Finset.sum_le_sum hfiber_bound
+  have hRHS : ∑ av ∈ (indepSets V ℋ) ×ˢ V, B * (K * cliffWeight V ℋ ρ γ av.1 av.2) =
+      (1 / θ) * B * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q *
+      expectedBlocked V ℋ ρ := by
+    rw [Finset.sum_product]
+    calc ∑ Astar ∈ indepSets V ℋ, ∑ v ∈ V, B * (K * cliffWeight V ℋ ρ γ Astar v)
+        = (B * K) * ∑ Astar ∈ indepSets V ℋ, ∑ v ∈ V, cliffWeight V ℋ ρ γ Astar v := by
+          simp only [← mul_assoc, ← Finset.mul_sum]
+      _ = (B * K) * expectedBlocked V ℋ ρ := by rw [sum_cliffWeight_eq_expectedBlocked]
+      _ = (1 / θ) * B * ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q *
+          expectedBlocked V ℋ ρ := by simp only [K]; ring
   rw [hLHS]
-  rw [hRHS] at hmain
-  linarith [show (1 / (1 - c)) * (binomLe V.card j : ℝ) *
-      ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (m - 1) * q * expectedBlocked V ℋ ρ =
-      K * (binomLe V.card j : ℝ) * expectedBlocked V ℋ ρ by simp only [K]; ring]
+  exact hmain.trans_eq hRHS
+
+/-- Lemma 3.1 (Local-Degree Unified Cliff Switching Bound):
+for every $0 \le j \le k_i - k_{i+1} - 1$,
+$$\mathbb{E}_{A \sim \nu_\gamma}[w_q(\mathcal{C}_{\mathrm{cliff}}^{(k_i - j)}(A))]
+  \le \frac{1}{1 - c} \min\Bigl(\binom{|V|}{\le j},\; \Delta(\mathcal{G}_{\mathrm{rem}})
+    \binom{k_i - 1}{\le j}\Bigr) \Bigl(\frac{1 - \gamma\rho}{c \gamma L}\Bigr)^{k_i - j - 1}
+    q B_\rho(\mathcal{H}).$$ -/
+theorem unified_cliff_switching_bound
+    {V : Finset α} {ℋ 𝒢_rem : Finset (Finset α)} {k_cur k_next j : ℕ}
+    {ρ γ c q : ℝ}
+    (hℋ : IsAntichainOn V ℋ) (h𝒢sub : 𝒢_rem ⊆ ℋ)
+    (hrank : ∀ E ∈ 𝒢_rem, E.card ≤ k_cur)
+    (hk1 : 1 ≤ k_next) (hklt : k_next < k_cur)
+    (hj : j ≤ k_cur - k_next - 1)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
+    (hc0 : 0 < c) (hc1 : c < 1) (hq : 0 < q) :
+    ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+      coverWeight q ((cCliff V ℋ 𝒢_rem k_next ρ γ c A).filter fun I => I.card = k_cur - j) ≤
+    (1 / (1 - c)) *
+      min (binomLe V.card j : ℝ) ((maxDeg 𝒢_rem : ℝ) * (binomLe (k_cur - 1) j : ℝ)) *
+      ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (k_cur - j - 1) * q *
+      expectedBlocked V ℋ ρ := by
+  refine cliff_switching_core hℋ h𝒢sub hrank hk1 hklt hj hρ0 hρ1 hγ0 hγ1 hc0 hq (sub_pos.2 hc1)
+    (fun _ _ => Finset.Subset.refl _) ?_
+  intro A _ I hI v hvI hv_ge
+  have hIbad : hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I <
+      (c * thinNextDensity ρ γ) ^ I.card := (Finset.mem_filter.1 hI).2.2.2.1
+  have hρ'0 : 0 < thinNextDensity ρ γ := thinNextDensity_pos hρ0 hρ1 hγ0 hγ1
+  have hIpos : 1 ≤ I.card := Finset.one_le_card.2 ⟨v, hvI⟩
+  have hdiv_lt : hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) I /
+      thinNextDensity ρ γ < c * (c * thinNextDensity ρ γ) ^ (I.card - 1) := by
+    have hpow : (c * thinNextDensity ρ γ) ^ I.card / thinNextDensity ρ γ =
+        c * (c * thinNextDensity ρ γ) ^ (I.card - 1) := by
+      have hm_eq : I.card = (I.card - 1) + 1 := (Nat.sub_add_cancel hIpos).symm
+      conv_lhs => rw [hm_eq, pow_succ]
+      field_simp [hρ'0.ne']
+    rw [← hpow]
+    exact div_lt_div_of_pos_right hIbad hρ'0
+  linarith
+
+/-- Lemma 3.1 (Full-Edge Specialization — Prefactor $1$ instead of $\frac{1}{1 - c}$):
+for the full-edge subset $\mathcal{F}_{\mathrm{top}}(A) \cap \mathcal{C}_{\mathrm{cliff}}(A)$,
+the prefactor $\frac{1}{1 - c}$ drops to $1$. -/
+theorem fullEdge_cliff_switching_bound
+    {V : Finset α} {ℋ 𝒢_rem : Finset (Finset α)} {k_cur k_next j : ℕ}
+    {ρ γ c q : ℝ}
+    (hℋ : IsAntichainOn V ℋ) (h𝒢sub : 𝒢_rem ⊆ ℋ)
+    (hrank : ∀ E ∈ 𝒢_rem, E.card ≤ k_cur)
+    (hk1 : 1 ≤ k_next) (hklt : k_next < k_cur)
+    (hj : j ≤ k_cur - k_next - 1)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1)
+    (hc0 : 0 < c) (hc1 : c < 1) (hq : 0 < q) :
+    ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+      coverWeight q
+        ((fTop V ℋ 𝒢_rem k_next A ∩ cCliff V ℋ 𝒢_rem k_next ρ γ c A).filter fun I =>
+          I.card = k_cur - j) ≤
+    min (binomLe V.card j : ℝ) ((maxDeg 𝒢_rem : ℝ) * (binomLe (k_cur - 1) j : ℝ)) *
+      ((1 - γ * ρ) / (c * γ * (ρ / q))) ^ (k_cur - j - 1) * q *
+      expectedBlocked V ℋ ρ := by
+  have _ := hc1
+  have h := cliff_switching_core
+    (𝒞 := fun A => fTop V ℋ 𝒢_rem k_next A ∩ cCliff V ℋ 𝒢_rem k_next ρ γ c A) (θ := 1)
+    hℋ h𝒢sub hrank hk1 hklt hj hρ0 hρ1 hγ0 hγ1 hc0 hq one_pos
+    (fun _ _ => Finset.inter_subset_right) ?_
+  · simpa only [one_div_one, one_mul] using h
+  · intro A _ I hI v _ hv_ge
+    have hItop : I ∈ fTop V ℋ 𝒢_rem k_next A := (Finset.mem_inter.1 hI).1
+    have hIhyp : I ∈ thinRemHyp ℋ A := (Finset.mem_filter.1 (Finset.mem_filter.1 hItop).1).1
+    rw [hcMarg_eq_zero_of_mem hIhyp, zero_div, sub_zero, one_mul]
+    exact hv_ge
 
 /-- Lemma 3.2 (Uniform $c$-Badness of All Large Proper Subsets). -/
 theorem uniform_c_badness
     {V : Finset α} {ℋ 𝒢_rem : Finset (Finset α)} {k_next : ℕ} {ρ γ c : ℝ}
     {A F J : Finset α}
     (hℋ : IsAntichainOn V ℋ) (hA : A ∈ indepSets V ℋ)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1) (hc0 : 0 < c)
     (hF : F ∈ fSurvStar V ℋ 𝒢_rem k_next ρ γ c A)
     (hJsub : J ⊂ F) (hJcard : k_next ≤ J.card) :
     J ∈ indepSets (thinRemVerts V ℋ A) (thinRemHyp ℋ A) ∧
     hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) J <
       (c * thinNextDensity ρ γ) ^ J.card := by
   classical
-  set V_A := thinRemVerts V ℋ A
-  set ℋ_A := thinRemHyp ℋ A
+  rcases Finset.mem_filter.1 hF with ⟨hFtop, hFnoCliff⟩
+  have hFhyp : F ∈ thinRemHyp ℋ A := (Finset.mem_filter.1 (Finset.mem_filter.1 hFtop).1).1
+  have hℋA : IsAntichainOn (thinRemVerts V ℋ A) (thinRemHyp ℋ A) :=
+    thinRemHyp_isAntichainOn hℋ hA
+  refine ⟨ssubset_mem_indepSets_of_antichain hℋA hFhyp hJsub, ?_⟩
+  by_contra hnot
+  push Not at hnot
   set ρ' := thinNextDensity ρ γ
-  rcases Finset.mem_filter.1 hF with ⟨hFsdiff, hFnoCliff⟩
-  rcases Finset.mem_sdiff.1 hFsdiff with ⟨hFtop, hFnotRout⟩
-  have hFhyp : F ∈ ℋ_A := (Finset.mem_filter.1 (Finset.mem_filter.1 hFtop).1).1
-  have hℋA : IsAntichainOn V_A ℋ_A := thinRemHyp_isAntichainOn hℋ hA
-  have hJindep : J ∈ indepSets V_A ℋ_A := ssubset_mem_indepSets_of_antichain hℋA hFhyp hJsub
-  refine ⟨hJindep, ?_⟩
-  by_contra hnotlt
-  push Not at hnotlt
-  rcases Finset.exists_of_ssubset hJsub with ⟨u, huF, huJ⟩
-  have hJsubFu : J ⊆ F.erase u := Finset.subset_erase.2 ⟨hJsub.subset, huJ⟩
-  have hFu_lt : hcMarg V_A ℋ_A ρ' (F.erase u) < (c * ρ') ^ (F.erase u).card := by
-    have hnot : ¬ (c * ρ') ^ (F.card - 1) ≤ hcMarg V_A ℋ_A ρ' (F.erase u) := by
-      intro hle
-      exact hFnotRout (Finset.mem_filter.2 ⟨hFtop, ⟨u, huF, hle⟩⟩)
-    rw [Finset.card_erase_of_mem huF]
-    exact lt_of_not_ge hnot
-  let 𝒮 := (F.erase u).powerset.filter fun K => J ⊆ K ∧ hcMarg V_A ℋ_A ρ' K < (c * ρ') ^ K.card
-  have h𝒮ne : 𝒮.Nonempty :=
-    ⟨F.erase u, Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.Subset.refl _), hJsubFu, hFu_lt⟩⟩
-  rcases Finset.exists_min_image 𝒮 Finset.card h𝒮ne with ⟨Istar, hIstarS, hIstarMin⟩
-  rcases Finset.mem_filter.1 hIstarS with ⟨hIstarPow, hJIstar, hIstarLt⟩
-  have hIstarSubFu : Istar ⊆ F.erase u := Finset.mem_powerset.1 hIstarPow
-  have hIstarNeJ : Istar ≠ J := by
-    rintro rfl
-    exact not_lt_of_ge hnotlt hIstarLt
-  have hJIstarStrict : J ⊂ Istar := Finset.ssubset_iff_subset_ne.2 ⟨hJIstar, hIstarNeJ.symm⟩
-  rcases Finset.exists_of_ssubset hJIstarStrict with ⟨v, hvIstar, hvJ⟩
-  have hIstarSubF : Istar ⊂ F :=
-    lt_of_le_of_lt hIstarSubFu (Finset.erase_ssubset huF)
-  have hIstarIndep : Istar ∈ indepSets V_A ℋ_A :=
-    ssubset_mem_indepSets_of_antichain hℋA hFhyp hIstarSubF
-  have hkltI : k_next < Istar.card := lt_of_le_of_lt hJcard (Finset.card_lt_card hJIstarStrict)
-  have hv_ge : (c * ρ') ^ (Istar.card - 1) ≤ hcMarg V_A ℋ_A ρ' (Istar.erase v) := by
+  have hρ'0 : 0 < ρ' := thinNextDensity_pos hρ0 hρ1 hγ0 hγ1
+  let 𝒮 := F.powerset.filter fun K =>
+    J ⊆ K ∧ hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) ρ' K < (c * ρ') ^ K.card
+  have hF_mem : F ∈ 𝒮 := by
+    refine Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (Finset.Subset.refl F), hJsub.subset, ?_⟩
+    rw [hcMarg_eq_zero_of_mem hFhyp]
+    positivity
+  rcases Finset.exists_min_image 𝒮 Finset.card ⟨F, hF_mem⟩ with ⟨Istar, hIstar_mem, hIstar_min⟩
+  rcases Finset.mem_filter.1 hIstar_mem with ⟨hIstar_pow, hJIstar, hIstar_bad⟩
+  have hIstarF : Istar ⊆ F := Finset.mem_powerset.1 hIstar_pow
+  have hne : Istar ≠ J := by
+    intro heq
+    rw [heq] at hIstar_bad
+    exact not_lt_of_ge hnot hIstar_bad
+  have hJssubI : J ⊂ Istar := Finset.ssubset_iff_subset_ne.2 ⟨hJIstar, hne.symm⟩
+  have hIstar_gt : k_next < Istar.card := lt_of_le_of_lt hJcard (Finset.card_lt_card hJssubI)
+  rcases Finset.exists_of_ssubset hJssubI with ⟨v, hvI, hvJ⟩
+  have hErase_not_mem : Istar.erase v ∉ 𝒮 := by
+    intro hmem
+    have hle := hIstar_min (Istar.erase v) hmem
+    have hlt := Finset.card_erase_lt_of_mem hvI
+    omega
+  have hErase_ge : (c * ρ') ^ (Istar.card - 1) ≤
+      hcMarg (thinRemVerts V ℋ A) (thinRemHyp ℋ A) ρ' (Istar.erase v) := by
     by_contra hlt
     push Not at hlt
-    have hmem : Istar.erase v ∈ 𝒮 := by
-      refine Finset.mem_filter.2 ⟨Finset.mem_powerset.2
-        ((Finset.erase_subset v Istar).trans hIstarSubFu),
-        Finset.subset_erase.2 ⟨hJIstar, hvJ⟩, ?_⟩
-      rwa [Finset.card_erase_of_mem hvIstar]
-    have hle := hIstarMin (Istar.erase v) hmem
-    have hcardlt : (Istar.erase v).card < Istar.card := Finset.card_erase_lt_of_mem hvIstar
-    exact not_lt_of_ge hle hcardlt
-  have hIstarCliff : Istar ∈ cCliffTop V ℋ 𝒢_rem k_next ρ γ c A :=
-    Finset.mem_filter.2 ⟨hIstarIndep, hkltI, ⟨F, hFtop, hIstarSubF.subset⟩, hIstarLt,
-      ⟨v, hvIstar, hv_ge⟩⟩
-  exact hFnoCliff Istar hIstarCliff hIstarSubF.subset
+    rw [← Finset.card_erase_of_mem hvI] at hlt
+    exact hErase_not_mem (Finset.mem_filter.2
+      ⟨Finset.mem_powerset.2 ((Finset.erase_subset v Istar).trans hIstarF),
+        Finset.subset_erase.2 ⟨hJIstar, hvJ⟩, hlt⟩)
+  have hIstar_cliff : Istar ∈ cCliff V ℋ 𝒢_rem k_next ρ γ c A := by
+    refine Finset.mem_filter.2 ⟨Finset.mem_powerset.2 (hIstarF.trans (hℋA.1 F hFhyp).2),
+      hIstar_gt, ⟨F, hFtop, hIstarF⟩, hIstar_bad, ⟨v, hvI, hErase_ge⟩⟩
+  exact hFnoCliff Istar hIstar_cliff hIstarF
 
 end CliffDefsAndBounds
 

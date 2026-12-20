@@ -13,14 +13,14 @@ public import Mathlib.MeasureTheory.Constructions.SimpleGraph
 
 Formalizes Section 5.1 of the paper:
 Deduces `OneDensityUniversality.main_target` (Conjecture 5.1 of Campos–Morris–Morris–Riordan,
-arXiv:2612.11595) from Theorem 1.1 (`polylog_cover_probability_ineq_exp`) and the explicit
+arXiv:2612.11595) from Theorem 1.1(a) (`cover_probability_ineq_global_exp`) and the explicit
 hypothesis `CMMRCoverWeightLowerBound`:
 1. Finite-sum bridge between `SimpleGraph.binomialRandom (Fin n) p` and `bernProb Finset.univ`.
 2. Monotone density normalization $p_*(n) = n^{-1/\lambda + \varepsilon_0} \le p(n)$ and exact
    two-round coupling $G_1 \cup G_2 \sim G(n, p_*(n))$ at $p_1(n) = 1 - \sqrt{1 - p_*(n)}$.
 3. Verification that every $H$ with $\Delta(H) \le \Delta$ and $m_1(H) \le \lambda$ lies in
    `InCMMRFamily H Δ (p₁ n) n ε'`, invoking `hCMMR`.
-4. Second-round exposure via `polylog_cover_probability_ineq_exp` on `fragmentHypergraph H G₁`.
+4. Second-round exposure via `cover_probability_ineq_global_exp` on `fragmentHypergraph H G₁`.
 5. Counting bound on bounded-degree graphs and union bound yielding $\Pr(\text{UniversalFor}) \to 1$.
 -/
 
@@ -570,7 +570,7 @@ private lemma inCMMRFamily_of_oneDensity {n Δ : ℕ} {lam ε' p₁ : ℝ}
 
 private lemma eventually_polylog_le_rpow {c : ℝ} (hc : 0 < c) :
     ∀ᶠ n : ℕ in Filter.atTop,
-      400000 * (Real.log ((n : ℝ) ^ 2)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
+      6500 * Real.log ((n : ℝ) ^ 2) * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
         (n : ℝ) ^ (3 * c) := by
   have hlo : Filter.Tendsto (fun x : ℝ => Real.log x / x ^ c) Filter.atTop (nhds 0) :=
     (isLittleO_log_rpow_atTop hc).tendsto_div_nhds_zero
@@ -578,7 +578,7 @@ private lemma eventually_polylog_le_rpow {c : ℝ} (hc : 0 < c) :
     hlo.comp tendsto_natCast_atTop_atTop
   have hcub : Filter.Tendsto (fun n : ℕ => (Real.log (n : ℝ) / (n : ℝ) ^ c) ^ 3) Filter.atTop (nhds 0) := by
     simpa using hlo_nat.pow 3
-  have hev1 : ∀ᶠ n : ℕ in Filter.atTop, (Real.log (n : ℝ) / (n : ℝ) ^ c) ^ 3 ≤ 1 / 4800000 :=
+  have hev1 : ∀ᶠ n : ℕ in Filter.atTop, (Real.log (n : ℝ) / (n : ℝ) ^ c) ^ 3 ≤ 1 / 39000 :=
     hcub.eventually (Iic_mem_nhds (by norm_num))
   filter_upwards [hev1, Filter.eventually_ge_atTop 3] with n hle hn3
   have hn0 : (0 : ℝ) < (n : ℝ) := by positivity
@@ -598,16 +598,18 @@ private lemma eventually_polylog_le_rpow {c : ℝ} (hc : 0 < c) :
   have hpow3 : ((n : ℝ) ^ c) ^ 3 = (n : ℝ) ^ (3 * c) := by
     rw [← Real.rpow_natCast ((n : ℝ) ^ c), ← Real.rpow_mul hn0.le]
     congr 1; push_cast; ring
-  have hcube_bound : 4800000 * (Real.log (n : ℝ)) ^ 3 ≤ (n : ℝ) ^ (3 * c) := by
+  have hcube_bound : 39000 * (Real.log (n : ℝ)) ^ 3 ≤ (n : ℝ) ^ (3 * c) := by
     rw [div_pow, div_le_iff₀ hrpow_pos] at hle
     rw [← hpow3]
     linarith
   have hlog_nonneg : 0 ≤ Real.log (n : ℝ) := by linarith
-  calc 400000 * (Real.log ((n : ℝ) ^ 2)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2)
-      = 400000 * (2 * Real.log (n : ℝ)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2) := by rw [hlog_sq]
-    _ ≤ 400000 * (2 * Real.log (n : ℝ)) ^ 2 * (3 * Real.log (n : ℝ)) := by
+  calc 6500 * Real.log ((n : ℝ) ^ 2) * Real.log (Real.exp 1 * (n : ℝ) ^ 2)
+      = 6500 * (2 * Real.log (n : ℝ)) * Real.log (Real.exp 1 * (n : ℝ) ^ 2) := by rw [hlog_sq]
+    _ ≤ 6500 * (2 * Real.log (n : ℝ)) * (3 * Real.log (n : ℝ)) := by
         exact mul_le_mul_of_nonneg_left hlog_esq (by positivity)
-    _ = 4800000 * (Real.log (n : ℝ)) ^ 3 := by ring
+    _ = 39000 * (Real.log (n : ℝ)) ^ 2 := by ring
+    _ ≤ 39000 * (Real.log (n : ℝ)) ^ 3 := by
+        nlinarith [sq_nonneg (Real.log (n : ℝ))]
     _ ≤ (n : ℝ) ^ (3 * c) := hcube_bound
 
 private lemma tendsto_union_bound_exp {Δ : ℕ} {α : ℝ} (hα : 0 < α) :
@@ -650,12 +652,12 @@ end AsymptoticsAndCMMR
 section SecondRoundAndUnion
 
 /-- Second-round exposure for a single target graph `H` and good first-round graph `G₁`:
-combines `polylog_cover_probability_ineq_exp` with the cover-weight lower bound on `E_good`. -/
+combines `cover_probability_ineq_global_exp` with the cover-weight lower bound on `E_good`. -/
 private lemma second_round_per_graph_le
     {n Δ : ℕ} {lam ε' : ℝ} (hlam : 1 ≤ lam) (hε' : 0 < ε') (hn2 : 2 ≤ n)
     (p₁ : unitInterval) (hp1_pos : 0 < (p₁ : ℝ)) (hp1_lt1 : (p₁ : ℝ) < 1)
     (hp1_lower : (n : ℝ) ^ (-(1 / lam) + 9 * ε') ≤ (p₁ : ℝ))
-    (hgap : 400000 * (Real.log ((n : ℝ) ^ 2)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
+    (hgap : 6500 * Real.log ((n : ℝ) ^ 2) * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
       (n : ℝ) ^ (3 * (2 * ε')))
     {G₁ H : SimpleGraph (Fin n)}
     (hG₁_good : ∀ H' : SimpleGraph (Fin n),
@@ -736,8 +738,8 @@ private lemma second_round_per_graph_le
     have hr_pos : (0 : ℝ) < (H.edgeSet.ncard : ℝ) := by
       exact_mod_cast (by omega : 0 < H.edgeSet.ncard)
     have hgap_inst :
-        min (30 * (H.edgeSet.ncard : ℝ))
-          (400000 * (Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ)) ^ 2 *
+        min (5 * (H.edgeSet.ncard : ℝ))
+          (6500 * Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ) *
             Real.log (Real.exp 1 * (H.edgeSet.ncard : ℝ))) * qn ≤ (p₁ : ℝ) := by
       have hlogN : Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ) ≤
           Real.log ((n : ℝ) ^ 2) := Real.log_le_log hN_pos hN_le
@@ -753,22 +755,20 @@ private lemma second_round_per_graph_le
         have he1 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
         nlinarith
       have hpoly_le :
-          400000 * (Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ)) ^ 2 *
+          6500 * Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ) *
             Real.log (Real.exp 1 * (H.edgeSet.ncard : ℝ)) ≤ (n : ℝ) ^ (6 * ε') := by
-        calc _ ≤ 400000 * (Real.log ((n : ℝ) ^ 2)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2) := by
+        calc _ ≤ 6500 * Real.log ((n : ℝ) ^ 2) * Real.log (Real.exp 1 * (n : ℝ) ^ 2) := by
               apply mul_le_mul
-              · apply mul_le_mul_of_nonneg_left
-                · exact pow_le_pow_left₀ hlogN_nonneg hlogN 2
-                · norm_num
+              · exact mul_le_mul_of_nonneg_left hlogN (by norm_num)
               · exact hlogr
               · exact hlogr_nonneg
-              · positivity
+              · exact mul_nonneg (by norm_num) (hlogN_nonneg.trans hlogN)
           _ ≤ (n : ℝ) ^ (3 * (2 * ε')) := hgap
           _ = (n : ℝ) ^ (6 * ε') := by congr 1; ring
-      calc min (30 * (H.edgeSet.ncard : ℝ))
-            (400000 * (Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ)) ^ 2 *
+      calc min (5 * (H.edgeSet.ncard : ℝ))
+            (6500 * Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ) *
               Real.log (Real.exp 1 * (H.edgeSet.ncard : ℝ))) * qn
-          ≤ (400000 * (Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ)) ^ 2 *
+          ≤ (6500 * Real.log ((max 2 (activeVerts (fragmentHypergraph H G₁)).card : ℕ) : ℝ) *
               Real.log (Real.exp 1 * (H.edgeSet.ncard : ℝ))) * qn :=
             mul_le_mul_of_nonneg_right (min_le_right _ _) hqn_pos.le
         _ ≤ (n : ℝ) ^ (6 * ε') * qn := mul_le_mul_of_nonneg_right hpoly_le hqn_pos.le
@@ -776,7 +776,7 @@ private lemma second_round_per_graph_le
             simp only [qn, hpow6]
             have hne : (n : ℝ) ^ (6 * ε') ≠ 0 := (Real.rpow_pos_of_pos hn0 _).ne'
             field_simp
-    have hthm := polylog_cover_probability_ineq_exp Finset.univ (fragmentHypergraph H G₁)
+    have hthm := cover_probability_ineq_global_exp Finset.univ (fragmentHypergraph H G₁)
       hℱ H.edgeSet.ncard hr1 hbound qn (p₁ : ℝ) hqn_pos hp1_pos hp1_lt1 hgap_inst
     have htau_ge : (n : ℝ) ^ (-ε') * (n : ℝ) ≤
         minCoverWeight Finset.univ (fragmentHypergraph H G₁) qn := by
@@ -813,7 +813,7 @@ private lemma badEvent_toReal_le_union
     (hrel : (pStar : ℝ) = 1 - (1 - (p₁ : ℝ)) * (1 - (p₁ : ℝ)))
     (hp1_pos : 0 < (p₁ : ℝ)) (hp1_lt1 : (p₁ : ℝ) < 1)
     (hp1_lower : (n : ℝ) ^ (-(1 / lam) + 9 * ε') ≤ (p₁ : ℝ))
-    (hgap : 400000 * (Real.log ((n : ℝ) ^ 2)) ^ 2 * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
+    (hgap : 6500 * Real.log ((n : ℝ) ^ 2) * Real.log (Real.exp 1 * (n : ℝ) ^ 2) ≤
       (n : ℝ) ^ (3 * (2 * ε')))
     (E_good : Set (SimpleGraph (Fin n)))
     (hE_good : ∀ G₁ ∈ E_good, ∀ H' : SimpleGraph (Fin n),

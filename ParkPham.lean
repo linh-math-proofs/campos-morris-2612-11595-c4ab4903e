@@ -5,23 +5,30 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Data.Nat.Log
 
 /-!
-# ParkPham: Elementary Uniform-Sprinkle Small-Probability Park–Pham Bound
+# ParkPham: Unified 1-Formula Floor-Free Single-Log Sprinkle Bound
 
-Formalizes Lemma 2.3 (Elementary Uniform-Sprinkle Small-Probability Park–Pham Bound):
-For an $r$-bounded hypergraph $\mathcal{F}$ on $V$ ($|V| = N \ge 2$, $1 \le r \le N$),
-$q > 0$, and $\rho_0 \in (0, 2/3]$ with $\rho_0 / q \ge 40{,}000 (\ln N)^2 \ln(e r)$,
-$$\tau_q(\mathcal{F}) \le 1.20\,\frac{q}{-\ln(1 - \rho_0)}\bigl(e^{M_{\rho_0}(\mathcal{F})} - 1\bigr).$$
+Formalizes Lemma 2.3 (Unified 1-Formula Floor-Free Single-Log Sprinkle Bound):
+For an $r$-bounded hypergraph $\mathcal{F}$ on a finite set $V$ ($r \ge 1$),
+$q > 0$, $\rho_0, \eta_m \in (0, 1)$, and $L := \rho_0 / q \ge \frac{150}{\eta_m} \ln(e r)$:
+1. For every $M_{\rho_0}(\mathcal{F}) \ge 0$,
+   $$\tau_q(\mathcal{F}) \le \Bigl(\frac{1}{1 - \eta_m} + \frac{65}{\eta_m^2 L}\Bigr)
+     \frac{q}{\rho_0}\bigl(e^{M_{\rho_0}(\mathcal{F})} - 1\bigr).$$
+2. If moreover $\rho_0 \in (0, 2/3]$ and $M_{\rho_0}(\mathcal{F}) \le \delta_M$ ($\delta_M > 0$),
+   $$\tau_q(\mathcal{F}) \le \Bigl[\frac{1 + \eta_m \ln 3}{1 - \eta_m}\cdot
+     \frac{e^{\delta_M} - 1}{\delta_M} + \frac{110 e^{\delta_M}}{\eta_m L}\Bigr]
+     \frac{q}{-\ln(1 - \rho_0)}\,M_{\rho_0}(\mathcal{F}).$$
 
 ## Structure
-1. **Halving schedule & round densities:** `ell`, `roundRho`, and basic bounds.
+1. **Halving schedule & 1-formula round densities:** `ell`, `rhoSched`, telescoping sum bounds.
 2. **Product Bernoulli space & union law:** `prodSpace`, `prodWeight`, `unionAll`,
    one-step splitting via `Fin.snoc`, prefix marginalization, and `sum_prodWeight_unionAll`.
-3. **Round recursion & cover validity (Part 1):** `roundStep`, `stateH`, `roundU`,
+3. **Round recursion & cover validity:** `roundStep`, `stateH`, `roundU`,
    and the expectation lower bound for `minCoverWeight`.
-4. **Per-round switching (Part 2):** injective encoding `(X, T) ↦ (X ∪ T, T)` yielding
+4. **Per-round switching:** injective encoding `(X, T) ↦ (X ∪ T, T)` yielding
    the per-round upper bound in terms of `roundCoeff` $S_i$.
-5. **Analytic & numerical bound (Part 3):** bounding $(-\ln(1 - \rho_0)) \sum_i S_i \le \frac{6}{5} q$.
-6. **Main theorem:** `parkPham_smallProb_bound`.
+5. **Analytic & tail-sum bounds:** monotonicity of $-\ln(1 - u)/u$, upper-half binomial identity,
+   and explicit tail bound $\sum_{i < m - 1} S_i \le \frac{64.56}{\eta_m^2 L}\frac{q}{\rho_0}$.
+6. **Main theorems:** `parkPham_sprinkle_bound_part1` and `parkPham_sprinkle_bound_part2`.
 -/
 
 @[expose] public section
@@ -87,63 +94,167 @@ private lemma ell_strictAnti {r k₁ k₂ : ℕ} (hr : 1 ≤ r)
   | @step b hlt ih =>
     exact lt_trans (hstep b (by omega)) (ih (by omega))
 
-private noncomputable def roundRho (m : ℕ) (ρ₀ : ℝ) (i : Fin m) : ℝ :=
-  if i.val + 1 = m then (19 / 20 : ℝ) * ρ₀
-  else ρ₀ / (20 * ((m - 1 : ℕ) : ℝ))
+private noncomputable def rhoSched (m : ℕ) (ρ₀ η_m : ℝ) (i : Fin m) : ℝ :=
+  if m = 1 then ρ₀
+  else if i.val + 1 = m then (1 - η_m) * ρ₀
+  else
+    let k : ℕ := m - 1 - i.val
+    η_m * ρ₀ * (3 / (4 * (k : ℝ) * ((k : ℝ) + 1)) + 1 / (4 * (m : ℝ)))
 
-private lemma roundRho_pos {m : ℕ} {ρ₀ : ℝ} (hρ0 : 0 < ρ₀) (i : Fin m) :
-    0 < roundRho m ρ₀ i := by
-  unfold roundRho
-  split_ifs with h
-  · positivity
-  · have hm : 1 ≤ m - 1 := by omega
-    have hcast : (0 : ℝ) < ((m - 1 : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+private lemma rhoSched_pos {m : ℕ} {ρ₀ η_m : ℝ}
+    (hρ0 : 0 < ρ₀) (hη0 : 0 < η_m) (hη1 : η_m < 1) (i : Fin m) :
+    0 < rhoSched m ρ₀ η_m i := by
+  unfold rhoSched
+  split_ifs with hm1 hlast
+  · exact hρ0
+  · exact mul_pos (sub_pos.2 hη1) hρ0
+  · have hk : 1 ≤ m - 1 - i.val := by omega
+    have hm : 1 ≤ m := by omega
+    have hk_pos : (0 : ℝ) < ((m - 1 - i.val : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.2 (by omega)
     positivity
 
-private lemma roundRho_lt_one {m : ℕ} {ρ₀ : ℝ} (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1) (i : Fin m) :
-    roundRho m ρ₀ i < 1 := by
-  unfold roundRho
-  split_ifs with h
-  · linarith
-  · have hm : 1 ≤ m - 1 := by omega
-    have hcast : (1 : ℝ) ≤ ((m - 1 : ℕ) : ℝ) := by exact_mod_cast hm
-    have hden : (20 : ℝ) ≤ 20 * ((m - 1 : ℕ) : ℝ) := by linarith
-    calc ρ₀ / (20 * ((m - 1 : ℕ) : ℝ)) ≤ ρ₀ / 20 := by
-          exact div_le_div_of_nonneg_left hρ0.le (by positivity) hden
-      _ < 1 := by linarith
+private lemma rhoSched_lt_one {m : ℕ} {ρ₀ η_m : ℝ}
+    (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1) (hη0 : 0 < η_m) (hη1 : η_m < 1) (i : Fin m) :
+    rhoSched m ρ₀ η_m i < 1 := by
+  unfold rhoSched
+  split_ifs with hm1 hlast
+  · exact hρ1
+  · nlinarith
+  · have hk : (1 : ℝ) ≤ ((m - 1 - i.val : ℕ) : ℝ) := by
+      have : 1 ≤ m - 1 - i.val := by omega
+      exact_mod_cast this
+    have hm : (2 : ℝ) ≤ (m : ℝ) := by
+      have : 2 ≤ m := by omega
+      exact_mod_cast this
+    have h1 : 3 / (4 * ((m - 1 - i.val : ℕ) : ℝ) * (((m - 1 - i.val : ℕ) : ℝ) + 1)) ≤ 3 / 8 := by
+      have hden : (8 : ℝ) ≤ 4 * ((m - 1 - i.val : ℕ) : ℝ) * (((m - 1 - i.val : ℕ) : ℝ) + 1) := by
+        nlinarith
+      exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) hden
+    have h2 : 1 / (4 * (m : ℝ)) ≤ 1 / 8 := by
+      have hden : (8 : ℝ) ≤ 4 * (m : ℝ) := by linarith
+      exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) hden
+    have h3 : 3 / (4 * ((m - 1 - i.val : ℕ) : ℝ) * (((m - 1 - i.val : ℕ) : ℝ) + 1)) +
+        1 / (4 * (m : ℝ)) ≤ 1 / 2 := by linarith
+    have h4 : η_m * ρ₀ < 1 := by nlinarith
+    nlinarith [mul_pos hη0 hρ0]
 
-private lemma sum_roundRho_le {m : ℕ} {ρ₀ : ℝ} (hm : 1 ≤ m) (hρ0 : 0 < ρ₀) :
-    ∑ i : Fin m, roundRho m ρ₀ i ≤ ρ₀ := by
+private lemma sum_Icc_telescope (n : ℕ) :
+    ∑ k ∈ Finset.Icc 1 n, (1 / (k : ℝ) - 1 / ((k : ℝ) + 1)) = 1 - 1 / ((n : ℝ) + 1) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hIcc : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
+      ext k
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    have hnotmem : n + 1 ∉ Finset.Icc 1 n := by simp
+    rw [hIcc, Finset.sum_insert hnotmem, ih]
+    push_cast
+    ring
+
+private lemma sum_rhoSched_earlier {m : ℕ} {ρ₀ η_m : ℝ} (hm2 : 2 ≤ m) :
+    ∑ i ∈ Finset.univ.erase (⟨m - 1, by omega⟩ : Fin m), rhoSched m ρ₀ η_m i =
+      η_m * ρ₀ * (1 - 1 / (m : ℝ)) := by
+  let iLast : Fin m := ⟨m - 1, by omega⟩
+  have hm1 : m ≠ 1 := by omega
+  have hbij : ∑ i ∈ Finset.univ.erase iLast, rhoSched m ρ₀ η_m i =
+      ∑ k ∈ Finset.Icc 1 (m - 1),
+        η_m * ρ₀ * (3 / (4 * (k : ℝ) * ((k : ℝ) + 1)) + 1 / (4 * (m : ℝ))) := by
+    refine Finset.sum_nbij' (fun i => m - 1 - i.val)
+      (fun k => ⟨m - 1 - k, by omega⟩) ?_ ?_ ?_ ?_ ?_
+    · intro i hi
+      have hne : i ≠ iLast := (Finset.mem_erase.1 hi).1
+      have hval : i.val ≠ m - 1 := fun h => hne (Fin.ext h)
+      exact Finset.mem_Icc.2 ⟨by omega, by omega⟩
+    · intro k hk
+      rcases Finset.mem_Icc.1 hk with ⟨hk1, hkm⟩
+      refine Finset.mem_erase.2 ⟨?_, Finset.mem_univ _⟩
+      intro heq
+      have := congrArg Fin.val heq
+      simp only [iLast] at this
+      omega
+    · intro i hi
+      have hne : i ≠ iLast := (Finset.mem_erase.1 hi).1
+      have hval : i.val ≠ m - 1 := fun h => hne (Fin.ext h)
+      ext; dsimp; omega
+    · intro k hk
+      rcases Finset.mem_Icc.1 hk with ⟨hk1, hkm⟩
+      dsimp; omega
+    · intro i hi
+      have hne : i ≠ iLast := (Finset.mem_erase.1 hi).1
+      have hval : i.val + 1 ≠ m := by
+        intro h; apply hne; ext; simp only [iLast]; omega
+      simp [rhoSched, hm1, hval]
+  rw [hbij, ← Finset.mul_sum, Finset.sum_add_distrib]
+  have h1 : ∑ k ∈ Finset.Icc 1 (m - 1), 3 / (4 * (k : ℝ) * ((k : ℝ) + 1)) =
+      (3 / 4 : ℝ) * (1 - 1 / (m : ℝ)) := by
+    have hcongr : ∑ k ∈ Finset.Icc 1 (m - 1), 3 / (4 * (k : ℝ) * ((k : ℝ) + 1)) =
+        (3 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 (m - 1), (1 / (k : ℝ) - 1 / ((k : ℝ) + 1)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by have := (Finset.mem_Icc.1 hk).1; omega)
+      have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
+      field_simp [hk0, hk1]
+      ring
+    rw [hcongr, sum_Icc_telescope]
+    have hcast : ((m - 1 : ℕ) : ℝ) + 1 = (m : ℝ) := by
+      have : (m - 1) + 1 = m := by omega
+      exact_mod_cast this
+    rw [hcast]
+  have h2 : ∑ _k ∈ Finset.Icc 1 (m - 1), (1 / (4 * (m : ℝ))) =
+      (1 / 4 : ℝ) * (1 - 1 / (m : ℝ)) := by
+    rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]
+    have hsub : m - 1 + 1 - 1 = m - 1 := by omega
+    rw [hsub]
+    have hm0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
+    rw [hcast]
+    field_simp [hm0]
+  rw [h1, h2]
+  ring
+
+private lemma sum_rhoSched_le {m : ℕ} {ρ₀ η_m : ℝ}
+    (hm : 1 ≤ m) (hρ0 : 0 < ρ₀) (hη0 : 0 < η_m) :
+    ∑ i : Fin m, rhoSched m ρ₀ η_m i ≤ ρ₀ := by
   by_cases hm1 : m = 1
   · subst hm1
-    simp [roundRho]
-    linarith
+    simp [rhoSched]
   · have hm2 : 2 ≤ m := by omega
     let iLast : Fin m := ⟨m - 1, by omega⟩
-    have hsplit : ∑ i : Fin m, roundRho m ρ₀ i =
-        roundRho m ρ₀ iLast + ∑ i ∈ Finset.univ.erase iLast, roundRho m ρ₀ i := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ iLast)]
-    rw [hsplit]
-    have hlast : roundRho m ρ₀ iLast = (19 / 20 : ℝ) * ρ₀ := by
-      simp [roundRho, iLast, Nat.sub_add_cancel hm]
-    have hrest : ∑ i ∈ Finset.univ.erase iLast, roundRho m ρ₀ i = ρ₀ / 20 := by
-      have hcongr : ∑ i ∈ Finset.univ.erase iLast, roundRho m ρ₀ i =
-          ∑ _i ∈ Finset.univ.erase iLast, (ρ₀ / (20 * ((m - 1 : ℕ) : ℝ))) := by
-        refine Finset.sum_congr rfl fun i hi => ?_
-        have hne : i ≠ iLast := (Finset.mem_erase.1 hi).1
-        have hne_val : i.val + 1 ≠ m := by
-          intro heq
-          apply hne
-          ext
-          simp only [iLast]
-          omega
-        simp [roundRho, hne_val]
-      rw [hcongr, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ iLast),
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      have hcast_ne : ((m - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-      field_simp [hcast_ne]
-    rw [hlast, hrest]
-    linarith
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ iLast)]
+    have hlast : rhoSched m ρ₀ η_m iLast = (1 - η_m) * ρ₀ := by
+      simp [rhoSched, iLast, hm1, Nat.sub_add_cancel hm]
+    rw [hlast, sum_rhoSched_earlier hm2]
+    have hpos : 0 < 1 / (m : ℝ) := by positivity
+    nlinarith [mul_pos hη0 hρ0]
+
+private lemma sum_rhoSched_prefix_le {m : ℕ} {ρ₀ η_m : ℝ}
+    (hρ0 : 0 < ρ₀) (hη0 : 0 < η_m) (hη1 : η_m < 1)
+    {i : Fin m} (hi : i.val + 1 < m) :
+    ∑ j : Fin (i.val + 1), rhoSched m ρ₀ η_m (Fin.castLE i.isLt j) ≤ η_m * ρ₀ := by
+  have hm2 : 2 ≤ m := by omega
+  let iLast : Fin m := ⟨m - 1, by omega⟩
+  have hinj : Function.Injective (Fin.castLE i.isLt) := Fin.castLE_injective i.isLt
+  have hsub : Finset.univ.image (Fin.castLE i.isLt) ⊆ Finset.univ.erase iLast := by
+    intro x hx
+    rcases Finset.mem_image.1 hx with ⟨j, _, rfl⟩
+    refine Finset.mem_erase.2 ⟨?_, Finset.mem_univ _⟩
+    intro heq
+    have := congrArg Fin.val heq
+    simp only [Fin.val_castLE, iLast] at this
+    omega
+  calc ∑ j : Fin (i.val + 1), rhoSched m ρ₀ η_m (Fin.castLE i.isLt j)
+      = ∑ x ∈ Finset.univ.image (Fin.castLE i.isLt), rhoSched m ρ₀ η_m x :=
+        (Finset.sum_image (fun a _ b _ h => hinj h)).symm
+    _ ≤ ∑ x ∈ Finset.univ.erase iLast, rhoSched m ρ₀ η_m x :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub
+          (fun x _ _ => (rhoSched_pos hρ0 hη0 hη1 x).le)
+    _ = η_m * ρ₀ * (1 - 1 / (m : ℝ)) := sum_rhoSched_earlier hm2
+    _ ≤ η_m * ρ₀ := by
+        have hpos : 0 < 1 / (m : ℝ) := by positivity
+        nlinarith [mul_pos hη0 hρ0]
 
 private lemma prod_one_sub_le_one {ι : Type*} (s : Finset ι) (f : ι → ℝ)
     (hf0 : ∀ i ∈ s, 0 ≤ f i) (hf1 : ∀ i ∈ s, f i ≤ 1) :
@@ -753,7 +864,7 @@ private lemma switching_step_bound {V : Finset α} {ℋ : Finset (Finset α)}
           ∑ Z ∈ ℬ, bernProb V ρ Z := by
         rw [← Finset.sum_mul, mul_comm]
 
-/-! ## 5. Analytic and Numerical Bounds (Part 3) -/
+/-! ## 5. Analytic and Tail-Sum Bounds -/
 
 private lemma neg_log_one_sub_le {u : ℝ} (_h0 : 0 < u) (h1 : u < 1) :
     - Real.log (1 - u) ≤ u / (1 - u) := by
@@ -764,8 +875,8 @@ private lemma neg_log_one_sub_le {u : ℝ} (_h0 : 0 < u) (h1 : u < 1) :
   have heq : (1 - u)⁻¹ - 1 = u / (1 - u) := by field_simp [h1u.ne']; ring
   linarith
 
-private lemma neg_log_one_sub_div_le {ρ₀ : ℝ} (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3) :
-    - Real.log (1 - ρ₀) / ρ₀ ≤ (3 / 2 : ℝ) * Real.log 3 := by
+private lemma monotoneOn_neg_log_one_sub_div :
+    MonotoneOn (fun u : ℝ => - Real.log (1 - u) / u) (Set.Ioo 0 1) := by
   let f : ℝ → ℝ := fun u => - Real.log (1 - u) / u
   have hderiv : ∀ u ∈ Set.Ioo (0 : ℝ) 1,
       HasDerivAt f ((u / (1 - u) + Real.log (1 - u)) / u ^ 2) u := by
@@ -784,22 +895,39 @@ private lemma neg_log_one_sub_div_le {ρ₀ : ℝ} (hρ0 : 0 < ρ₀) (hρ1 : ρ
     simp only [id_eq]
     field_simp [hu0, h1u]
     ring
-  have hmono : MonotoneOn f (Set.Ioo (0 : ℝ) 1) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ioo 0 1) ?_ ?_ ?_
-    · exact fun u hu => (hderiv u hu).continuousAt.continuousWithinAt
-    · exact fun u hu => (hderiv u (interior_subset hu)).differentiableAt.differentiableWithinAt
-    · intro u hu
-      have hu' : u ∈ Set.Ioo (0 : ℝ) 1 := interior_subset hu
-      rw [(hderiv u hu').deriv]
-      have hnum : 0 ≤ u / (1 - u) + Real.log (1 - u) := by
-        linarith [neg_log_one_sub_le hu'.1 hu'.2]
-      exact div_nonneg hnum (sq_nonneg u)
-  have hle := hmono ⟨hρ0, by linarith⟩ ⟨by norm_num, by norm_num⟩ hρ1
-  have hval : f (2 / 3 : ℝ) = (3 / 2 : ℝ) * Real.log 3 := by
+  refine monotoneOn_of_deriv_nonneg (convex_Ioo 0 1) ?_ ?_ ?_
+  · exact fun u hu => (hderiv u hu).continuousAt.continuousWithinAt
+  · exact fun u hu => (hderiv u (interior_subset hu)).differentiableAt.differentiableWithinAt
+  · intro u hu
+    have hu' : u ∈ Set.Ioo (0 : ℝ) 1 := interior_subset hu
+    rw [(hderiv u hu').deriv]
+    have hnum : 0 ≤ u / (1 - u) + Real.log (1 - u) := by
+      linarith [neg_log_one_sub_le hu'.1 hu'.2]
+    exact div_nonneg hnum (sq_nonneg u)
+
+private lemma neg_log_one_sub_div_le {ρ₀ : ℝ} (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3) :
+    - Real.log (1 - ρ₀) / ρ₀ ≤ (3 / 2 : ℝ) * Real.log 3 := by
+  have hle := monotoneOn_neg_log_one_sub_div ⟨hρ0, by linarith⟩ ⟨by norm_num, by norm_num⟩ hρ1
+  dsimp only at hle
+  have hval : - Real.log (1 - (2 / 3 : ℝ)) / (2 / 3 : ℝ) = (3 / 2 : ℝ) * Real.log 3 := by
     have h13 : (1 : ℝ) - 2 / 3 = (3 : ℝ)⁻¹ := by norm_num
-    simp only [f, h13, Real.log_inv]
+    rw [h13, Real.log_inv]
     ring
-  simpa only [f, hval] using hle
+  linarith
+
+private lemma neg_log_one_sub_mul_le {η ρ₀ : ℝ}
+    (hη0 : 0 < η) (hη1 : η < 1) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1) :
+    - Real.log (1 - η * ρ₀) ≤ η * (- Real.log (1 - ρ₀)) := by
+  have hηρ_pos : 0 < η * ρ₀ := mul_pos hη0 hρ0
+  have hηρ_le : η * ρ₀ ≤ ρ₀ := by nlinarith
+  have hηρ_lt1 : η * ρ₀ < 1 := lt_of_le_of_lt hηρ_le hρ1
+  have hmono := monotoneOn_neg_log_one_sub_div ⟨hηρ_pos, hηρ_lt1⟩ ⟨hρ0, hρ1⟩ hηρ_le
+  have hmul := mul_le_mul_of_nonneg_left hmono hηρ_pos.le
+  have h1 : η * ρ₀ * (- Real.log (1 - η * ρ₀) / (η * ρ₀)) = - Real.log (1 - η * ρ₀) := by
+    field_simp [hηρ_pos.ne']
+  have h2 : η * ρ₀ * (- Real.log (1 - ρ₀) / ρ₀) = η * (- Real.log (1 - ρ₀)) := by
+    field_simp [hρ0.ne']
+  linarith
 
 private lemma log_three_lt : Real.log 3 < (1.1062 : ℝ) := by
   have h81 : Real.log (81 / 64 : ℝ) ≤ 81 / 64 - 1 :=
@@ -812,41 +940,491 @@ private lemma log_three_lt : Real.log 3 < (1.1062 : ℝ) := by
     ring
   linarith [Real.log_two_lt_d9]
 
-private lemma sum_Ico_pow_le {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y < 1) (n : ℕ) :
-    ∑ k ∈ Finset.Ico 2 n, y ^ k ≤ y ^ 2 / (1 - y) := by
-  have hsub : Finset.Ico 2 n ⊆ (Finset.range n).image (· + 2) := by
-    intro k hk
-    rcases Finset.mem_Ico.1 hk with ⟨h2, hn⟩
-    exact Finset.mem_image.2 ⟨k - 2, Finset.mem_range.2 (by omega), by omega⟩
-  calc ∑ k ∈ Finset.Ico 2 n, y ^ k
-      ≤ ∑ k ∈ (Finset.range n).image (· + 2), y ^ k :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => pow_nonneg hy0 k)
-    _ = ∑ j ∈ Finset.range n, y ^ (j + 2) :=
-        Finset.sum_image (fun a _ b _ h => by omega)
-    _ = y ^ 2 * ∑ j ∈ Finset.range n, y ^ j := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => by rw [pow_add, mul_comm]
-    _ = y ^ 2 * ((1 - y ^ n) / (1 - y)) := by
-        rw [geom_sum_eq hy1.ne]
-        have hneg : (y ^ n - 1) / (y - 1) = (1 - y ^ n) / (1 - y) := by
-          field_simp [sub_ne_zero.2 hy1.ne, sub_ne_zero.2 hy1.ne']
-          ring
-        rw [hneg]
-    _ ≤ y ^ 2 * (1 / (1 - y)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg y)
-        exact div_le_div_of_nonneg_right (by linarith [pow_nonneg hy0 n]) (sub_pos.2 hy1).le
-    _ = y ^ 2 / (1 - y) := by ring
+private lemma exp_sub_one_le_mul_div {x δ : ℝ} (hx0 : 0 ≤ x) (hxδ : x ≤ δ) (hδ0 : 0 < δ) :
+    Real.exp x - 1 ≤ ((Real.exp δ - 1) / δ) * x := by
+  have hconv := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ δ)
+    (show 0 ≤ 1 - x / δ by rw [sub_nonneg, div_le_one hδ0]; exact hxδ)
+    (div_nonneg hx0 hδ0.le) (by ring)
+  simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one] at hconv
+  have hx_eq : x / δ * δ = x := div_mul_cancel₀ x hδ0.ne'
+  rw [hx_eq] at hconv
+  have hrhs : (1 - x / δ) + x / δ * Real.exp δ - 1 = ((Real.exp δ - 1) / δ) * x := by
+    field_simp [hδ0.ne']
+    ring
+  linarith
 
-private lemma numerical_coeff_bound {N r : ℕ} {q ρ₀ : ℝ}
-    (hN : 2 ≤ N) (hr1 : 1 ≤ r) (hrN : r ≤ N)
-    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3)
-    (hL : 40000 * (Real.log (N : ℝ)) ^ 2 * Real.log (Real.exp 1 * (r : ℝ)) ≤ ρ₀ / q) :
-    (- Real.log (1 - ρ₀)) *
-      ∑ i : Fin (Nat.log 2 r + 1),
-        roundCoeff r q (roundRho (Nat.log 2 r + 1) ρ₀ i) i.val ≤
-      (6 / 5 : ℝ) * q := by
+private lemma sum_Icc_choose_upper_half (ℓ : ℕ) :
+    ∑ t ∈ Finset.Icc (ℓ + 1) (2 * ℓ + 1), (2 * ℓ + 1).choose t = 4 ^ ℓ := by
+  have hsymm : ∑ t ∈ Finset.Icc (ℓ + 1) (2 * ℓ + 1), (2 * ℓ + 1).choose t =
+      ∑ t ∈ Finset.range (ℓ + 1), (2 * ℓ + 1).choose t := by
+    refine Finset.sum_nbij' (fun t => 2 * ℓ + 1 - t) (fun t => 2 * ℓ + 1 - t) ?_ ?_ ?_ ?_ ?_
+    · intro t ht
+      rcases Finset.mem_Icc.1 ht with ⟨h1, h2⟩
+      exact Finset.mem_range.2 (by omega)
+    · intro t ht
+      have hlt := Finset.mem_range.1 ht
+      exact Finset.mem_Icc.2 ⟨by omega, by omega⟩
+    · intro t ht
+      rcases Finset.mem_Icc.1 ht with ⟨h1, h2⟩
+      omega
+    · intro t ht
+      have hlt := Finset.mem_range.1 ht
+      omega
+    · intro t ht
+      rcases Finset.mem_Icc.1 ht with ⟨_, h2⟩
+      exact (Nat.choose_symm h2).symm
+  have hdisj : Disjoint (Finset.range (ℓ + 1)) (Finset.Icc (ℓ + 1) (2 * ℓ + 1)) := by
+    rw [Finset.disjoint_left]
+    intro t ht1 ht2
+    have h1 := Finset.mem_range.1 ht1
+    have h2 := (Finset.mem_Icc.1 ht2).1
+    omega
+  have hunion : Finset.range (ℓ + 1) ∪ Finset.Icc (ℓ + 1) (2 * ℓ + 1) =
+      Finset.range (2 * ℓ + 2) := by
+    ext t
+    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
+    omega
+  have htot : ∑ t ∈ Finset.range (ℓ + 1), (2 * ℓ + 1).choose t +
+      ∑ t ∈ Finset.Icc (ℓ + 1) (2 * ℓ + 1), (2 * ℓ + 1).choose t = 2 ^ (2 * ℓ + 1) := by
+    rw [← Finset.sum_union hdisj, hunion, Nat.sum_range_choose]
+  have hpow : 2 ^ (2 * ℓ + 1) = 2 * 4 ^ ℓ := by
+    rw [pow_succ, pow_mul]
+    norm_num
+    ring
+  omega
+
+private lemma ell_ge_two_pow {r k : ℕ} (hr1 : 1 ≤ r) (hk1 : 1 ≤ k) (hk : k ≤ Nat.log 2 r) :
+    2 ^ (k - 1) ≤ ell r (Nat.log 2 r + 1 - k) := by
+  unfold ell
+  have hpos : 0 < 2 ^ (Nat.log 2 r + 1 - k) := pow_pos (by decide) _
+  refine (Nat.le_div_iff_mul_le hpos).2 ?_
+  have hpow : 2 ^ (k - 1) * 2 ^ (Nat.log 2 r + 1 - k) = 2 ^ Nat.log 2 r := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [hpow]
+  exact Nat.pow_log_le_self 2 (by omega)
+
+private noncomputable def tailCoeff (k : ℕ) : ℝ :=
+  (64 / 9 : ℝ) * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 * (0.1539 : ℝ) ^ (2 ^ (k - 1) - 1)
+
+private lemma tailCoeff_nonneg (k : ℕ) : 0 ≤ tailCoeff k := by
+  unfold tailCoeff
+  positivity
+
+private lemma tailCoeff_geom_step {k : ℕ} (hk : 4 ≤ k) :
+    tailCoeff (k + 1) ≤ (1 / 10 : ℝ) * tailCoeff k := by
+  unfold tailCoeff
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 (by omega)
+  have hk_ge4 : (4 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hpoly : ((k : ℝ) + 2) ^ 2 ≤ (9 / 4 : ℝ) * (k : ℝ) ^ 2 := by nlinarith
+  have hexp_ge : 2 ≤ 2 ^ (k - 1) := by
+    have h1 : 2 ^ 1 ≤ 2 ^ (k - 1) := Nat.pow_le_pow_right (by decide) (by omega)
+    simpa using h1
+  have hexp_eq : 2 ^ (k + 1 - 1) - 1 = (2 ^ (k - 1) - 1) + 2 ^ (k - 1) := by
+    have hk1 : k + 1 - 1 = k := by omega
+    rw [hk1]
+    have h2 : 2 ^ k = 2 ^ (k - 1) + 2 ^ (k - 1) := by
+      have : k = (k - 1) + 1 := by omega
+      conv_lhs => rw [this, pow_succ]
+      ring
+    have hpos : 1 ≤ 2 ^ (k - 1) := Nat.one_le_pow _ _ (by decide)
+    omega
+  have hpow_le : (0.1539 : ℝ) ^ (2 ^ (k - 1)) ≤ (0.1539 : ℝ) ^ 2 :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) hexp_ge
+  have hnum : (9 / 4 : ℝ) * (0.1539 : ℝ) ^ 2 ≤ 1 / 10 := by norm_num
+  have hfac : ((k : ℝ) + 2) ^ 2 * (0.1539 : ℝ) ^ (2 ^ (k - 1)) ≤
+      (1 / 10 : ℝ) * (k : ℝ) ^ 2 := by
+    calc ((k : ℝ) + 2) ^ 2 * (0.1539 : ℝ) ^ (2 ^ (k - 1))
+        ≤ ((9 / 4 : ℝ) * (k : ℝ) ^ 2) * (0.1539 : ℝ) ^ 2 :=
+          mul_le_mul hpoly hpow_le (by positivity) (by positivity)
+      _ = ((9 / 4 : ℝ) * (0.1539 : ℝ) ^ 2) * (k : ℝ) ^ 2 := by ring
+      _ ≤ (1 / 10 : ℝ) * (k : ℝ) ^ 2 :=
+          mul_le_mul_of_nonneg_right hnum (sq_nonneg _)
+  have hbase : 0 ≤ (64 / 9 : ℝ) * ((k : ℝ) + 1) ^ 2 * (0.1539 : ℝ) ^ (2 ^ (k - 1) - 1) := by
+    positivity
+  have hmul := mul_le_mul_of_nonneg_left hfac hbase
+  rw [hexp_eq, pow_add]
+  push_cast
+  linarith
+
+private lemma tailCoeff_le_geom (j : ℕ) :
+    tailCoeff (j + 4) ≤ tailCoeff 4 * (1 / 10 : ℝ) ^ j := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    calc tailCoeff (j + 1 + 4) = tailCoeff ((j + 4) + 1) := by ring_nf
+      _ ≤ (1 / 10 : ℝ) * tailCoeff (j + 4) := tailCoeff_geom_step (by omega)
+      _ ≤ (1 / 10 : ℝ) * (tailCoeff 4 * (1 / 10 : ℝ) ^ j) :=
+          mul_le_mul_of_nonneg_left ih (by norm_num)
+      _ = tailCoeff 4 * (1 / 10 : ℝ) ^ (j + 1) := by rw [pow_succ]; ring
+
+private lemma sum_tailCoeff_le (n : ℕ) :
+    ∑ k ∈ Finset.Icc 2 n, tailCoeff k ≤ (43.15 : ℝ) := by
+  have hsub : Finset.Icc 2 n ⊆ {2, 3} ∪ Finset.Icc 4 n := by
+    intro k hk
+    rcases Finset.mem_Icc.1 hk with ⟨h2, hn⟩
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_Icc]
+    omega
+  have htail4 : ∑ k ∈ Finset.Icc 4 n, tailCoeff k ≤ (10 / 9 : ℝ) * tailCoeff 4 := by
+    have hsub4 : Finset.Icc 4 n ⊆ (Finset.range (n + 1)).image (· + 4) := by
+      intro k hk
+      rcases Finset.mem_Icc.1 hk with ⟨h4, hn⟩
+      exact Finset.mem_image.2 ⟨k - 4, Finset.mem_range.2 (by omega), by omega⟩
+    calc ∑ k ∈ Finset.Icc 4 n, tailCoeff k
+        ≤ ∑ k ∈ (Finset.range (n + 1)).image (· + 4), tailCoeff k :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub4 (fun k _ _ => tailCoeff_nonneg k)
+      _ = ∑ j ∈ Finset.range (n + 1), tailCoeff (j + 4) :=
+          Finset.sum_image (fun a _ b _ h => by omega)
+      _ ≤ ∑ j ∈ Finset.range (n + 1), tailCoeff 4 * (1 / 10 : ℝ) ^ j :=
+          Finset.sum_le_sum fun j _ => tailCoeff_le_geom j
+      _ = tailCoeff 4 * ∑ j ∈ Finset.range (n + 1), (1 / 10 : ℝ) ^ j := by
+          rw [Finset.mul_sum]
+      _ = tailCoeff 4 * (((1 / 10 : ℝ) ^ (n + 1) - 1) / ((1 / 10 : ℝ) - 1)) := by
+          rw [geom_sum_eq (by norm_num)]
+      _ ≤ (10 / 9 : ℝ) * tailCoeff 4 := by
+          have hpow0 : (0 : ℝ) ≤ (1 / 10 : ℝ) ^ (n + 1) := by positivity
+          have heq : ((1 / 10 : ℝ) ^ (n + 1) - 1) / ((1 / 10 : ℝ) - 1) =
+              (10 / 9 : ℝ) * (1 - (1 / 10 : ℝ) ^ (n + 1)) := by ring
+          have hfrac : ((1 / 10 : ℝ) ^ (n + 1) - 1) / ((1 / 10 : ℝ) - 1) ≤ 10 / 9 := by
+            rw [heq]; linarith
+          have hc4 : 0 ≤ tailCoeff 4 := tailCoeff_nonneg 4
+          nlinarith
+  have hnum : tailCoeff 2 + tailCoeff 3 + (10 / 9 : ℝ) * tailCoeff 4 ≤ (43.15 : ℝ) := by
+    unfold tailCoeff
+    norm_num
+  have hdisj : Disjoint ({2, 3} : Finset ℕ) (Finset.Icc 4 n) := by
+    rw [Finset.disjoint_left]
+    intro k hk1 hk2
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hk1
+    have h4 := (Finset.mem_Icc.1 hk2).1
+    omega
+  calc ∑ k ∈ Finset.Icc 2 n, tailCoeff k
+      ≤ ∑ k ∈ ({2, 3} ∪ Finset.Icc 4 n), tailCoeff k :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => tailCoeff_nonneg k)
+    _ = ∑ k ∈ ({2, 3} : Finset ℕ), tailCoeff k + ∑ k ∈ Finset.Icc 4 n, tailCoeff k :=
+        Finset.sum_union hdisj
+    _ = tailCoeff 2 + tailCoeff 3 + ∑ k ∈ Finset.Icc 4 n, tailCoeff k := by
+        rw [Finset.sum_pair (by decide)]
+    _ ≤ tailCoeff 2 + tailCoeff 3 + (10 / 9 : ℝ) * tailCoeff 4 := by linarith
+    _ ≤ (43.15 : ℝ) := hnum
+
+private lemma sum_roundCoeff_earlier_le {r : ℕ} {q ρ₀ η_m : ℝ}
+    (hr1 : 1 ≤ r) (hm2 : 2 ≤ Nat.log 2 r + 1)
+    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1)
+    (hη0 : 0 < η_m) (hη1 : η_m < 1)
+    (hL : (150 / η_m) * Real.log (Real.exp 1 * (r : ℝ)) ≤ ρ₀ / q) :
+    ∑ i ∈ Finset.univ.erase (⟨Nat.log 2 r, by omega⟩ : Fin (Nat.log 2 r + 1)),
+        roundCoeff r q (rhoSched (Nat.log 2 r + 1) ρ₀ η_m i) i.val ≤
+      (64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) := by
   set m := Nat.log 2 r + 1
-  have hm1 : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
+  let iLast : Fin m := ⟨m - 1, by omega⟩
+  have hm1 : m ≠ 1 := by omega
+  set A : ℝ := η_m * (ρ₀ / q)
+  have hA_pos : 0 < A := by positivity
+  have hlog_ge : 1 + ((m - 1 : ℕ) : ℝ) * Real.log 2 ≤ Real.log (Real.exp 1 * (r : ℝ)) := by
+    have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.2 (by omega)
+    rw [Real.log_mul (Real.exp_pos 1).ne' hr_pos.ne', Real.log_exp]
+    have hpow : (2 : ℝ) ^ (m - 1) ≤ (r : ℝ) := by
+      have h1 : 2 ^ Nat.log 2 r ≤ r := Nat.pow_log_le_self 2 (by omega)
+      exact_mod_cast (show 2 ^ (m - 1) ≤ r by simpa [m] using h1)
+    have hlog := Real.log_le_log (pow_pos (by norm_num) _) hpow
+    rw [Real.log_pow] at hlog
+    linarith
+  have hA_ge_log : 150 * Real.log (Real.exp 1 * (r : ℝ)) ≤ A := by
+    have hmul := mul_le_mul_of_nonneg_left hL hη0.le
+    have hlhs : η_m * (150 / η_m * Real.log (Real.exp 1 * (r : ℝ))) =
+        150 * Real.log (Real.exp 1 * (r : ℝ)) := by field_simp [hη0.ne']
+    linarith
+  have hA_gt : (253.97 : ℝ) < A := by
+    have hm_sub_ge1 : (1 : ℝ) ≤ ((m - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ m - 1)
+    have hlog2 := Real.log_two_gt_d9
+    nlinarith
+  have hA_div_m : (103.972 : ℝ) < A / (m : ℝ) := by
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.2 (by omega)
+    rw [lt_div_iff₀ hm_pos]
+    have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
+    have h1 : (m : ℝ) * Real.log 2 < 1 + ((m - 1 : ℕ) : ℝ) * Real.log 2 := by
+      rw [hcast]
+      linarith [Real.log_two_lt_d9]
+    have h2 : 150 * ((m : ℝ) * Real.log 2) < A := by linarith
+    have hlog2 := Real.log_two_gt_d9
+    nlinarith
+  -- Per-round x_i bounds for i ≠ iLast
+  have hx_bound_k : ∀ i : Fin m, i ≠ iLast →
+      q / rhoSched m ρ₀ η_m i ≤
+        4 * ((m - 1 - i.val : ℕ) : ℝ) * (((m - 1 - i.val : ℕ) : ℝ) + 1) / (3 * A) := by
+    intro i hi
+    have hne : i.val + 1 ≠ m := by intro h; apply hi; ext; simp only [iLast]; omega
+    have hk_pos : (0 : ℝ) < ((m - 1 - i.val : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.2 (by omega)
+    have hρ_ge : η_m * ρ₀ * (3 / (4 * ((m - 1 - i.val : ℕ) : ℝ) *
+        (((m - 1 - i.val : ℕ) : ℝ) + 1))) ≤ rhoSched m ρ₀ η_m i := by
+      simp only [rhoSched, hm1, hne, ↓reduceIte]
+      have hterm : 0 ≤ 1 / (4 * (m : ℝ)) := by positivity
+      nlinarith [mul_pos hη0 hρ0]
+    calc q / rhoSched m ρ₀ η_m i
+        ≤ q / (η_m * ρ₀ * (3 / (4 * ((m - 1 - i.val : ℕ) : ℝ) *
+            (((m - 1 - i.val : ℕ) : ℝ) + 1)))) :=
+          div_le_div_of_nonneg_left hq.le (by positivity) hρ_ge
+      _ = 4 * ((m - 1 - i.val : ℕ) : ℝ) * (((m - 1 - i.val : ℕ) : ℝ) + 1) / (3 * A) := by
+          dsimp only [A]
+          field_simp [hη0.ne', hρ0.ne', hq.ne', hk_pos.ne']
+  have h4x_lt : ∀ i : Fin m, i ≠ iLast →
+      4 * (q / rhoSched m ρ₀ η_m i) < (0.1539 : ℝ) := by
+    intro i hi
+    have hne : i.val + 1 ≠ m := by intro h; apply hi; ext; simp only [iLast]; omega
+    have hk_pos : (0 : ℝ) < ((m - 1 - i.val : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.2 (by omega)
+    have hρ_ge : η_m * ρ₀ * (1 / (4 * (m : ℝ))) ≤ rhoSched m ρ₀ η_m i := by
+      simp only [rhoSched, hm1, hne, ↓reduceIte]
+      have hterm : 0 ≤ 3 / (4 * ((m - 1 - i.val : ℕ) : ℝ) *
+          (((m - 1 - i.val : ℕ) : ℝ) + 1)) := by positivity
+      nlinarith [mul_pos hη0 hρ0]
+    have hx_le : q / rhoSched m ρ₀ η_m i ≤ 4 * (m : ℝ) / A := by
+      calc q / rhoSched m ρ₀ η_m i
+          ≤ q / (η_m * ρ₀ * (1 / (4 * (m : ℝ)))) :=
+            div_le_div_of_nonneg_left hq.le (by positivity) hρ_ge
+        _ = 4 * (m : ℝ) / A := by
+            dsimp only [A]
+            field_simp [hη0.ne', hρ0.ne', hq.ne', hm_pos.ne']
+    have h1 : 4 * (4 * (m : ℝ) / A) = 16 / (A / (m : ℝ)) := by
+      field_simp [hA_pos.ne', hm_pos.ne']
+      ring
+    have h2 : 16 / (A / (m : ℝ)) < (0.1539 : ℝ) := by
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < A / (m : ℝ))]
+      linarith
+    linarith
+  -- Split off penultimate round iPenult = ⟨m - 2, _⟩ (k = 1)
+  let iPenult : Fin m := ⟨m - 2, by omega⟩
+  have hiPenult_ne : iPenult ≠ iLast := by
+    intro h; have := congrArg Fin.val h; simp only [iPenult, iLast] at this; omega
+  have hPenult_bound :
+      roundCoeff r q (rhoSched m ρ₀ η_m iPenult) iPenult.val ≤ (21.41 : ℝ) / A ^ 2 := by
+    let x1 := q / rhoSched m ρ₀ η_m iPenult
+    have hx1_pos : 0 < x1 := div_pos hq (rhoSched_pos hρ0 hη0 hη1 iPenult)
+    have hx1_le : x1 ≤ 8 / (3 * A) := by
+      have h := hx_bound_k iPenult hiPenult_ne
+      have hk1 : m - 1 - iPenult.val = 1 := by simp only [iPenult]; omega
+      rw [hk1] at h
+      push_cast at h
+      linarith
+    have hx1_lt : x1 < (0.01051 : ℝ) := by
+      have h1 : 8 / (3 * A) < (0.01051 : ℝ) := by
+        rw [div_lt_iff₀ (by positivity)]
+        linarith
+      linarith
+    have hℓ_next : ell r (iPenult.val + 1) = 1 := by
+      have heq : iPenult.val + 1 = Nat.log 2 r := by simp only [iPenult, m]; omega
+      rw [heq]; exact ell_log_eq_one hr1
+    have hℓ_prev_le : ell r iPenult.val ≤ 3 := by
+      have h := ell_le_two_mul_succ_add_one r iPenult.val
+      omega
+    have hc0 : 0 ≤ q * (1 - rhoSched m ρ₀ η_m iPenult) / rhoSched m ρ₀ η_m iPenult :=
+      div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (rhoSched_lt_one hρ0 hρ1 hη0 hη1 iPenult).le))
+        (rhoSched_pos hρ0 hη0 hη1 iPenult).le
+    have hc_le : q * (1 - rhoSched m ρ₀ η_m iPenult) / rhoSched m ρ₀ η_m iPenult ≤ x1 := by
+      have hρp := rhoSched_pos hρ0 hη0 hη1 iPenult
+      calc q * (1 - rhoSched m ρ₀ η_m iPenult) / rhoSched m ρ₀ η_m iPenult
+          ≤ q * 1 / rhoSched m ρ₀ η_m iPenult := by gcongr; linarith
+        _ = x1 := by ring
+    have hS1 : roundCoeff r q (rhoSched m ρ₀ η_m iPenult) iPenult.val ≤ 3 * x1 ^ 2 + x1 ^ 3 := by
+      calc roundCoeff r q (rhoSched m ρ₀ η_m iPenult) iPenult.val
+          ≤ ∑ t ∈ Finset.Icc 2 (ell r iPenult.val),
+              ((ell r iPenult.val).choose t : ℝ) * x1 ^ t := by
+            unfold roundCoeff
+            rw [hℓ_next]
+            refine Finset.sum_le_sum fun t _ => ?_
+            exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hc0 hc_le t) (Nat.cast_nonneg _)
+        _ ≤ ∑ t ∈ Finset.Icc 2 3, ((3 : ℕ).choose t : ℝ) * x1 ^ t := by
+            calc ∑ t ∈ Finset.Icc 2 (ell r iPenult.val),
+                    ((ell r iPenult.val).choose t : ℝ) * x1 ^ t
+                ≤ ∑ t ∈ Finset.Icc 2 (ell r iPenult.val), ((3 : ℕ).choose t : ℝ) * x1 ^ t := by
+                  refine Finset.sum_le_sum fun t _ => ?_
+                  exact mul_le_mul_of_nonneg_right
+                    (by exact_mod_cast Nat.choose_le_choose t hℓ_prev_le) (pow_nonneg hx1_pos.le t)
+              _ ≤ ∑ t ∈ Finset.Icc 2 3, ((3 : ℕ).choose t : ℝ) * x1 ^ t := by
+                  refine Finset.sum_le_sum_of_subset_of_nonneg
+                    (Finset.Icc_subset_Icc_right hℓ_prev_le) ?_
+                  intro t _ _
+                  exact mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx1_pos.le t)
+        _ = 3 * x1 ^ 2 + x1 ^ 3 := by
+            have hIcc : Finset.Icc 2 3 = {2, 3} := by decide
+            rw [hIcc, Finset.sum_pair (by decide)]
+            norm_num
+    have hx1_sq : x1 ^ 2 ≤ (64 / 9 : ℝ) / A ^ 2 := by
+      have hsq := pow_le_pow_left₀ hx1_pos.le hx1_le 2
+      have heq : (8 / (3 * A)) ^ 2 = (64 / 9 : ℝ) / A ^ 2 := by field_simp [hA_pos.ne']; ring
+      linarith
+    calc roundCoeff r q (rhoSched m ρ₀ η_m iPenult) iPenult.val
+        ≤ x1 ^ 2 * (3 + x1) := by linarith
+      _ ≤ ((64 / 9 : ℝ) / A ^ 2) * (3.01051 : ℝ) := by
+          exact mul_le_mul hx1_sq (by linarith) (by positivity) (by positivity)
+      _ ≤ (21.41 : ℝ) / A ^ 2 := by
+          rw [div_mul_eq_mul_div]
+          exact div_le_div_of_nonneg_right (by norm_num) (sq_nonneg A)
+  -- Early rounds I_early = (univ.erase iLast).erase iPenult (k ≥ 2)
+  let I_early := (Finset.univ.erase iLast).erase iPenult
+  have hEarly_bound :
+      ∑ i ∈ I_early, roundCoeff r q (rhoSched m ρ₀ η_m i) i.val ≤ (43.15 : ℝ) / A ^ 2 := by
+    have hterm : ∀ i ∈ I_early,
+        roundCoeff r q (rhoSched m ρ₀ η_m i) i.val ≤
+          tailCoeff (m - 1 - i.val) / A ^ 2 := by
+      intro i hi
+      have hi_ne_pen : i ≠ iPenult := (Finset.mem_erase.1 hi).1
+      have hi_ne_last : i ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi).2).1
+      have hval_ne1 : i.val ≠ m - 2 := fun h => hi_ne_pen (Fin.ext h)
+      have hval_ne2 : i.val ≠ m - 1 := fun h => hi_ne_last (Fin.ext h)
+      set k := m - 1 - i.val
+      have hk2 : 2 ≤ k := by omega
+      have hkm : k ≤ Nat.log 2 r := by omega
+      let x := q / rhoSched m ρ₀ η_m i
+      have hx_pos : 0 < x := div_pos hq (rhoSched_pos hρ0 hη0 hη1 i)
+      have h4x : 4 * x < (0.1539 : ℝ) := h4x_lt i hi_ne_last
+      have hx_le1 : x ≤ 1 := by linarith
+      have hc0 : 0 ≤ q * (1 - rhoSched m ρ₀ η_m i) / rhoSched m ρ₀ η_m i :=
+        div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (rhoSched_lt_one hρ0 hρ1 hη0 hη1 i).le))
+          (rhoSched_pos hρ0 hη0 hη1 i).le
+      have hc_le : q * (1 - rhoSched m ρ₀ η_m i) / rhoSched m ρ₀ η_m i ≤ x := by
+        have hρp := rhoSched_pos hρ0 hη0 hη1 i
+        calc q * (1 - rhoSched m ρ₀ η_m i) / rhoSched m ρ₀ η_m i
+            ≤ q * 1 / rhoSched m ρ₀ η_m i := by gcongr; linarith
+          _ = x := by ring
+      set ℓ := ell r (i.val + 1)
+      have hℓ_ge : 2 ^ (k - 1) ≤ ℓ := by
+        have hidx : i.val + 1 = Nat.log 2 r + 1 - k := by omega
+        dsimp only [ℓ]
+        rw [hidx]
+        exact ell_ge_two_pow hr1 (by omega) hkm
+      have hS_le : roundCoeff r q (rhoSched m ρ₀ η_m i) i.val ≤ x * (4 * x) ^ ℓ := by
+        calc roundCoeff r q (rhoSched m ρ₀ η_m i) i.val
+            ≤ ∑ t ∈ Finset.Icc (ℓ + 1) (ell r i.val),
+                ((ell r i.val).choose t : ℝ) * x ^ (ℓ + 1) := by
+              unfold roundCoeff
+              refine Finset.sum_le_sum fun t ht => ?_
+              have ht_ge : ℓ + 1 ≤ t := (Finset.mem_Icc.1 ht).1
+              have hpow := (pow_le_pow_left₀ hc0 hc_le t).trans
+                (pow_le_pow_of_le_one hx_pos.le hx_le1 ht_ge)
+              exact mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)
+          _ = (∑ t ∈ Finset.Icc (ℓ + 1) (ell r i.val),
+                ((ell r i.val).choose t : ℝ)) * x ^ (ℓ + 1) := by rw [← Finset.sum_mul]
+          _ ≤ (4 : ℝ) ^ ℓ * x ^ (ℓ + 1) := by
+              refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hx_pos.le _)
+              have hle_prev : ell r i.val ≤ 2 * ℓ + 1 := ell_le_two_mul_succ_add_one r i.val
+              have hnat : ∑ t ∈ Finset.Icc (ℓ + 1) (ell r i.val), (ell r i.val).choose t ≤
+                  4 ^ ℓ := by
+                calc ∑ t ∈ Finset.Icc (ℓ + 1) (ell r i.val), (ell r i.val).choose t
+                    ≤ ∑ t ∈ Finset.Icc (ℓ + 1) (ell r i.val), (2 * ℓ + 1).choose t :=
+                      Finset.sum_le_sum fun t _ => Nat.choose_le_choose t hle_prev
+                  _ ≤ ∑ t ∈ Finset.Icc (ℓ + 1) (2 * ℓ + 1), (2 * ℓ + 1).choose t :=
+                      Finset.sum_le_sum_of_subset (Finset.Icc_subset_Icc_right hle_prev)
+                  _ = 4 ^ ℓ := sum_Icc_choose_upper_half ℓ
+              exact_mod_cast hnat
+          _ = x * (4 * x) ^ ℓ := by rw [pow_succ, mul_pow]; ring
+      have hpow_ge1 : 1 ≤ 2 ^ (k - 1) := Nat.one_le_pow _ _ (by decide)
+      have hx_k : x ≤ 4 * (k : ℝ) * ((k : ℝ) + 1) / (3 * A) := hx_bound_k i hi_ne_last
+      have h4x_sq : 4 * x ^ 2 ≤ (64 / 9 : ℝ) * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 / A ^ 2 := by
+        have hsq := pow_le_pow_left₀ hx_pos.le hx_k 2
+        have hmul := mul_le_mul_of_nonneg_left hsq (by norm_num : (0 : ℝ) ≤ 4)
+        have heq : 4 * (4 * (k : ℝ) * ((k : ℝ) + 1) / (3 * A)) ^ 2 =
+            (64 / 9 : ℝ) * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 / A ^ 2 := by
+          field_simp [hA_pos.ne']; ring
+        linarith
+      calc roundCoeff r q (rhoSched m ρ₀ η_m i) i.val
+          ≤ x * (4 * x) ^ ℓ := hS_le
+        _ ≤ x * (4 * x) ^ (2 ^ (k - 1)) := by
+            refine mul_le_mul_of_nonneg_left ?_ hx_pos.le
+            exact pow_le_pow_of_le_one (by positivity) (by linarith) hℓ_ge
+        _ = (4 * x ^ 2) * (4 * x) ^ (2 ^ (k - 1) - 1) := by
+            have h1 : 2 ^ (k - 1) = (2 ^ (k - 1) - 1) + 1 := by omega
+            conv_lhs => rw [h1, pow_succ]
+            ring
+        _ ≤ ((64 / 9 : ℝ) * (k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2 / A ^ 2) *
+              (0.1539 : ℝ) ^ (2 ^ (k - 1) - 1) := by
+            refine mul_le_mul h4x_sq ?_ (by positivity) (by positivity)
+            exact pow_le_pow_left₀ (by positivity) h4x.le _
+        _ = tailCoeff k / A ^ 2 := by unfold tailCoeff; ring
+    have hbij : ∑ i ∈ I_early, tailCoeff (m - 1 - i.val) =
+        ∑ k ∈ Finset.Icc 2 (m - 1), tailCoeff k := by
+      refine Finset.sum_nbij' (fun i => m - 1 - i.val)
+        (fun k => ⟨m - 1 - k, by omega⟩) ?_ ?_ ?_ ?_ ?_
+      · intro i hi
+        have h1 : i ≠ iPenult := (Finset.mem_erase.1 hi).1
+        have h2 : i ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi).2).1
+        have hv1 : i.val ≠ m - 2 := fun h => h1 (Fin.ext h)
+        have hv2 : i.val ≠ m - 1 := fun h => h2 (Fin.ext h)
+        exact Finset.mem_Icc.2 ⟨by omega, by omega⟩
+      · intro k hk
+        rcases Finset.mem_Icc.1 hk with ⟨hk2, hkm⟩
+        refine Finset.mem_erase.2 ⟨?_, Finset.mem_erase.2 ⟨?_, Finset.mem_univ _⟩⟩
+        · intro heq; have := congrArg Fin.val heq; simp only [iPenult] at this; omega
+        · intro heq; have := congrArg Fin.val heq; simp only [iLast] at this; omega
+      · intro i hi
+        have h1 : i ≠ iPenult := (Finset.mem_erase.1 hi).1
+        have h2 : i ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi).2).1
+        have hv1 : i.val ≠ m - 2 := fun h => h1 (Fin.ext h)
+        have hv2 : i.val ≠ m - 1 := fun h => h2 (Fin.ext h)
+        ext; dsimp; omega
+      · intro k hk
+        rcases Finset.mem_Icc.1 hk with ⟨hk2, hkm⟩
+        dsimp; omega
+      · intro _ _; rfl
+    calc ∑ i ∈ I_early, roundCoeff r q (rhoSched m ρ₀ η_m i) i.val
+        ≤ ∑ i ∈ I_early, tailCoeff (m - 1 - i.val) / A ^ 2 := Finset.sum_le_sum hterm
+      _ = (∑ i ∈ I_early, tailCoeff (m - 1 - i.val)) / A ^ 2 := by rw [← Finset.sum_div]
+      _ = (∑ k ∈ Finset.Icc 2 (m - 1), tailCoeff k) / A ^ 2 := by rw [hbij]
+      _ ≤ (43.15 : ℝ) / A ^ 2 :=
+          div_le_div_of_nonneg_right (sum_tailCoeff_le (m - 1)) (sq_nonneg A)
+  -- Combine penultimate + early rounds
+  have hmem : iPenult ∈ Finset.univ.erase iLast :=
+    Finset.mem_erase.2 ⟨hiPenult_ne, Finset.mem_univ _⟩
+  have hsum_A2 : ∑ i ∈ Finset.univ.erase iLast,
+      roundCoeff r q (rhoSched m ρ₀ η_m i) i.val ≤ (64.56 : ℝ) / A ^ 2 := by
+    rw [← Finset.add_sum_erase _ _ hmem]
+    have hadd : (21.41 : ℝ) / A ^ 2 + (43.15 : ℝ) / A ^ 2 = (64.56 : ℝ) / A ^ 2 := by ring
+    linarith [hPenult_bound, hEarly_bound]
+  have heq : (64.56 : ℝ) / A ^ 2 = (64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) := by
+    dsimp only [A]
+    field_simp [hη0.ne', hρ0.ne', hq.ne']
+  have hiLast_eq : (⟨Nat.log 2 r, by omega⟩ : Fin m) = iLast := by
+    ext; simp only [iLast, m]; omega
+  rw [hiLast_eq, ← heq]
+  exact hsum_A2
+
+private lemma roundCoeff_last_le_part1 {r : ℕ} {q ρ₀ η_m : ℝ}
+    (hr1 : 1 ≤ r) (hq : 0 < q) (hρ0 : 0 < ρ₀) (hη0 : 0 < η_m) (hη1 : η_m < 1) :
+    roundCoeff r q (rhoSched (Nat.log 2 r + 1) ρ₀ η_m ⟨Nat.log 2 r, by omega⟩) (Nat.log 2 r) ≤
+      (1 / (1 - η_m)) * (q / ρ₀) := by
+  set m := Nat.log 2 r + 1
+  let iLast : Fin m := ⟨Nat.log 2 r, by omega⟩
+  have hcoeff : roundCoeff r q (rhoSched m ρ₀ η_m iLast) (Nat.log 2 r) =
+      q * (1 - rhoSched m ρ₀ η_m iLast) / rhoSched m ρ₀ η_m iLast := by
+    unfold roundCoeff
+    rw [ell_log_eq_one hr1, ell_log_succ_eq_zero r]
+    simp
+  rw [hcoeff]
+  have hρ_ge : (1 - η_m) * ρ₀ ≤ rhoSched m ρ₀ η_m iLast := by
+    unfold rhoSched
+    split_ifs with hm1 hlast
+    · nlinarith
+    · exact le_rfl
+    · exfalso; dsimp only [iLast, m] at hlast; omega
+  have hρ_pos : 0 < rhoSched m ρ₀ η_m iLast := rhoSched_pos hρ0 hη0 hη1 iLast
+  calc q * (1 - rhoSched m ρ₀ η_m iLast) / rhoSched m ρ₀ η_m iLast
+      ≤ q * 1 / rhoSched m ρ₀ η_m iLast := by gcongr; linarith
+    _ ≤ q * 1 / ((1 - η_m) * ρ₀) :=
+        div_le_div_of_nonneg_left (by positivity) (mul_pos (sub_pos.2 hη1) hρ0) hρ_ge
+    _ = (1 / (1 - η_m)) * (q / ρ₀) := by field_simp [(sub_pos.2 hη1).ne', hρ0.ne']
+
+private lemma roundCoeff_last_le_part2 {r : ℕ} {q ρ₀ η_m : ℝ}
+    (hr1 : 1 ≤ r) (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3)
+    (hη0 : 0 < η_m) (hη1 : η_m < 1) :
+    (- Real.log (1 - ρ₀)) *
+      roundCoeff r q (rhoSched (Nat.log 2 r + 1) ρ₀ η_m ⟨Nat.log 2 r, by omega⟩) (Nat.log 2 r) ≤
+      ((1 + η_m * Real.log 3) / (1 - η_m)) * q := by
+  set m := Nat.log 2 r + 1
+  let iLast : Fin m := ⟨Nat.log 2 r, by omega⟩
   have hρ_lt1 : ρ₀ < 1 := by linarith
   have hlog_pos : 0 < - Real.log (1 - ρ₀) := by
     have := Real.log_neg (sub_pos.2 hρ_lt1) (by linarith : 1 - ρ₀ < 1)
@@ -856,574 +1434,380 @@ private lemma numerical_coeff_bound {N r : ℕ} {q ρ₀ : ℝ}
     have := Real.log_le_log (by norm_num) h13
     rw [Real.log_inv] at this
     linarith
-  -- Final round bound
-  let iLast : Fin m := ⟨m - 1, by omega⟩
-  have hLast_bound : (- Real.log (1 - ρ₀)) *
-      roundCoeff r q (roundRho m ρ₀ iLast) iLast.val ≤
-      ((20 + Real.log 3) / 19 : ℝ) * q := by
-    have hℓ1 : ell r iLast.val = 1 := by
-      simpa [iLast, m] using ell_log_eq_one hr1
-    have hℓ0 : ell r (iLast.val + 1) = 0 := by
-      simpa [iLast, m] using ell_log_succ_eq_zero r
-    have hρlast : roundRho m ρ₀ iLast = (19 / 20 : ℝ) * ρ₀ := by
-      simp [roundRho, iLast, m]
-    have hcoeff : roundCoeff r q (roundRho m ρ₀ iLast) iLast.val =
-        (20 / 19 : ℝ) * ((1 - ρ₀) / ρ₀ + 1 / 20) * q := by
-      unfold roundCoeff
-      rw [hℓ1, hℓ0, hρlast]
-      simp only [Nat.zero_add, Finset.Icc_self, Finset.sum_singleton, Nat.choose_self,
-        Nat.cast_one, one_mul, pow_one]
-      field_simp [hρ0.ne']
+  have h1 : ((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) ≤ 1 := by
+    have h := neg_log_one_sub_le hρ0 hρ_lt1
+    have h1u : 0 < 1 - ρ₀ := sub_pos.2 hρ_lt1
+    calc ((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀))
+        ≤ ((1 - ρ₀) / ρ₀) * (ρ₀ / (1 - ρ₀)) :=
+          mul_le_mul_of_nonneg_left h (div_nonneg h1u.le hρ0.le)
+      _ = 1 := by field_simp [hρ0.ne', h1u.ne']
+  have hcoeff : roundCoeff r q (rhoSched m ρ₀ η_m iLast) (Nat.log 2 r) =
+      q * (1 - rhoSched m ρ₀ η_m iLast) / rhoSched m ρ₀ η_m iLast := by
+    unfold roundCoeff
+    rw [ell_log_eq_one hr1, ell_log_succ_eq_zero r]
+    simp
+  rw [hcoeff]
+  have hρ_val : rhoSched m ρ₀ η_m iLast = if m = 1 then ρ₀ else (1 - η_m) * ρ₀ := by
+    unfold rhoSched
+    split_ifs with hm1 hlast
+    · rfl
+    · rfl
+    · exfalso; dsimp only [iLast, m] at hlast; omega
+  rw [hρ_val]
+  split_ifs with hm1
+  · have hlog3_pos : 0 < Real.log 3 := Real.log_pos (by norm_num)
+    have hge1 : 1 ≤ (1 + η_m * Real.log 3) / (1 - η_m) := by
+      rw [le_div_iff₀ (sub_pos.2 hη1)]
+      nlinarith
+    calc (- Real.log (1 - ρ₀)) * (q * (1 - ρ₀) / ρ₀)
+        = (((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀))) * q := by ring
+      _ ≤ 1 * q := mul_le_mul_of_nonneg_right h1 hq.le
+      _ ≤ ((1 + η_m * Real.log 3) / (1 - η_m)) * q := mul_le_mul_of_nonneg_right hge1 hq.le
+  · have hrewrite : (- Real.log (1 - ρ₀)) * (q * (1 - (1 - η_m) * ρ₀) / ((1 - η_m) * ρ₀)) =
+        (1 / (1 - η_m)) *
+          (((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) + η_m * (- Real.log (1 - ρ₀))) * q := by
+      field_simp [(sub_pos.2 hη1).ne', hρ0.ne']
       ring
-    rw [hcoeff]
-    have h1 : ((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) ≤ 1 := by
-      have h := neg_log_one_sub_le hρ0 hρ_lt1
-      have h1u : 0 < 1 - ρ₀ := sub_pos.2 hρ_lt1
-      calc ((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀))
-          ≤ ((1 - ρ₀) / ρ₀) * (ρ₀ / (1 - ρ₀)) :=
-            mul_le_mul_of_nonneg_left h (div_nonneg h1u.le hρ0.le)
-        _ = 1 := by field_simp [hρ0.ne', h1u.ne']
-    have h2 : (- Real.log (1 - ρ₀)) * ((20 / 19 : ℝ) * ((1 - ρ₀) / ρ₀ + 1 / 20) * q) =
-        (20 / 19 : ℝ) * (((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) +
-          (1 / 20 : ℝ) * (- Real.log (1 - ρ₀))) * q := by ring
-    rw [h2]
-    have h3 : (20 / 19 : ℝ) * (((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) +
-        (1 / 20 : ℝ) * (- Real.log (1 - ρ₀))) ≤ (20 + Real.log 3) / 19 := by
-      linarith
-    exact mul_le_mul_of_nonneg_right h3 hq.le
-  -- Case m = 1 vs m ≥ 2
-  by_cases hm_eq : m = 1
-  · have hsum : ∑ i : Fin m, roundCoeff r q (roundRho m ρ₀ i) i.val =
-        roundCoeff r q (roundRho m ρ₀ iLast) iLast.val := by
-      have huniv : (Finset.univ : Finset (Fin m)) = {iLast} := by
-        ext i
-        simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
-        ext; simp only [iLast]; omega
-      rw [huniv, Finset.sum_singleton]
-    rw [hsum]
-    calc (- Real.log (1 - ρ₀)) * roundCoeff r q (roundRho m ρ₀ iLast) iLast.val
-        ≤ ((20 + Real.log 3) / 19 : ℝ) * q := hLast_bound
-      _ ≤ (6 / 5 : ℝ) * q := by
-          refine mul_le_mul_of_nonneg_right ?_ hq.le
-          linarith [log_three_lt]
-  · -- Case m ≥ 2 (hence r ≥ 2)
-    have hm2 : 2 ≤ m := by omega
-    have hlogr_pos : 1 ≤ Nat.log 2 r := by omega
-    have hr2 : 2 ≤ r := by
-      have h := Nat.pow_log_le_self 2 (by omega : r ≠ 0)
-      have h2 : 2 ^ 1 ≤ 2 ^ Nat.log 2 r := Nat.pow_le_pow_right (by decide) hlogr_pos
-      omega
-    have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have hlogN_ge : Real.log 2 ≤ Real.log (N : ℝ) :=
-      Real.log_le_log (by norm_num) (by exact_mod_cast hN)
-    have hlogN_pos : 0 < Real.log (N : ℝ) := lt_of_lt_of_le hlog2_pos hlogN_ge
-    have hlog_er_ge : 1 + Real.log 2 ≤ Real.log (Real.exp 1 * (r : ℝ)) := by
-      rw [Real.log_mul (Real.exp_pos 1).ne' (Nat.cast_pos.2 (by omega)).ne', Real.log_exp]
-      linarith [Real.log_le_log (by norm_num) (by exact_mod_cast hr2 : (2 : ℝ) ≤ (r : ℝ))]
-    have hL_low : 40000 * (Real.log (N : ℝ)) ^ 2 * (1 + Real.log 2) ≤ ρ₀ / q := by
-      calc 40000 * (Real.log (N : ℝ)) ^ 2 * (1 + Real.log 2)
-          ≤ 40000 * (Real.log (N : ℝ)) ^ 2 * Real.log (Real.exp 1 * (r : ℝ)) := by
-            gcongr
-        _ ≤ ρ₀ / q := hL
-    have hL_pos : 0 < ρ₀ / q := div_pos hρ0 hq
-    -- Bound m - 1 ≤ ln N / ln 2
-    have hm_sub_le : ((m - 1 : ℕ) : ℝ) ≤ Real.log (N : ℝ) / Real.log 2 := by
-      have hpow : (2 : ℝ) ^ (m - 1) ≤ (N : ℝ) := by
-        have h1 : 2 ^ Nat.log 2 r ≤ r := Nat.pow_log_le_self 2 (by omega)
-        have h2 : 2 ^ (m - 1) ≤ N := by simpa [m] using h1.trans hrN
-        exact_mod_cast h2
-      have hlog := Real.log_le_log (pow_pos (by norm_num) _) hpow
-      rw [Real.log_pow] at hlog
-      exact (le_div_iff₀ hlog2_pos).2 hlog
-    -- Define x := 20 * (m - 1) / (ρ₀ / q)
-    let x : ℝ := 20 * ((m - 1 : ℕ) : ℝ) / (ρ₀ / q)
-    have hx_pos : 0 < x := by
-      have hcast : (0 : ℝ) < ((m - 1 : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
-      positivity
-    have hx_lt : x < (1 / 100 : ℝ) := by
-      have h1 : x ≤ 20 * (Real.log (N : ℝ) / Real.log 2) /
-          (40000 * (Real.log (N : ℝ)) ^ 2 * (1 + Real.log 2)) := by
-        refine div_le_div₀ (by positivity) (by linarith) (by positivity) hL_low
-      have h2 : 20 * (Real.log (N : ℝ) / Real.log 2) /
-          (40000 * (Real.log (N : ℝ)) ^ 2 * (1 + Real.log 2)) =
-          1 / (2000 * Real.log 2 * Real.log (N : ℝ) * (1 + Real.log 2)) := by
-        field_simp [hlog2_pos.ne', hlogN_pos.ne']
-        ring
-      have h3 : 1 / (2000 * Real.log 2 * Real.log (N : ℝ) * (1 + Real.log 2)) ≤
-          1 / (2000 * (Real.log 2) ^ 2 * (1 + Real.log 2)) := by
-        have hden : 2000 * (Real.log 2) ^ 2 * (1 + Real.log 2) ≤
-            2000 * Real.log 2 * Real.log (N : ℝ) * (1 + Real.log 2) := by
-          nlinarith [hlog2_pos, hlogN_ge]
-        exact one_div_le_one_div_of_le (by positivity) hden
-      have h4 : (100 : ℝ) < 2000 * (Real.log 2) ^ 2 * (1 + Real.log 2) := by
-        have hlt := Real.log_two_gt_d9
-        nlinarith
-      have h5 : 1 / (2000 * (Real.log 2) ^ 2 * (1 + Real.log 2)) < 1 / 100 :=
-        one_div_lt_one_div_of_lt (by norm_num) h4
-      linarith
-    -- For every i ≠ iLast, q * (1 - roundRho i) / roundRho i ≤ x
-    have hratio_le : ∀ i : Fin m, i ≠ iLast →
-        q * (1 - roundRho m ρ₀ i) / roundRho m ρ₀ i ≤ x := by
-      intro i hi
-      have hne_val : i.val + 1 ≠ m := by
-        intro heq; apply hi; ext; simp only [iLast]; omega
-      have hρi : roundRho m ρ₀ i = ρ₀ / (20 * ((m - 1 : ℕ) : ℝ)) := by
-        simp [roundRho, hne_val]
-      have hρi_pos : 0 < roundRho m ρ₀ i := roundRho_pos hρ0 i
-      have hq_div : q / roundRho m ρ₀ i = x := by
-        rw [hρi]
-        dsimp only [x]
-        have hcast_ne : ((m - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-        field_simp [hρ0.ne', hq.ne', hcast_ne]
-      calc q * (1 - roundRho m ρ₀ i) / roundRho m ρ₀ i
-          ≤ q * 1 / roundRho m ρ₀ i := by
-            gcongr; linarith
-        _ = q / roundRho m ρ₀ i := by ring
-        _ = x := hq_div
-    -- Split earlier rounds into penultimate iPenult = m - 2 and early I_early = {i | i + 2 < m}
-    let iPenult : Fin m := ⟨m - 2, by omega⟩
-    have hiPenult_ne : iPenult ≠ iLast := by
-      intro h
-      have := congrArg Fin.val h
-      simp only [iPenult, iLast] at this
-      omega
-    have hPenult_bound : roundCoeff r q (roundRho m ρ₀ iPenult) iPenult.val ≤
-        3 * x ^ 2 + x ^ 3 := by
-      have hℓ_next : ell r (iPenult.val + 1) = 1 := by
-        have heq : iPenult.val + 1 = Nat.log 2 r := by simp [iPenult, m]; omega
-        rw [heq]; exact ell_log_eq_one hr1
-      have hℓ_prev_le : ell r iPenult.val ≤ 3 := by
-        have h := ell_le_two_mul_succ_add_one r iPenult.val
-        omega
-      have hc0 : 0 ≤ q * (1 - roundRho m ρ₀ iPenult) / roundRho m ρ₀ iPenult :=
-        div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (roundRho_lt_one hρ0 hρ_lt1 iPenult).le))
-          (roundRho_pos hρ0 iPenult).le
-      have hc_le : q * (1 - roundRho m ρ₀ iPenult) / roundRho m ρ₀ iPenult ≤ x :=
-        hratio_le iPenult hiPenult_ne
-      calc roundCoeff r q (roundRho m ρ₀ iPenult) iPenult.val
-          ≤ ∑ t ∈ Finset.Icc 2 (ell r iPenult.val), ((ell r iPenult.val).choose t : ℝ) * x ^ t := by
-            unfold roundCoeff
-            rw [hℓ_next]
-            refine Finset.sum_le_sum fun t _ => ?_
-            exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hc0 hc_le t) (Nat.cast_nonneg _)
-        _ ≤ ∑ t ∈ Finset.Icc 2 3, ((3 : ℕ).choose t : ℝ) * x ^ t := by
-            calc ∑ t ∈ Finset.Icc 2 (ell r iPenult.val), ((ell r iPenult.val).choose t : ℝ) * x ^ t
-                ≤ ∑ t ∈ Finset.Icc 2 (ell r iPenult.val), ((3 : ℕ).choose t : ℝ) * x ^ t := by
-                  refine Finset.sum_le_sum fun t _ => ?_
-                  exact mul_le_mul_of_nonneg_right
-                    (by exact_mod_cast Nat.choose_le_choose t hℓ_prev_le) (pow_nonneg hx_pos.le t)
-              _ ≤ ∑ t ∈ Finset.Icc 2 3, ((3 : ℕ).choose t : ℝ) * x ^ t := by
-                  refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right hℓ_prev_le) ?_
-                  intro t _ _
-                  exact mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx_pos.le t)
-        _ = 3 * x ^ 2 + x ^ 3 := by
-            have hIcc : Finset.Icc 2 3 = {2, 3} := by decide
-            rw [hIcc, Finset.sum_pair (by decide)]
-            norm_num
-    -- Early rounds I_early = (univ.erase iLast).erase iPenult
-    let I_early := (Finset.univ.erase iLast).erase iPenult
-    have hEarly_bound : ∑ i ∈ I_early, roundCoeff r q (roundRho m ρ₀ i) i.val ≤ 64 * x ^ 3 := by
-      have hterm : ∀ i ∈ I_early,
-          roundCoeff r q (roundRho m ρ₀ i) i.val ≤
-            2 * x * (4 * x) ^ (ell r (i.val + 1)) := by
-        intro i hi
-        have hi_ne_last : i ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi).2).1
-        have hc0 : 0 ≤ q * (1 - roundRho m ρ₀ i) / roundRho m ρ₀ i :=
-          div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (roundRho_lt_one hρ0 hρ_lt1 i).le))
-            (roundRho_pos hρ0 i).le
-        have hc_le : q * (1 - roundRho m ρ₀ i) / roundRho m ρ₀ i ≤ x :=
-          hratio_le i hi_ne_last
-        have hx1 : x ≤ 1 := by linarith
-        calc roundCoeff r q (roundRho m ρ₀ i) i.val
-            ≤ ∑ t ∈ Finset.Icc (ell r (i.val + 1) + 1) (ell r i.val),
-                ((ell r i.val).choose t : ℝ) * x ^ (ell r (i.val + 1) + 1) := by
-              unfold roundCoeff
-              refine Finset.sum_le_sum fun t ht => ?_
-              have ht_ge : ell r (i.val + 1) + 1 ≤ t := (Finset.mem_Icc.1 ht).1
-              have hpow : (q * (1 - roundRho m ρ₀ i) / roundRho m ρ₀ i) ^ t ≤
-                  x ^ (ell r (i.val + 1) + 1) :=
-                (pow_le_pow_left₀ hc0 hc_le t).trans (pow_le_pow_of_le_one hx_pos.le hx1 ht_ge)
-              exact mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)
-          _ = (∑ t ∈ Finset.Icc (ell r (i.val + 1) + 1) (ell r i.val),
-                ((ell r i.val).choose t : ℝ)) * x ^ (ell r (i.val + 1) + 1) := by
-              rw [← Finset.sum_mul]
-          _ ≤ (2 : ℝ) ^ (ell r i.val) * x ^ (ell r (i.val + 1) + 1) := by
-              refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hx_pos.le _)
-              have hsub : Finset.Icc (ell r (i.val + 1) + 1) (ell r i.val) ⊆
-                  Finset.range (ell r i.val + 1) := by
-                intro t ht
-                exact Finset.mem_range.2 (Nat.lt_succ_of_le (Finset.mem_Icc.1 ht).2)
-              have hnat : ∑ t ∈ Finset.Icc (ell r (i.val + 1) + 1) (ell r i.val),
-                  (ell r i.val).choose t ≤ 2 ^ (ell r i.val) := by
-                calc ∑ t ∈ Finset.Icc (ell r (i.val + 1) + 1) (ell r i.val),
-                      (ell r i.val).choose t
-                    ≤ ∑ t ∈ Finset.range (ell r i.val + 1), (ell r i.val).choose t :=
-                      Finset.sum_le_sum_of_subset hsub
-                  _ = 2 ^ (ell r i.val) := Nat.sum_range_choose _
-              exact_mod_cast hnat
-          _ ≤ (2 : ℝ) ^ (2 * ell r (i.val + 1) + 1) * x ^ (ell r (i.val + 1) + 1) := by
-              refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hx_pos.le _)
-              exact pow_le_pow_right₀ (by norm_num) (ell_le_two_mul_succ_add_one r i.val)
-          _ = 2 * x * (4 * x) ^ (ell r (i.val + 1)) := by
-              rw [pow_succ, pow_succ, pow_mul, mul_pow]
-              norm_num
-              ring
-      have hinj : Set.InjOn (fun i : Fin m => ell r (i.val + 1)) ↑I_early := by
-        intro i₁ hi₁ i₂ hi₂ heq
-        have hlt1 : i₁.val + 1 < Nat.log 2 r := by
-          have h1 : i₁ ≠ iPenult := (Finset.mem_erase.1 hi₁).1
-          have h2 : i₁ ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi₁).2).1
-          have hv1 : i₁.val ≠ m - 2 := fun h => h1 (Fin.ext h)
-          have hv2 : i₁.val ≠ m - 1 := fun h => h2 (Fin.ext h)
-          omega
-        have hlt2 : i₂.val + 1 < Nat.log 2 r := by
-          have h1 : i₂ ≠ iPenult := (Finset.mem_erase.1 hi₂).1
-          have h2 : i₂ ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi₂).2).1
-          have hv1 : i₂.val ≠ m - 2 := fun h => h1 (Fin.ext h)
-          have hv2 : i₂.val ≠ m - 1 := fun h => h2 (Fin.ext h)
-          omega
-        by_contra hne
-        rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-        · exact (ell_strictAnti hr1 (by omega) (by omega)).ne heq.symm
-        · exact (ell_strictAnti hr1 (by omega) (by omega)).ne heq
-      have hmaps : ∀ i ∈ I_early, ell r (i.val + 1) ∈ Finset.Ico 2 (r + 1) := by
-        intro i hi
-        have h1 : i ≠ iPenult := (Finset.mem_erase.1 hi).1
-        have h2 : i ≠ iLast := (Finset.mem_erase.1 (Finset.mem_erase.1 hi).2).1
-        have hv1 : i.val ≠ m - 2 := fun h => h1 (Fin.ext h)
-        have hv2 : i.val ≠ m - 1 := fun h => h2 (Fin.ext h)
-        refine Finset.mem_Ico.2 ⟨ell_ge_two hr1 (by omega), ?_⟩
-        exact Nat.lt_succ_of_le (Nat.div_le_self r _)
-      calc ∑ i ∈ I_early, roundCoeff r q (roundRho m ρ₀ i) i.val
-          ≤ ∑ i ∈ I_early, 2 * x * (4 * x) ^ (ell r (i.val + 1)) :=
-            Finset.sum_le_sum hterm
-        _ = 2 * x * ∑ i ∈ I_early, (4 * x) ^ (ell r (i.val + 1)) := by
-            rw [Finset.mul_sum]
-        _ = 2 * x * ∑ k ∈ I_early.image (fun i : Fin m => ell r (i.val + 1)), (4 * x) ^ k := by
-            rw [Finset.sum_image hinj]
-        _ ≤ 2 * x * ∑ k ∈ Finset.Ico 2 (r + 1), (4 * x) ^ k := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.image_subset_iff.2 hmaps)
-              (fun k _ _ => pow_nonneg (by positivity) k)
-        _ ≤ 2 * x * ((4 * x) ^ 2 / (1 - 4 * x)) := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact sum_Ico_pow_le (by positivity) (by linarith) (r + 1)
-        _ ≤ 64 * x ^ 3 := by
-            have h14x : (1 / 2 : ℝ) ≤ 1 - 4 * x := by linarith
-            have hdiv : (4 * x) ^ 2 / (1 - 4 * x) ≤ (4 * x) ^ 2 / (1 / 2 : ℝ) :=
-              div_le_div_of_nonneg_left (sq_nonneg _) (by norm_num) h14x
-            have hmul := mul_le_mul_of_nonneg_left hdiv (by positivity : (0 : ℝ) ≤ 2 * x)
-            linarith
-    -- Combine penultimate + early rounds: ∑_{i ≠ iLast} S_i ≤ 4 * x^2
-    have hEarlier_sum : ∑ i ∈ Finset.univ.erase iLast,
-        roundCoeff r q (roundRho m ρ₀ i) i.val ≤ 4 * x ^ 2 := by
-      have hmem : iPenult ∈ Finset.univ.erase iLast :=
-        Finset.mem_erase.2 ⟨hiPenult_ne, Finset.mem_univ _⟩
-      rw [← Finset.add_sum_erase _ _ hmem]
-      have h65 : 65 * x ^ 3 ≤ x ^ 2 := by
-        have h : 65 * x ≤ 1 := by linarith
-        nlinarith [sq_nonneg x]
-      linarith [hPenult_bound, hEarly_bound]
-    -- Multiply by (-Real.log (1 - ρ₀))
-    have hEarlier_bound : (- Real.log (1 - ρ₀)) *
-        ∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (roundRho m ρ₀ i) i.val ≤
-        (3 * Real.log 3 / (50 * (Real.log 2) ^ 2 * (1 + Real.log 2))) * q := by
-      have h4x2 : 4 * x ^ 2 ≤
-          (1 / (25 * (Real.log 2) ^ 2 * (1 + Real.log 2))) * (q / ρ₀) := by
-        have hsq : ((m - 1 : ℕ) : ℝ) ^ 2 ≤ (Real.log (N : ℝ)) ^ 2 / (Real.log 2) ^ 2 := by
-          rw [← div_pow]
-          exact pow_le_pow_left₀ (Nat.cast_nonneg _) hm_sub_le 2
-        have h1 : 4 * x ^ 2 = 1600 * ((m - 1 : ℕ) : ℝ) ^ 2 / (ρ₀ / q) * (q / ρ₀) := by
-          simp only [x]
-          field_simp [hρ0.ne', hq.ne']
-          ring
-        rw [h1]
-        refine mul_le_mul_of_nonneg_right ?_ (div_nonneg hq.le hρ0.le)
-        calc 1600 * ((m - 1 : ℕ) : ℝ) ^ 2 / (ρ₀ / q)
-            ≤ 1600 * ((Real.log (N : ℝ)) ^ 2 / (Real.log 2) ^ 2) /
-                (40000 * (Real.log (N : ℝ)) ^ 2 * (1 + Real.log 2)) := by
-              refine div_le_div₀ (by positivity) ?_ (by positivity) hL_low
-              exact mul_le_mul_of_nonneg_left hsq (by norm_num)
-          _ = 1 / (25 * (Real.log 2) ^ 2 * (1 + Real.log 2)) := by
-              field_simp [hlog2_pos.ne', hlogN_pos.ne']
-              ring
-      calc (- Real.log (1 - ρ₀)) *
-            ∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (roundRho m ρ₀ i) i.val
-          ≤ (- Real.log (1 - ρ₀)) * (4 * x ^ 2) :=
-            mul_le_mul_of_nonneg_left hEarlier_sum hlog_pos.le
-        _ ≤ (- Real.log (1 - ρ₀)) *
-              ((1 / (25 * (Real.log 2) ^ 2 * (1 + Real.log 2))) * (q / ρ₀)) :=
-            mul_le_mul_of_nonneg_left h4x2 hlog_pos.le
-        _ = (1 / (25 * (Real.log 2) ^ 2 * (1 + Real.log 2))) *
-              (- Real.log (1 - ρ₀) / ρ₀) * q := by ring
-        _ ≤ (1 / (25 * (Real.log 2) ^ 2 * (1 + Real.log 2))) *
-              ((3 / 2 : ℝ) * Real.log 3) * q := by
-            refine mul_le_mul_of_nonneg_right ?_ hq.le
-            exact mul_le_mul_of_nonneg_left (neg_log_one_sub_div_le hρ0 hρ1) (by positivity)
-        _ = (3 * Real.log 3 / (50 * (Real.log 2) ^ 2 * (1 + Real.log 2))) * q := by
-            have hden : 25 * (Real.log 2) ^ 2 * (1 + Real.log 2) ≠ 0 := by positivity
-            field_simp [hden]
-            ring
-    -- Final numeric combination
-    have hsplit : ∑ i : Fin m, roundCoeff r q (roundRho m ρ₀ i) i.val =
-        roundCoeff r q (roundRho m ρ₀ iLast) iLast.val +
-          ∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (roundRho m ρ₀ i) i.val :=
-      (Finset.add_sum_erase _ _ (Finset.mem_univ iLast)).symm
-    rw [hsplit, mul_add]
-    have hnum1 : (20 + Real.log 3) / 19 < (1.1109 : ℝ) := by
-      linarith [log_three_lt]
-    have hnum2 : 3 * Real.log 3 / (50 * (Real.log 2) ^ 2 * (1 + Real.log 2)) < (0.082 : ℝ) := by
-      have hden : (40.6 : ℝ) < 50 * (Real.log 2) ^ 2 * (1 + Real.log 2) := by
-        have hlt := Real.log_two_gt_d9
-        nlinarith
-      rw [div_lt_iff₀ (by positivity)]
-      linarith [log_three_lt]
-    have hcomb : ((20 + Real.log 3) / 19 +
-        3 * Real.log 3 / (50 * (Real.log 2) ^ 2 * (1 + Real.log 2))) * q ≤ (6 / 5 : ℝ) * q := by
-      refine mul_le_mul_of_nonneg_right ?_ hq.le
-      linarith
-    linarith [hLast_bound, hEarlier_bound, hcomb]
+    rw [hrewrite]
+    have hinner : ((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) + η_m * (- Real.log (1 - ρ₀)) ≤
+        1 + η_m * Real.log 3 := by
+      nlinarith
+    have hdiv : (1 / (1 - η_m)) *
+        (((1 - ρ₀) / ρ₀) * (- Real.log (1 - ρ₀)) + η_m * (- Real.log (1 - ρ₀))) ≤
+        (1 + η_m * Real.log 3) / (1 - η_m) := by
+      rw [one_div_mul_eq_div]
+      exact div_le_div_of_nonneg_right hinner (sub_pos.2 hη1).le
+    exact mul_le_mul_of_nonneg_right hdiv hq.le
 
-/-! ## 6. Main Theorem: Lemma 2.3 -/
+/-! ## 6. General Schedule Reduction and Main Theorems (Lemma 2.3(1)–(2)) -/
 
-/-- Lemma 2.3 (Elementary Uniform-Sprinkle Small-Probability Park–Pham Bound). -/
-theorem parkPham_smallProb_bound
+private lemma parkPham_weighted_sum_le
     {V : Finset α} {ℱ : Finset (Finset α)} {r : ℕ} {q ρ₀ : ℝ}
+    (hℱ : IsHypergraphOn V ℱ) (hbound : ∀ E ∈ ℱ, E.card ≤ r)
+    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1)
+    (ρ : Fin (Nat.log 2 r + 1) → ℝ)
+    (hρ_pos : ∀ j, 0 < ρ j) (hρ_lt : ∀ j, ρ j < 1)
+    (hρ_sum : ∑ j, ρ j ≤ ρ₀) :
+    minCoverWeight V ℱ q * indepProb V ℱ ρ₀ ≤
+      ∑ i : Fin (Nat.log 2 r + 1),
+        roundCoeff r q (ρ i) i.val *
+          (1 - indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)))) := by
+  let m := Nat.log 2 r + 1
+  have hm1 : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
+  have heff_full : 0 < 1 - ∏ j : Fin m, (1 - ρ j) ∧ 1 - ∏ j : Fin m, (1 - ρ j) ≤ ρ₀ := by
+    constructor
+    · have hlt1 : ∏ j : Fin m, (1 - ρ j) < 1 := by
+        let j0 : Fin m := ⟨0, by omega⟩
+        rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j0)]
+        have h1 : 1 - ρ j0 < 1 := by linarith [hρ_pos j0]
+        have h2 : ∏ j ∈ Finset.univ.erase j0, (1 - ρ j) ≤ 1 :=
+          prod_one_sub_le_one (Finset.univ.erase j0) ρ
+            (fun j _ => (hρ_pos j).le) (fun j _ => (hρ_lt j).le)
+        have h3 : 0 ≤ ∏ j ∈ Finset.univ.erase j0, (1 - ρ j) :=
+          Finset.prod_nonneg fun j _ => sub_nonneg.2 (hρ_lt j).le
+        nlinarith [hρ_lt j0]
+      linarith
+    · exact (one_sub_prod_le_sum Finset.univ ρ
+        (fun j _ => (hρ_pos j).le) (fun j _ => (hρ_lt j).le)).trans hρ_sum
+  have hPart1 : minCoverWeight V ℱ q * indepProb V ℱ ρ₀ ≤
+      ∑ i : Fin m, ∑ W ∈ prodSpace V m,
+        prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
+    have hind_eq : ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
+        prodWeight V ρ W = indepProb V ℱ (1 - ∏ j : Fin m, (1 - ρ j)) := by
+      have h := sum_prodWeight_unionAll V ρ (fun U => if U ∈ indepSets V ℱ then (1 : ℝ) else 0)
+      simp only [mul_ite, mul_one, mul_zero, ← Finset.sum_filter] at h
+      rw [h]
+      unfold indepProb
+      refine Finset.sum_congr ?_ (fun _ _ => rfl)
+      ext U
+      simp only [Finset.mem_filter, Finset.mem_powerset, mem_indepSets]
+      tauto
+    have hind_ge : indepProb V ℱ ρ₀ ≤ indepProb V ℱ (1 - ∏ j : Fin m, (1 - ρ j)) :=
+      indepProb_antitone hℱ heff_full.1 heff_full.2 hρ1
+    calc minCoverWeight V ℱ q * indepProb V ℱ ρ₀
+        ≤ minCoverWeight V ℱ q *
+            ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
+              prodWeight V ρ W := by
+          rw [hind_eq]
+          exact mul_le_mul_of_nonneg_left hind_ge (minCoverWeight_nonneg hq.le)
+      _ = ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
+            prodWeight V ρ W * minCoverWeight V ℱ q := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun W _ => mul_comm _ _
+      _ ≤ ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
+            prodWeight V ρ W *
+              ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
+          refine Finset.sum_le_sum fun W hW => ?_
+          have hindW : unionAll W ∈ indepSets V ℱ := (Finset.mem_filter.1 hW).2
+          have hcov := isCover_biUnion_roundU hbound W hindW
+          have hle : minCoverWeight V ℱ q ≤
+              ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) :=
+            (minCoverWeight_le_coverWeight hℱ hq.le hcov).trans
+              (coverWeight_biUnion_le Finset.univ _ hq.le)
+          exact mul_le_mul_of_nonneg_left hle
+            (prodWeight_nonneg V (fun j => (hρ_pos j).le) (fun j => (hρ_lt j).le) W)
+      _ ≤ ∑ W ∈ prodSpace V m,
+            prodWeight V ρ W *
+              ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
+          refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) ?_
+          intro W _ _
+          exact mul_nonneg
+            (prodWeight_nonneg V (fun j => (hρ_pos j).le) (fun j => (hρ_lt j).le) W)
+            (Finset.sum_nonneg fun i _ => coverWeight_nonneg hq.le _)
+      _ = ∑ i : Fin m, ∑ W ∈ prodSpace V m,
+            prodWeight V ρ W *
+              coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
+          simp_rw [Finset.mul_sum]
+          exact Finset.sum_comm
+  have hPart2 : ∀ i : Fin m,
+      ∑ W ∈ prodSpace V m,
+        prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) ≤
+      roundCoeff r q (ρ i) i.val *
+        (1 - indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)))) := by
+    intro i
+    let ρ_pre : Fin (i.val + 1) → ℝ := fun j => ρ (Fin.castLE i.isLt j)
+    have hρ_last : ρ_pre (Fin.last i.val) = ρ i := rfl
+    calc ∑ W ∈ prodSpace V m,
+          prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W))
+        = ∑ W' ∈ prodSpace V (i.val + 1),
+            prodWeight V ρ_pre W' * coverWeight q (roundU ℱ r i.val W') :=
+          sum_prodWeight_prefix V i.isLt ρ (fun W' => coverWeight q (roundU ℱ r i.val W'))
+      _ = ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
+            ∑ X ∈ V.powerset, bernProb V (ρ i) X *
+              coverWeight q (roundU_step (ell r (i.val + 1)) (stateH ℱ r i.val W₀) X) := by
+          have h := sum_prodWeight_split_succ V ρ_pre
+            (fun W₀ X => coverWeight q (roundU_step (ell r (i.val + 1)) (stateH ℱ r i.val W₀) X))
+          rw [hρ_last] at h
+          exact h
+      _ ≤ ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
+            (roundCoeff r q (ρ i) i.val *
+              ∑ Z ∈ V.powerset.filter (fun Z => Z ∉ indepSets V (stateH ℱ r i.val W₀)),
+                bernProb V (ρ i) Z) := by
+          refine Finset.sum_le_sum fun W₀ _ => ?_
+          refine mul_le_mul_of_nonneg_left ?_
+            (prodWeight_nonneg V (fun j => (hρ_pos _).le) (fun j => (hρ_lt _).le) W₀)
+          exact switching_step_bound
+            (stateH_subset_V hℱ i.val W₀)
+            (stateH_card_le hbound i.val W₀)
+            hq (hρ_pos i) (hρ_lt i)
+      _ ≤ ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
+            (roundCoeff r q (ρ i) i.val *
+              ∑ Z ∈ V.powerset.filter (fun Z => unionAll W₀ ∪ Z ∉ indepSets V ℱ),
+                bernProb V (ρ i) Z) := by
+          refine Finset.sum_le_sum fun W₀ _ => ?_
+          refine mul_le_mul_of_nonneg_left ?_
+            (prodWeight_nonneg V (fun j => (hρ_pos _).le) (fun j => (hρ_lt _).le) W₀)
+          have hrc0 : 0 ≤ roundCoeff r q (ρ i) i.val := by
+            unfold roundCoeff
+            exact Finset.sum_nonneg fun t _ =>
+              mul_nonneg (Nat.cast_nonneg _)
+                (pow_nonneg (div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (hρ_lt i).le))
+                  (hρ_pos i).le) t)
+          refine mul_le_mul_of_nonneg_left ?_ hrc0
+          refine Finset.sum_le_sum_of_subset_of_nonneg ?_
+            (fun Z _ _ => bernProb_nonneg V (hρ_pos i).le (hρ_lt i).le Z)
+          intro Z hZ
+          rcases Finset.mem_filter.1 hZ with ⟨hZV, hnotH⟩
+          refine Finset.mem_filter.2 ⟨hZV, fun hindF => ?_⟩
+          apply hnotH
+          refine mem_indepSets.2 ⟨Finset.mem_powerset.1 hZV, fun H hH hHZ => ?_⟩
+          rcases stateH_witness ℱ r i.val W₀ H hH with ⟨E, hE, hEsub⟩
+          exact (mem_indepSets.1 hindF).2 E hE
+            (hEsub.trans (Finset.union_subset (hHZ.trans Finset.subset_union_right)
+              Finset.subset_union_left))
+      _ = roundCoeff r q (ρ i) i.val *
+            ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
+              prodWeight V ρ_pre W' := by
+          have hsum_eq : ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
+              ∑ Z ∈ V.powerset.filter (fun Z => unionAll W₀ ∪ Z ∉ indepSets V ℱ),
+                bernProb V (ρ i) Z =
+              ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
+                prodWeight V ρ_pre W' := by
+            have h := sum_prodWeight_split_succ V ρ_pre
+              (fun W₀ Z => if unionAll W₀ ∪ Z ∉ indepSets V ℱ then (1 : ℝ) else 0)
+            rw [hρ_last] at h
+            have hlhs : ∑ W' ∈ prodSpace V (i.val + 1),
+                prodWeight V ρ_pre W' *
+                  (if unionAll (Fin.init W') ∪ W' (Fin.last i.val) ∉ indepSets V ℱ then 1 else 0) =
+                ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
+                  prodWeight V ρ_pre W' := by
+              rw [Finset.sum_filter]
+              refine Finset.sum_congr rfl fun W' _ => ?_
+              have hu : unionAll W' = unionAll (Fin.init W') ∪ W' (Fin.last i.val) := by
+                conv_lhs => rw [← Fin.snoc_init_self W']
+                exact unionAll_snoc (Fin.init W') (W' (Fin.last i.val))
+              rw [hu]
+              split_ifs <;> ring
+            rw [← hlhs, h]
+            refine Finset.sum_congr rfl fun W₀ _ => ?_
+            congr 1
+            rw [Finset.sum_filter]
+            refine Finset.sum_congr rfl fun Z _ => by split_ifs <;> ring
+          rw [← hsum_eq, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun W₀ _ => by ring
+      _ = roundCoeff r q (ρ i) i.val *
+            (1 - indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ_pre j))) := by
+          congr 1
+          have hcompl :
+              ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
+                prodWeight V ρ_pre W' +
+              ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∈ indepSets V ℱ),
+                prodWeight V ρ_pre W' = 1 := by
+            have h := Finset.sum_filter_add_sum_filter_not (prodSpace V (i.val + 1))
+              (fun W' => unionAll W' ∈ indepSets V ℱ) (prodWeight V ρ_pre)
+            rw [sum_prodWeight] at h
+            linarith
+          have hind_pre :
+              ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∈ indepSets V ℱ),
+                prodWeight V ρ_pre W' =
+              indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ_pre j)) := by
+            have h := sum_prodWeight_unionAll V ρ_pre
+              (fun U => if U ∈ indepSets V ℱ then (1 : ℝ) else 0)
+            simp only [mul_ite, mul_one, mul_zero, ← Finset.sum_filter] at h
+            rw [h]
+            unfold indepProb
+            refine Finset.sum_congr ?_ (fun _ _ => rfl)
+            ext U
+            simp only [Finset.mem_filter, Finset.mem_powerset, mem_indepSets]
+            tauto
+          linarith
+  exact hPart1.trans (Finset.sum_le_sum fun i _ => hPart2 i)
+
+private lemma prefix_eff_pos {m : ℕ} {ρ : Fin m → ℝ}
+    (hρ_pos : ∀ j, 0 < ρ j) (hρ_lt : ∀ j, ρ j < 1) (i : Fin m) :
+    0 < 1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)) := by
+  have hlt1 : ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)) < 1 := by
+    let j0 : Fin (i.val + 1) := ⟨0, Nat.succ_pos _⟩
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j0)]
+    have h1 : 1 - ρ (Fin.castLE i.isLt j0) < 1 := by linarith [hρ_pos (Fin.castLE i.isLt j0)]
+    have h2 : ∏ j ∈ Finset.univ.erase j0, (1 - ρ (Fin.castLE i.isLt j)) ≤ 1 :=
+      prod_one_sub_le_one (Finset.univ.erase j0) (fun j => ρ (Fin.castLE i.isLt j))
+        (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)
+    have h3 : 0 ≤ ∏ j ∈ Finset.univ.erase j0, (1 - ρ (Fin.castLE i.isLt j)) :=
+      Finset.prod_nonneg fun j _ => sub_nonneg.2 (hρ_lt (Fin.castLE i.isLt j)).le
+    nlinarith [hρ_lt (Fin.castLE i.isLt j0)]
+  linarith
+
+private lemma roundCoeff_nonneg {r k : ℕ} {q ρ : ℝ}
+    (hq : 0 < q) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    0 ≤ roundCoeff r q ρ k := by
+  unfold roundCoeff
+  exact Finset.sum_nonneg fun t _ =>
+    mul_nonneg (Nat.cast_nonneg _)
+      (pow_nonneg (div_nonneg (mul_nonneg hq.le (sub_nonneg.2 hρ1.le)) hρ0.le) t)
+
+private lemma one_sub_indepProb_le_mul_negLogIndep
+    {V : Finset α} {ℱ : Finset (Finset α)} {u ρ₀ η : ℝ}
     (hℱ : IsHypergraphOn V ℱ)
-    (hN : 2 ≤ V.card) (hr1 : 1 ≤ r) (hrN : r ≤ V.card)
-    (hbound : ∀ E ∈ ℱ, E.card ≤ r)
-    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3)
-    (hL : 40000 * (Real.log (V.card : ℝ)) ^ 2 * Real.log (Real.exp 1 * (r : ℝ)) ≤ ρ₀ / q) :
+    (hu0 : 0 < u) (hu_le : u ≤ η * ρ₀)
+    (hη0 : 0 < η) (hη1 : η < 1) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1) :
+    1 - indepProb V ℱ u ≤ η * negLogIndep V ℱ ρ₀ := by
+  have hηρ_pos : 0 < η * ρ₀ := mul_pos hη0 hρ0
+  have hηρ_le : η * ρ₀ ≤ ρ₀ := by nlinarith
+  have hηρ_lt1 : η * ρ₀ < 1 := lt_of_le_of_lt hηρ_le hρ1
+  have hu_lt1 : u < 1 := lt_of_le_of_lt hu_le hηρ_lt1
+  have hind_u_pos : 0 < indepProb V ℱ u := indepProb_pos hℱ hu0 hu_lt1
+  have h1 : 1 - indepProb V ℱ u ≤ negLogIndep V ℱ u := by
+    have hexp : indepProb V ℱ u = Real.exp (- negLogIndep V ℱ u) := by
+      unfold negLogIndep
+      rw [neg_neg, Real.exp_log hind_u_pos]
+    rw [hexp]
+    linarith [Real.add_one_le_exp (- negLogIndep V ℱ u)]
+  have h2 : negLogIndep V ℱ u ≤ negLogIndep V ℱ (η * ρ₀) := by
+    unfold negLogIndep
+    have hanti := indepProb_antitone hℱ hu0 hu_le hηρ_lt1
+    have hind_ηρ_pos : 0 < indepProb V ℱ (η * ρ₀) := indepProb_pos hℱ hηρ_pos hηρ_lt1
+    linarith [Real.log_le_log hind_ηρ_pos hanti]
+  have h3 : negLogIndep V ℱ (η * ρ₀) ≤ η * negLogIndep V ℱ ρ₀ := by
+    have hmono := monotoneOn_negLogIndep_div_neg_log hℱ ⟨hηρ_pos, hηρ_lt1⟩ ⟨hρ0, hρ1⟩ hηρ_le
+    have hlog_ηρ : 0 < - Real.log (1 - η * ρ₀) := by
+      linarith [Real.log_neg (sub_pos.2 hηρ_lt1) (by linarith : 1 - η * ρ₀ < 1)]
+    have hlog_ρ : 0 < - Real.log (1 - ρ₀) := by
+      linarith [Real.log_neg (sub_pos.2 hρ1) (by linarith : 1 - ρ₀ < 1)]
+    have hdiv : negLogIndep V ℱ (η * ρ₀) ≤
+        (- Real.log (1 - η * ρ₀)) * (negLogIndep V ℱ ρ₀ / (- Real.log (1 - ρ₀))) := by
+      exact (div_le_iff₀ hlog_ηρ).1 hmono |>.trans_eq (mul_comm _ _)
+    have hM0 : 0 ≤ negLogIndep V ℱ ρ₀ := negLogIndep_nonneg hℱ hρ0 hρ1
+    have hlog_mul := neg_log_one_sub_mul_le hη0 hη1 hρ0 hρ1
+    calc negLogIndep V ℱ (η * ρ₀)
+        ≤ (- Real.log (1 - η * ρ₀)) * (negLogIndep V ℱ ρ₀ / (- Real.log (1 - ρ₀))) := hdiv
+      _ ≤ (η * (- Real.log (1 - ρ₀))) * (negLogIndep V ℱ ρ₀ / (- Real.log (1 - ρ₀))) :=
+          mul_le_mul_of_nonneg_right hlog_mul (div_nonneg hM0 hlog_ρ.le)
+      _ = η * negLogIndep V ℱ ρ₀ := by
+          have hlog_ne : Real.log (1 - ρ₀) ≠ 0 := by linarith
+          field_simp [hlog_ne]
+  linarith
+
+/-- Lemma 2.3(1) (Unified 1-formula floor-free single-log sprinkle bound):
+for any $r \ge 1$, $q > 0$, $\rho_0, \eta_m \in (0, 1)$ with
+$L := \rho_0 / q \ge \frac{150}{\eta_m}\ln(e r)$,
+$$\tau_q(\mathcal{F}) \le \Bigl(\frac{1}{1 - \eta_m} + \frac{65}{\eta_m^2 L}\Bigr)
+  \frac{q}{\rho_0}\bigl(e^{M_{\rho_0}(\mathcal{F})} - 1\bigr).$$ -/
+theorem parkPham_sprinkle_bound_part1
+    {V : Finset α} {ℱ : Finset (Finset α)} {r : ℕ} {q ρ₀ η_m : ℝ}
+    (hℱ : IsHypergraphOn V ℱ) (hr1 : 1 ≤ r) (hbound : ∀ E ∈ ℱ, E.card ≤ r)
+    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ < 1)
+    (hη0 : 0 < η_m) (hη1 : η_m < 1)
+    (hL : (150 / η_m) * Real.log (Real.exp 1 * (r : ℝ)) ≤ ρ₀ / q) :
     minCoverWeight V ℱ q ≤
-      (6 / 5 : ℝ) * (q / (- Real.log (1 - ρ₀))) *
+      (1 / (1 - η_m) + 65 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) *
         (Real.exp (negLogIndep V ℱ ρ₀) - 1) := by
   by_cases hℱ0 : ℱ = ∅
   · subst hℱ0
     simp [minCoverWeight_empty V hq.le, negLogIndep_empty]
   · set m := Nat.log 2 r + 1
     have hm1 : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
-    have hρ_lt1 : ρ₀ < 1 := by linarith
-    let ρ : Fin m → ℝ := roundRho m ρ₀
-    have hρ_pos : ∀ j : Fin m, 0 < ρ j := fun j => roundRho_pos hρ0 j
-    have hρ_lt : ∀ j : Fin m, ρ j < 1 := fun j => roundRho_lt_one hρ0 hρ_lt1 j
-    have hρ_sum : ∑ j : Fin m, ρ j ≤ ρ₀ := sum_roundRho_le hm1 hρ0
-    have hlog_pos : 0 < - Real.log (1 - ρ₀) := by
-      have := Real.log_neg (sub_pos.2 hρ_lt1) (by linarith : 1 - ρ₀ < 1)
-      linarith
-    -- Effective union density for any prefix length k ≤ m is in (0, ρ₀]
-    have heff_bounds : ∀ (k : ℕ) (hk : k ≤ m) (hk1 : 1 ≤ k),
-        0 < 1 - ∏ j : Fin k, (1 - ρ (Fin.castLE hk j)) ∧
-        1 - ∏ j : Fin k, (1 - ρ (Fin.castLE hk j)) ≤ ρ₀ := by
-      intro k hk hk1
-      constructor
-      · have hlt1 : ∏ j : Fin k, (1 - ρ (Fin.castLE hk j)) < 1 := by
-          let j0 : Fin k := ⟨0, by omega⟩
-          rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j0)]
-          have h1 : 1 - ρ (Fin.castLE hk j0) < 1 := by linarith [hρ_pos (Fin.castLE hk j0)]
-          have h2 : ∏ j ∈ Finset.univ.erase j0, (1 - ρ (Fin.castLE hk j)) ≤ 1 :=
-            prod_one_sub_le_one (Finset.univ.erase j0) (fun j => ρ (Fin.castLE hk j))
-              (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)
-          have h3 : 0 ≤ ∏ j ∈ Finset.univ.erase j0, (1 - ρ (Fin.castLE hk j)) :=
-            Finset.prod_nonneg fun j _ => sub_nonneg.2 (hρ_lt (Fin.castLE hk j)).le
-          nlinarith [hρ_lt (Fin.castLE hk j0)]
-        linarith
-      · calc 1 - ∏ j : Fin k, (1 - ρ (Fin.castLE hk j))
-            ≤ ∑ j : Fin k, ρ (Fin.castLE hk j) :=
-              one_sub_prod_le_sum Finset.univ _
-                (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)
-          _ ≤ ∑ j : Fin m, ρ j := by
-              have hinj : Function.Injective (Fin.castLE hk) := Fin.castLE_injective hk
-              rw [← Finset.sum_image (f := ρ) (fun a _ b _ h => hinj h)]
-              exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
-                (fun j _ _ => (hρ_pos j).le)
-          _ ≤ ρ₀ := hρ_sum
-    -- Part 1: Cover validity gives τ_q(ℱ) * indepProb V ℱ ρ₀ ≤ ∑_i E[w_q(𝒰_i)]
-    have hPart1 : minCoverWeight V ℱ q * indepProb V ℱ ρ₀ ≤
-        ∑ i : Fin m, ∑ W ∈ prodSpace V m,
-          prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
-      have hind_eq : ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
-          prodWeight V ρ W = indepProb V ℱ (1 - ∏ j : Fin m, (1 - ρ j)) := by
-        have h := sum_prodWeight_unionAll V ρ (fun U => if U ∈ indepSets V ℱ then (1 : ℝ) else 0)
-        simp only [mul_ite, mul_one, mul_zero, ← Finset.sum_filter] at h
-        rw [h]
-        unfold indepProb
-        refine Finset.sum_congr ?_ (fun _ _ => rfl)
-        ext U
-        simp only [Finset.mem_filter, Finset.mem_powerset, mem_indepSets]
-        tauto
-      have hind_ge : indepProb V ℱ ρ₀ ≤ indepProb V ℱ (1 - ∏ j : Fin m, (1 - ρ j)) := by
-        have hb := heff_bounds m le_rfl hm1
-        simp only [Fin.castLE_refl] at hb
-        exact indepProb_antitone hℱ hb.1 hb.2 hρ_lt1
-      calc minCoverWeight V ℱ q * indepProb V ℱ ρ₀
-          ≤ minCoverWeight V ℱ q *
-              ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
-                prodWeight V ρ W := by
-            rw [hind_eq]
-            exact mul_le_mul_of_nonneg_left hind_ge (minCoverWeight_nonneg hq.le)
-        _ = ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
-              prodWeight V ρ W * minCoverWeight V ℱ q := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun W _ => mul_comm _ _
-        _ ≤ ∑ W ∈ (prodSpace V m).filter (fun W => unionAll W ∈ indepSets V ℱ),
-              prodWeight V ρ W *
-                ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
-            refine Finset.sum_le_sum fun W hW => ?_
-            have hindW : unionAll W ∈ indepSets V ℱ := (Finset.mem_filter.1 hW).2
-            have hcov := isCover_biUnion_roundU hbound W hindW
-            have hle : minCoverWeight V ℱ q ≤
-                ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) :=
-              (minCoverWeight_le_coverWeight hℱ hq.le hcov).trans
-                (coverWeight_biUnion_le Finset.univ _ hq.le)
-            exact mul_le_mul_of_nonneg_left hle
-              (prodWeight_nonneg V (fun j => (hρ_pos j).le) (fun j => (hρ_lt j).le) W)
-        _ ≤ ∑ W ∈ prodSpace V m,
-              prodWeight V ρ W *
-                ∑ i : Fin m, coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
-            refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) ?_
-            intro W _ _
-            exact mul_nonneg
-              (prodWeight_nonneg V (fun j => (hρ_pos j).le) (fun j => (hρ_lt j).le) W)
-              (Finset.sum_nonneg fun i _ => coverWeight_nonneg hq.le _)
-        _ = ∑ i : Fin m, ∑ W ∈ prodSpace V m,
-              prodWeight V ρ W *
-                coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := by
-            simp_rw [Finset.mul_sum]
-            exact Finset.sum_comm
-    -- Part 2: Per-round switching bound
-    have hPart2 : ∀ i : Fin m,
-        ∑ W ∈ prodSpace V m,
-          prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) ≤
-        roundCoeff r q (ρ i) i.val * (1 - indepProb V ℱ ρ₀) := by
-      intro i
-      let ρ_pre : Fin (i.val + 1) → ℝ := fun j => ρ (Fin.castLE i.isLt j)
-      have hρ_last : ρ_pre (Fin.last i.val) = ρ i := rfl
-      calc ∑ W ∈ prodSpace V m,
-            prodWeight V ρ W * coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W))
-          = ∑ W' ∈ prodSpace V (i.val + 1),
-              prodWeight V ρ_pre W' * coverWeight q (roundU ℱ r i.val W') :=
-            sum_prodWeight_prefix V i.isLt ρ (fun W' => coverWeight q (roundU ℱ r i.val W'))
-        _ = ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
-              ∑ X ∈ V.powerset, bernProb V (ρ i) X *
-                coverWeight q (roundU_step (ell r (i.val + 1)) (stateH ℱ r i.val W₀) X) := by
-            have h := sum_prodWeight_split_succ V ρ_pre
-              (fun W₀ X => coverWeight q (roundU_step (ell r (i.val + 1)) (stateH ℱ r i.val W₀) X))
-            rw [hρ_last] at h
-            exact h
-        _ ≤ ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
-              (roundCoeff r q (ρ i) i.val *
-                ∑ Z ∈ V.powerset.filter (fun Z => Z ∉ indepSets V (stateH ℱ r i.val W₀)),
-                  bernProb V (ρ i) Z) := by
-            refine Finset.sum_le_sum fun W₀ _ => ?_
-            refine mul_le_mul_of_nonneg_left ?_
-              (prodWeight_nonneg V (fun j => (hρ_pos _).le) (fun j => (hρ_lt _).le) W₀)
-            exact switching_step_bound
-              (stateH_subset_V hℱ i.val W₀)
-              (stateH_card_le hbound i.val W₀)
-              hq (hρ_pos i) (hρ_lt i)
-        _ ≤ ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
-              (roundCoeff r q (ρ i) i.val *
-                ∑ Z ∈ V.powerset.filter (fun Z => unionAll W₀ ∪ Z ∉ indepSets V ℱ),
-                  bernProb V (ρ i) Z) := by
-            refine Finset.sum_le_sum fun W₀ _ => ?_
-            refine mul_le_mul_of_nonneg_left ?_
-              (prodWeight_nonneg V (fun j => (hρ_pos _).le) (fun j => (hρ_lt _).le) W₀)
-            have hrc0 : 0 ≤ roundCoeff r q (ρ i) i.val := by
-              unfold roundCoeff
-              exact Finset.sum_nonneg fun t _ =>
-                mul_nonneg (Nat.cast_nonneg _)
-                  (pow_nonneg (div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (hρ_lt i).le))
-                    (hρ_pos i).le) t)
-            refine mul_le_mul_of_nonneg_left ?_ hrc0
-            refine Finset.sum_le_sum_of_subset_of_nonneg ?_
-              (fun Z _ _ => bernProb_nonneg V (hρ_pos i).le (hρ_lt i).le Z)
-            intro Z hZ
-            rcases Finset.mem_filter.1 hZ with ⟨hZV, hnotH⟩
-            refine Finset.mem_filter.2 ⟨hZV, fun hindF => ?_⟩
-            apply hnotH
-            refine mem_indepSets.2 ⟨Finset.mem_powerset.1 hZV, fun H hH hHZ => ?_⟩
-            rcases stateH_witness ℱ r i.val W₀ H hH with ⟨E, hE, hEsub⟩
-            exact (mem_indepSets.1 hindF).2 E hE
-              (hEsub.trans (Finset.union_subset (hHZ.trans Finset.subset_union_right)
-                Finset.subset_union_left))
-        _ = roundCoeff r q (ρ i) i.val *
-              ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
-                prodWeight V ρ_pre W' := by
-            have hsum_eq : ∑ W₀ ∈ prodSpace V i.val, prodWeight V (Fin.init ρ_pre) W₀ *
-                ∑ Z ∈ V.powerset.filter (fun Z => unionAll W₀ ∪ Z ∉ indepSets V ℱ),
-                  bernProb V (ρ i) Z =
-                ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
-                  prodWeight V ρ_pre W' := by
-              have h := sum_prodWeight_split_succ V ρ_pre
-                (fun W₀ Z => if unionAll W₀ ∪ Z ∉ indepSets V ℱ then (1 : ℝ) else 0)
-              rw [hρ_last] at h
-              have hlhs : ∑ W' ∈ prodSpace V (i.val + 1),
-                  prodWeight V ρ_pre W' *
-                    (if unionAll (Fin.init W') ∪ W' (Fin.last i.val) ∉ indepSets V ℱ then 1 else 0) =
-                  ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
-                    prodWeight V ρ_pre W' := by
-                rw [Finset.sum_filter]
-                refine Finset.sum_congr rfl fun W' _ => ?_
-                have hu : unionAll W' = unionAll (Fin.init W') ∪ W' (Fin.last i.val) := by
-                  conv_lhs => rw [← Fin.snoc_init_self W']
-                  exact unionAll_snoc (Fin.init W') (W' (Fin.last i.val))
-                rw [hu]
-                split_ifs <;> ring
-              rw [← hlhs, h]
-              refine Finset.sum_congr rfl fun W₀ _ => ?_
-              congr 1
-              rw [Finset.sum_filter]
-              refine Finset.sum_congr rfl fun Z _ => by split_ifs <;> ring
-            rw [← hsum_eq, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun W₀ _ => by ring
-        _ = roundCoeff r q (ρ i) i.val *
-              (1 - indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ_pre j))) := by
-            congr 1
-            have hcompl :
-                ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∉ indepSets V ℱ),
-                  prodWeight V ρ_pre W' +
-                ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∈ indepSets V ℱ),
-                  prodWeight V ρ_pre W' = 1 := by
-              have h := Finset.sum_filter_add_sum_filter_not (prodSpace V (i.val + 1))
-                (fun W' => unionAll W' ∈ indepSets V ℱ) (prodWeight V ρ_pre)
-              rw [sum_prodWeight] at h
-              linarith
-            have hind_pre :
-                ∑ W' ∈ (prodSpace V (i.val + 1)).filter (fun W' => unionAll W' ∈ indepSets V ℱ),
-                  prodWeight V ρ_pre W' =
-                indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ_pre j)) := by
-              have h := sum_prodWeight_unionAll V ρ_pre
-                (fun U => if U ∈ indepSets V ℱ then (1 : ℝ) else 0)
-              simp only [mul_ite, mul_one, mul_zero, ← Finset.sum_filter] at h
-              rw [h]
-              unfold indepProb
-              refine Finset.sum_congr ?_ (fun _ _ => rfl)
-              ext U
-              simp only [Finset.mem_filter, Finset.mem_powerset, mem_indepSets]
-              tauto
-            linarith
-        _ ≤ roundCoeff r q (ρ i) i.val * (1 - indepProb V ℱ ρ₀) := by
-            have hrc0 : 0 ≤ roundCoeff r q (ρ i) i.val := by
-              unfold roundCoeff
-              exact Finset.sum_nonneg fun t _ =>
-                mul_nonneg (Nat.cast_nonneg _)
-                  (pow_nonneg (div_nonneg (mul_nonneg hq.le (sub_nonneg.2 (hρ_lt i).le))
-                    (hρ_pos i).le) t)
-            have hb := heff_bounds (i.val + 1) i.isLt (Nat.succ_le_succ (Nat.zero_le _))
-            have hanti := indepProb_antitone hℱ hb.1 hb.2 hρ_lt1
-            exact mul_le_mul_of_nonneg_left (by linarith) hrc0
-    -- Combine Parts 1, 2, 3
+    let ρ : Fin m → ℝ := rhoSched m ρ₀ η_m
+    have hρ_pos : ∀ j, 0 < ρ j := fun j => rhoSched_pos hρ0 hη0 hη1 j
+    have hρ_lt : ∀ j, ρ j < 1 := fun j => rhoSched_lt_one hρ0 hρ1 hη0 hη1 j
+    have hρ_sum : ∑ j, ρ j ≤ ρ₀ := sum_rhoSched_le hm1 hρ0 hη0
+    have hweighted := parkPham_weighted_sum_le hℱ hbound hq hρ0 hρ1 ρ hρ_pos hρ_lt hρ_sum
     have hCombined : minCoverWeight V ℱ q * indepProb V ℱ ρ₀ ≤
         (∑ i : Fin m, roundCoeff r q (ρ i) i.val) * (1 - indepProb V ℱ ρ₀) := by
       calc minCoverWeight V ℱ q * indepProb V ℱ ρ₀
-          ≤ ∑ i : Fin m, ∑ W ∈ prodSpace V m,
-              prodWeight V ρ W *
-                coverWeight q (roundU ℱ r i.val (prefixFun (i.val + 1) i.isLt W)) := hPart1
-        _ ≤ ∑ i : Fin m, roundCoeff r q (ρ i) i.val * (1 - indepProb V ℱ ρ₀) :=
-            Finset.sum_le_sum fun i _ => hPart2 i
+          ≤ ∑ i : Fin m, roundCoeff r q (ρ i) i.val *
+              (1 - indepProb V ℱ (1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)))) :=
+            hweighted
+        _ ≤ ∑ i : Fin m, roundCoeff r q (ρ i) i.val * (1 - indepProb V ℱ ρ₀) := by
+            refine Finset.sum_le_sum fun i _ => ?_
+            have heff0 := prefix_eff_pos hρ_pos hρ_lt i
+            have heff_le : 1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)) ≤ ρ₀ := by
+              calc 1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j))
+                  ≤ ∑ j : Fin (i.val + 1), ρ (Fin.castLE i.isLt j) :=
+                    one_sub_prod_le_sum Finset.univ _
+                      (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)
+                _ ≤ ∑ j : Fin m, ρ j := by
+                    have hinj := Fin.castLE_injective i.isLt
+                    rw [← Finset.sum_image (f := ρ) (fun a _ b _ h => hinj h)]
+                    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+                      (fun j _ _ => (hρ_pos j).le)
+                _ ≤ ρ₀ := hρ_sum
+            have hanti := indepProb_antitone hℱ heff0 heff_le hρ1
+            exact mul_le_mul_of_nonneg_left (by linarith) (roundCoeff_nonneg hq (hρ_pos i) (hρ_lt i))
         _ = (∑ i : Fin m, roundCoeff r q (ρ i) i.val) * (1 - indepProb V ℱ ρ₀) := by
             rw [← Finset.sum_mul]
-    have hind_pos : 0 < indepProb V ℱ ρ₀ := indepProb_pos hℱ hρ0 hρ_lt1
+    let iLast : Fin m := ⟨Nat.log 2 r, by omega⟩
+    have hS_bound : ∑ i : Fin m, roundCoeff r q (ρ i) i.val ≤
+        (1 / (1 - η_m) + 65 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) := by
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ iLast)]
+      have hLast := roundCoeff_last_le_part1 hr1 hq hρ0 hη0 hη1
+      by_cases hm_eq : m = 1
+      · have herase : Finset.univ.erase iLast = ∅ := by
+          ext i
+          simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.notMem_empty, iff_false,
+            not_not]
+          ext; simp only [iLast, m]; omega
+        rw [herase, Finset.sum_empty, add_zero]
+        have hnonneg : 0 ≤ (65 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) := by positivity
+        linarith
+      · have hm2 : 2 ≤ m := by omega
+        have hEarlier := sum_roundCoeff_earlier_le hr1 hm2 hq hρ0 hρ1 hη0 hη1 hL
+        have h65 : (64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) ≤
+            (65 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) := by
+          refine mul_le_mul_of_nonneg_right ?_ (div_nonneg hq.le hρ0.le)
+          exact div_le_div_of_nonneg_right (by norm_num) (by positivity)
+        linarith
+    have hind_pos : 0 < indepProb V ℱ ρ₀ := indepProb_pos hℱ hρ0 hρ1
     have hexp_eq : (1 - indepProb V ℱ ρ₀) / indepProb V ℱ ρ₀ =
         Real.exp (negLogIndep V ℱ ρ₀) - 1 := by
       have hexp : Real.exp (negLogIndep V ℱ ρ₀) = (indepProb V ℱ ρ₀)⁻¹ := by
@@ -1431,25 +1815,178 @@ theorem parkPham_smallProb_bound
         rw [Real.exp_neg, Real.exp_log hind_pos]
       rw [hexp]
       field_simp [hind_pos.ne']
-    have hS_bound : ∑ i : Fin m, roundCoeff r q (ρ i) i.val ≤
-        (6 / 5 : ℝ) * (q / (- Real.log (1 - ρ₀))) := by
-      have hnum := numerical_coeff_bound hN hr1 hrN hq hρ0 hρ1 hL
-      rw [mul_div_assoc', le_div_iff₀ hlog_pos]
-      linarith
     have hnonneg : 0 ≤ Real.exp (negLogIndep V ℱ ρ₀) - 1 := by
-      have hM := negLogIndep_nonneg hℱ hρ0 hρ_lt1
-      linarith [Real.one_le_exp hM]
+      linarith [Real.one_le_exp (negLogIndep_nonneg hℱ hρ0 hρ1)]
     calc minCoverWeight V ℱ q
         ≤ (∑ i : Fin m, roundCoeff r q (ρ i) i.val) *
             ((1 - indepProb V ℱ ρ₀) / indepProb V ℱ ρ₀) := by
           rw [mul_div_assoc', le_div_iff₀ hind_pos]
           exact hCombined
       _ = (∑ i : Fin m, roundCoeff r q (ρ i) i.val) *
-            (Real.exp (negLogIndep V ℱ ρ₀) - 1) := by
-          rw [hexp_eq]
-      _ ≤ (6 / 5 : ℝ) * (q / (- Real.log (1 - ρ₀))) *
+            (Real.exp (negLogIndep V ℱ ρ₀) - 1) := by rw [hexp_eq]
+      _ ≤ (1 / (1 - η_m) + 65 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) *
             (Real.exp (negLogIndep V ℱ ρ₀) - 1) :=
           mul_le_mul_of_nonneg_right hS_bound hnonneg
+
+/-- Lemma 2.3(2) (Small-probability single-log sprinkle bound for $\rho_0 \in (0, 2/3]$
+and $M_{\rho_0}(\mathcal{F}) \le \delta_M$):
+$$\tau_q(\mathcal{F}) \le \Bigl[\frac{1 + \eta_m \ln 3}{1 - \eta_m}\cdot\frac{e^{\delta_M} - 1}{\delta_M}
+  + \frac{110 e^{\delta_M}}{\eta_m L}\Bigr]\frac{q}{-\ln(1 - \rho_0)}\,M_{\rho_0}(\mathcal{F}).$$ -/
+theorem parkPham_sprinkle_bound_part2
+    {V : Finset α} {ℱ : Finset (Finset α)} {r : ℕ} {q ρ₀ η_m δ_M : ℝ}
+    (hℱ : IsHypergraphOn V ℱ) (hr1 : 1 ≤ r) (hbound : ∀ E ∈ ℱ, E.card ≤ r)
+    (hq : 0 < q) (hρ0 : 0 < ρ₀) (hρ1 : ρ₀ ≤ 2 / 3)
+    (hη0 : 0 < η_m) (hη1 : η_m < 1)
+    (hL : (150 / η_m) * Real.log (Real.exp 1 * (r : ℝ)) ≤ ρ₀ / q)
+    (hδ0 : 0 < δ_M) (hM : negLogIndep V ℱ ρ₀ ≤ δ_M) :
+    minCoverWeight V ℱ q ≤
+      (((1 + η_m * Real.log 3) / (1 - η_m)) * ((Real.exp δ_M - 1) / δ_M) +
+        110 * Real.exp δ_M / (η_m * (ρ₀ / q))) *
+        (q / (- Real.log (1 - ρ₀))) * negLogIndep V ℱ ρ₀ := by
+  by_cases hℱ0 : ℱ = ∅
+  · subst hℱ0
+    simp [minCoverWeight_empty V hq.le, negLogIndep_empty]
+  · set m := Nat.log 2 r + 1
+    have hm1 : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
+    have hρ_lt1 : ρ₀ < 1 := by linarith
+    have hlog_pos : 0 < - Real.log (1 - ρ₀) := by
+      linarith [Real.log_neg (sub_pos.2 hρ_lt1) (by linarith : 1 - ρ₀ < 1)]
+    let ρ : Fin m → ℝ := rhoSched m ρ₀ η_m
+    have hρ_pos : ∀ j, 0 < ρ j := fun j => rhoSched_pos hρ0 hη0 hη1 j
+    have hρ_lt : ∀ j, ρ j < 1 := fun j => rhoSched_lt_one hρ0 hρ_lt1 hη0 hη1 j
+    have hρ_sum : ∑ j, ρ j ≤ ρ₀ := sum_rhoSched_le hm1 hρ0 hη0
+    have hweighted := parkPham_weighted_sum_le hℱ hbound hq hρ0 hρ_lt1 ρ hρ_pos hρ_lt hρ_sum
+    let iLast : Fin m := ⟨Nat.log 2 r, by omega⟩
+    have hind_pos : 0 < indepProb V ℱ ρ₀ := indepProb_pos hℱ hρ0 hρ_lt1
+    have hM0 : 0 ≤ negLogIndep V ℱ ρ₀ := negLogIndep_nonneg hℱ hρ0 hρ_lt1
+    have hexp_inv : (indepProb V ℱ ρ₀)⁻¹ = Real.exp (negLogIndep V ℱ ρ₀) := by
+      unfold negLogIndep
+      rw [Real.exp_neg, Real.exp_log hind_pos]
+    have hexp_eq : (1 - indepProb V ℱ ρ₀) / indepProb V ℱ ρ₀ =
+        Real.exp (negLogIndep V ℱ ρ₀) - 1 := by
+      rw [div_eq_mul_inv, hexp_inv]
+      have hprod : indepProb V ℱ ρ₀ * Real.exp (negLogIndep V ℱ ρ₀) = 1 := by
+        rw [← hexp_inv, mul_inv_cancel₀ hind_pos.ne']
+      linarith
+    -- Split weighted sum into iLast and earlier rounds
+    have hSplit : minCoverWeight V ℱ q * indepProb V ℱ ρ₀ ≤
+        roundCoeff r q (ρ iLast) iLast.val * (1 - indepProb V ℱ ρ₀) +
+        (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+          (η_m * negLogIndep V ℱ ρ₀) := by
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ iLast)] at hweighted
+      refine hweighted.trans (add_le_add ?_ ?_)
+      · have heff0 := prefix_eff_pos hρ_pos hρ_lt iLast
+        have heff_le : 1 - ∏ j : Fin (iLast.val + 1), (1 - ρ (Fin.castLE iLast.isLt j)) ≤ ρ₀ := by
+          calc 1 - ∏ j : Fin (iLast.val + 1), (1 - ρ (Fin.castLE iLast.isLt j))
+              ≤ ∑ j : Fin (iLast.val + 1), ρ (Fin.castLE iLast.isLt j) :=
+                one_sub_prod_le_sum Finset.univ _
+                  (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)
+            _ ≤ ∑ j : Fin m, ρ j := by
+                have hinj := Fin.castLE_injective iLast.isLt
+                rw [← Finset.sum_image (f := ρ) (fun a _ b _ h => hinj h)]
+                exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+                  (fun j _ _ => (hρ_pos j).le)
+            _ ≤ ρ₀ := hρ_sum
+        have hanti := indepProb_antitone hℱ heff0 heff_le hρ_lt1
+        exact mul_le_mul_of_nonneg_left (by linarith)
+          (roundCoeff_nonneg hq (hρ_pos iLast) (hρ_lt iLast))
+      · rw [Finset.sum_mul]
+        refine Finset.sum_le_sum fun i hi => ?_
+        have hne : i ≠ iLast := (Finset.mem_erase.1 hi).1
+        have hi_lt : i.val + 1 < m := by
+          have : i.val ≠ Nat.log 2 r := fun h => hne (Fin.ext h)
+          omega
+        have heff0 := prefix_eff_pos hρ_pos hρ_lt i
+        have heff_le : 1 - ∏ j : Fin (i.val + 1), (1 - ρ (Fin.castLE i.isLt j)) ≤ η_m * ρ₀ :=
+          (one_sub_prod_le_sum Finset.univ _
+            (fun j _ => (hρ_pos _).le) (fun j _ => (hρ_lt _).le)).trans
+            (sum_rhoSched_prefix_le hρ0 hη0 hη1 hi_lt)
+        exact mul_le_mul_of_nonneg_left
+          (one_sub_indepProb_le_mul_negLogIndep hℱ heff0 heff_le hη0 hη1 hρ0 hρ_lt1)
+          (roundCoeff_nonneg hq (hρ_pos i) (hρ_lt i))
+    -- Divide by indepProb V ℱ ρ₀
+    have hDiv : minCoverWeight V ℱ q ≤
+        roundCoeff r q (ρ iLast) iLast.val * (Real.exp (negLogIndep V ℱ ρ₀) - 1) +
+        (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+          (η_m * Real.exp (negLogIndep V ℱ ρ₀) * negLogIndep V ℱ ρ₀) := by
+      have h := (le_div_iff₀ hind_pos).2 hSplit
+      rw [add_div, mul_div_assoc, hexp_eq] at h
+      have hterm2 : (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+            (η_m * negLogIndep V ℱ ρ₀) / indepProb V ℱ ρ₀ =
+          (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+            (η_m * Real.exp (negLogIndep V ℱ ρ₀) * negLogIndep V ℱ ρ₀) := by
+        rw [div_eq_mul_inv, hexp_inv]; ring
+      linarith
+    -- Bound Term 1 (iLast)
+    have hTerm1 : roundCoeff r q (ρ iLast) iLast.val * (Real.exp (negLogIndep V ℱ ρ₀) - 1) ≤
+        ((1 + η_m * Real.log 3) / (1 - η_m)) * ((Real.exp δ_M - 1) / δ_M) *
+          (q / (- Real.log (1 - ρ₀))) * negLogIndep V ℱ ρ₀ := by
+      have hSlast : roundCoeff r q (ρ iLast) iLast.val ≤
+          ((1 + η_m * Real.log 3) / (1 - η_m)) * (q / (- Real.log (1 - ρ₀))) := by
+        have h := roundCoeff_last_le_part2 hr1 hq hρ0 hρ1 hη0 hη1
+        rw [mul_div_assoc', le_div_iff₀ hlog_pos]
+        linarith
+      have hexp_le := exp_sub_one_le_mul_div hM0 hM hδ0
+      have hnonneg1 : 0 ≤ Real.exp (negLogIndep V ℱ ρ₀) - 1 := by linarith [Real.one_le_exp hM0]
+      have hnonneg2 : 0 ≤ ((1 + η_m * Real.log 3) / (1 - η_m)) * (q / (- Real.log (1 - ρ₀))) := by
+        have hlog3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+        have : 0 < 1 - η_m := sub_pos.2 hη1
+        positivity
+      calc roundCoeff r q (ρ iLast) iLast.val * (Real.exp (negLogIndep V ℱ ρ₀) - 1)
+          ≤ (((1 + η_m * Real.log 3) / (1 - η_m)) * (q / (- Real.log (1 - ρ₀)))) *
+              (((Real.exp δ_M - 1) / δ_M) * negLogIndep V ℱ ρ₀) :=
+            mul_le_mul hSlast hexp_le hnonneg1 hnonneg2
+        _ = ((1 + η_m * Real.log 3) / (1 - η_m)) * ((Real.exp δ_M - 1) / δ_M) *
+              (q / (- Real.log (1 - ρ₀))) * negLogIndep V ℱ ρ₀ := by ring
+    -- Bound Term 2 (earlier rounds)
+    have hTerm2 : (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+          (η_m * Real.exp (negLogIndep V ℱ ρ₀) * negLogIndep V ℱ ρ₀) ≤
+        (110 * Real.exp δ_M / (η_m * (ρ₀ / q))) *
+          (q / (- Real.log (1 - ρ₀))) * negLogIndep V ℱ ρ₀ := by
+      by_cases hm_eq : m = 1
+      · have herase : Finset.univ.erase iLast = ∅ := by
+          ext i
+          simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.notMem_empty, iff_false,
+            not_not]
+          ext; simp only [iLast, m]; omega
+        rw [herase, Finset.sum_empty, zero_mul]
+        positivity
+      · have hm2 : 2 ≤ m := by omega
+        have hEarlier := sum_roundCoeff_earlier_le hr1 hm2 hq hρ0 hρ_lt1 hη0 hη1 hL
+        have hexp_le : Real.exp (negLogIndep V ℱ ρ₀) ≤ Real.exp δ_M := Real.exp_le_exp.2 hM
+        have hdiv_le : (- Real.log (1 - ρ₀)) / ρ₀ ≤ (3 / 2 : ℝ) * Real.log 3 :=
+          neg_log_one_sub_div_le hρ0 hρ1
+        have hnum : (64.56 : ℝ) * ((3 / 2 : ℝ) * Real.log 3) ≤ 110 := by
+          linarith [log_three_lt]
+        have hcoef : (64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) * η_m ≤
+            (110 / (η_m * (ρ₀ / q))) * (q / (- Real.log (1 - ρ₀))) := by
+          have hlhs : (64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) * η_m =
+              ((64.56 : ℝ) * ((- Real.log (1 - ρ₀)) / ρ₀)) / (η_m * (ρ₀ / q)) *
+                (q / (- Real.log (1 - ρ₀))) := by
+            have hlog_ne : Real.log (1 - ρ₀) ≠ 0 := by linarith
+            field_simp [hη0.ne', hρ0.ne', hq.ne', hlog_ne]
+          rw [hlhs]
+          refine mul_le_mul_of_nonneg_right ?_ (div_nonneg hq.le hlog_pos.le)
+          refine div_le_div_of_nonneg_right ?_ (by positivity)
+          have h1 : (64.56 : ℝ) * ((- Real.log (1 - ρ₀)) / ρ₀) ≤
+              (64.56 : ℝ) * ((3 / 2 : ℝ) * Real.log 3) :=
+            mul_le_mul_of_nonneg_left hdiv_le (by norm_num)
+          linarith
+        calc (∑ i ∈ Finset.univ.erase iLast, roundCoeff r q (ρ i) i.val) *
+              (η_m * Real.exp (negLogIndep V ℱ ρ₀) * negLogIndep V ℱ ρ₀)
+            ≤ ((64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀)) *
+                (η_m * Real.exp δ_M * negLogIndep V ℱ ρ₀) := by
+              refine mul_le_mul hEarlier ?_ (by positivity) (by positivity)
+              exact mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hexp_le hη0.le) hM0
+          _ = ((64.56 / (η_m ^ 2 * (ρ₀ / q))) * (q / ρ₀) * η_m) *
+                (Real.exp δ_M * negLogIndep V ℱ ρ₀) := by ring
+          _ ≤ ((110 / (η_m * (ρ₀ / q))) * (q / (- Real.log (1 - ρ₀)))) *
+                (Real.exp δ_M * negLogIndep V ℱ ρ₀) :=
+              mul_le_mul_of_nonneg_right hcoef (by positivity)
+          _ = (110 * Real.exp δ_M / (η_m * (ρ₀ / q))) *
+                (q / (- Real.log (1 - ρ₀))) * negLogIndep V ℱ ρ₀ := by ring
+    linarith
 
 end ParkPhamBound
 

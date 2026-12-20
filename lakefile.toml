@@ -1,6 +1,6 @@
 name = "proof_ws"
 version = "0.1.0"
-defaultTargets = ["Defs", "BackwardInd", "CliffSwitching", "HardCore", "HypergraphBase", "MainCover", "OuterTree", "ParkPham", "SmallEdge", "Thinning", "Universality", "Solution"]
+defaultTargets = ["Defs", "BackwardCore", "BackwardGlobal", "BackwardLocal", "CliffSwitching", "Components", "HardCore", "HarrisThinning", "HypergraphBase", "MainCover", "OuterTree", "ParkPham", "SmallEdge", "Thinning", "Universality", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -17,16 +17,32 @@ name = "Defs"
 roots = ["Defs"]
 
 [[lean_lib]]
-name = "BackwardInd"
-roots = ["BackwardInd"]
+name = "BackwardCore"
+roots = ["BackwardCore"]
+
+[[lean_lib]]
+name = "BackwardGlobal"
+roots = ["BackwardGlobal"]
+
+[[lean_lib]]
+name = "BackwardLocal"
+roots = ["BackwardLocal"]
 
 [[lean_lib]]
 name = "CliffSwitching"
 roots = ["CliffSwitching"]
 
 [[lean_lib]]
+name = "Components"
+roots = ["Components"]
+
+[[lean_lib]]
 name = "HardCore"
 roots = ["HardCore"]
+
+[[lean_lib]]
+name = "HarrisThinning"
+roots = ["HarrisThinning"]
 
 [[lean_lib]]
 name = "HypergraphBase"

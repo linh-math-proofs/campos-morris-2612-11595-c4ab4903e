@@ -1,4 +1,4 @@
-# A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs
+# A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs
 
 [![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml)
 
@@ -13,11 +13,11 @@
 
 **Download:** [Overview PDF](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/raw/main/OVERVIEW.pdf) · [Research Note PDF](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/raw/main/RESEARCH_NOTE.pdf) · [Preview PDFs on Zenodo](https://doi.org/10.5281/zenodo.25362255)
 
-We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with N = max(2, |⋃_{E ∈ F} E|) active vertices, q > 0, and p ∈ (0, 1) with p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-2(-ln(1 - p)) τ_q(F) / (3q)) ≤ exp(-2p τ_q(F) / (3q)), where τ_q(F) is the minimum q-weight of a cover of F. Bypassing container fingerprinting, the proof tracks a hard-core potential through γ-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p); paired with self-contained extremal 1-density calculations and first-moment lower bounds, it determines thresholds up to n^(o(1)) for bounded-degree, bipartite, and K_s-free graphs (with strict separation from the Turán ceiling for every s ≥ 4 and even q ≥ 4 at Δ = (s - 2)(q + 1) - 1). Without external preprints, it also yields hypergraph universality, Poisson-rate lower tails, spread large deviations, progress on Question 7.1 of Campos and Samotij, and δ-floor-free containers.
+We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of F₀ := Min(F). Whenever p ≥ K_*(F₀) q (across four regimes: 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc) or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p) and classifies exact K_r-free 1-densities. Independently, it yields rainbow hypergraph universality at (ln n)², log-free and Poisson-rate lower tails, spread large deviations, o(r) and single-log Question 7.1 bounds, and linear component-localized containers.
 
 - **Axioms.** Every verified theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
 - **Versions.** Lean `v4.36.0` (`leanprover/lean4:v4.36.0`) and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
-- **Size.** 13 Lean modules (11,406 lines total), including the 142-line standalone specification [`Challenge.lean`](Challenge.lean).
+- **Size.** 17 Lean modules (20,152 lines total), including the 142-line standalone specification [`Challenge.lean`](Challenge.lean).
 
 ## What is proved
 
@@ -40,24 +40,38 @@ The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (142 lines, 
 | `OneDensityUniversality.IsCover` | Hypergraph cover C of F |
 | `OneDensityUniversality.coverWeight` | q-weight w_q(C) = Σ (S ∈ C) q^|S| |
 | `OneDensityUniversality.minCoverWeight` | Minimum integral cover weight τ_q(F) |
-| `OneDensityUniversality.activeVerts` | Active vertex set V_act(F) = ⋃ (E ∈ F) E |
 | `OneDensityUniversality.negLogIndep` | Negative log-probability M_p(F) = -ln P(V_p ∈ I(F)) |
 | `OneDensityUniversality.expectedBlocked` | Expected blocked vertex count B_ρ(H) |
 | `OneDensityUniversality.hcSlack` | Normalized hard-core slack D̃(H, ρ) = B_ρ(H) - M_ρ(H)/(-ln(1 - ρ)) |
-| `OneDensityUniversality.polylog_cover_probability_ineq` | Theorem 1.1 (log form: M_p(F) ≥ (2(-ln(1 - p))/(3q)) τ_q(F)) |
-| `OneDensityUniversality.polylog_cover_probability_ineq_exp` | Theorem 1.1 (exponential form: P(V_p ∈ I(F)) ≤ exp(-(2p/(3q)) τ_q(F))) |
-| `OneDensityUniversality.backward_induction_at_zero` | Proposition 4.1 at i = 0 (multi-sub-step backward induction) |
-| `OneDensityUniversality.exists_outer_tree` | Theorem 3.3(a) (2-rule outer decision tree with unit-gain drift) |
-| `OneDensityUniversality.outerTree_perEdge_survival_decay` | Theorem 3.3(c) (per-edge survival decay) |
-| `OneDensityUniversality.routable_switching_bound` | Lemma 3.1(1) (c-routable switching bound) |
-| `OneDensityUniversality.cliff_switching_bound` | Lemma 3.1(2) (non-minimal top-window c-cliff switching bound) |
-| `OneDensityUniversality.thin_kl_drift` | Lemma 2.4(2) (universal γ-thinning KL drift) |
-| `OneDensityUniversality.parkPham_smallProb_bound` | Lemma 2.3 (uniform-sprinkle small-probability Park–Pham bound) |
-| `OneDensityUniversality.smallEdge_uMVT_bound` | Lemma 2.2 (small-edge single-density and u-MVT inequality) |
+| `OneDensityUniversality.hcUnnormSlack` | Unnormalized hard-core KL slack D(H, ρ) = (-ln(1 - ρ)) B_ρ(H) - M_ρ(H) |
+| `OneDensityUniversality.components` | 2-section connected components {F_{0, α}} of F₀ |
+| `OneDensityUniversality.maxCompVerts` | Maximum component vertex count N_cc |
+| `OneDensityUniversality.maxCompEdges` | Maximum component edge count M_cc |
+| `OneDensityUniversality.localDegScale` | Component-localized local-degree scale X_cc |
+| `OneDensityUniversality.unifiedThresholdMult` | Unified threshold multiplier K_*(F₀) |
+| `OneDensityUniversality.unifiedThresholdMultEps` | ε-dependent threshold multiplier in Theorem 1.1(b) |
+| `OneDensityUniversality.cover_probability_ineq_a` | Theorem 1.1(a) (full 4-regime + Harris log form) |
+| `OneDensityUniversality.cover_probability_ineq_a_exp` | Theorem 1.1(a) (exponential form: P(V_p ∈ I(F)) ≤ exp(-(2p/(3q)) τ_q(F))) |
+| `OneDensityUniversality.cover_probability_ineq_b` | Theorem 1.1(b) (exact asymptotic prefactor c_* = 1 with polynomial C(ε)) |
+| `OneDensityUniversality.harris_thinning_bound` | Proposition 4.1 (single-window filtration-free Harris-thinning single-log bound) |
+| `OneDensityUniversality.abel_stall_lemma` | Lemma 4.2 (Abel-summation stall lemma) |
+| `OneDensityUniversality.backward_global_bound` | Proposition 4.3(a) (filtration-free finite-tree global vertex-count regime) |
+| `OneDensityUniversality.backward_local_bound` | Proposition 4.3(b) (filtration-free finite-tree local-degree / edge-count regime) |
+| `OneDensityUniversality.exists_outer_tree` | Theorem 3.3 (2-rule outer decision tree) |
+| `OneDensityUniversality.outerTree_drift_unnorm` | Theorem 3.3(a) (exact unit-gain unnormalized potential drift) |
+| `OneDensityUniversality.outerTree_perEdge_survival_decay` | Theorem 3.3(c) (exponential per-edge survival decay) |
+| `OneDensityUniversality.unified_cliff_switching_bound` | Lemma 3.1 (local-degree unified cliff switching bound) |
+| `OneDensityUniversality.uniform_c_badness` | Lemma 3.2 (uniform c-badness of all large proper subsets) |
+| `OneDensityUniversality.thin_unnorm_kl_zero_drift` | Lemma 2.4(2) (zero-drift exact γ-thinning inequality) |
+| `OneDensityUniversality.parkPham_sprinkle_bound_part1` | Lemma 2.3(1) (single-log Park–Pham sprinkle bound, arbitrary M_{ρ₀}) |
+| `OneDensityUniversality.parkPham_sprinkle_bound_part2` | Lemma 2.3(2) (single-log Park–Pham sprinkle bound, M_{ρ₀} ≤ δ_M) |
+| `OneDensityUniversality.smallEdge_halved_bound` | Lemma 2.2(2)(i) (small-edge u-MVT inequality and integer-optimal 5 r₀) |
+| `OneDensityUniversality.smallEdge_pade_q71_bound` | Lemma 2.2(2)(ii) ([0/1]-Padé constant-1 Question 7.1 inequality) |
+| `OneDensityUniversality.hcMarg_harris_half_lower_bound` | Lemma 2.1(4) (Harris hard-core marginal lower bound for ρ < 1/(2Δ₀)) |
 
-**Scope:** Comparator independently verified only the conditional spanning 1-density universality theorem `OneDensityUniversality.main_target` (Theorem 1.2(a) / Conjecture 5.1 of arXiv:2612.11595, in `Solution.lean` / `Universality.lean`) against `Challenge.lean` under the explicit Prop hypothesis `CMMRCoverWeightLowerBound` packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`). The δ-free hypergraph cover-probability inequality of Theorem 1.1 (`OneDensityUniversality.polylog_cover_probability_ineq` and `OneDensityUniversality.polylog_cover_probability_ineq_exp` in `MainCover.lean`, proved unconditionally across `HypergraphBase`, `HardCore`, `SmallEdge`, `ParkPham`, `Thinning`, `CliffSwitching`, `OuterTree`, `BackwardInd`, and `MainCover`) is a Lean-proved ingredient used in the proof of `OneDensityUniversality.main_target` and verified by `lake build` and `leanchecker` (not separately listed in `comparator.json`). Outside the Lean archive, `RESEARCH_NOTE.pdf` proves Theorem 1.2(b)—whose spanning universality upper bounds inherit Lemmas 2.9–2.10 of arXiv:2612.11595 through Theorem 1.2(a), while its extremal 1-density calculations (including the K_r-free characterization and strict separation from the Turán ceiling for every r ≥ 4 and every even q ≥ 4 at Δ = (r - 2)(q + 1) - 1) and first-moment lower bounds are self-contained—together with Corollaries 1.3–1.5 and Proposition 8.1, which are proved from first principles.
+**Scope:** Comparator independently verified OneDensityUniversality.main_target (Theorem 1.2(a) / Conjecture 5.1 of arXiv:2612.11595, in Solution.lean / Universality.lean) against Challenge.lean under the explicit Prop hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms (propext, Quot.sound, Classical.choice). Within the same verified Lean archive (checked by lake build and leanchecker, not separately listed in comparator.json), all of Sections 2–4—including the full four-regime component-localized Theorem 1.1(a) (OneDensityUniversality.cover_probability_ineq_a, cover_probability_ineq_a_exp, cover_probability_ineq_global_exp in MainCover.lean), the (1 - ε) sharp-prefactor inequality of Theorem 1.1(b) (OneDensityUniversality.cover_probability_ineq_b in MainCover.lean), and the general [0/1]-Padé inequality (2.5) of Lemma 2.2(2)(ii) (OneDensityUniversality.smallEdge_pade_q71_bound in SmallEdge.lean), built unconditionally across HypergraphBase, HardCore, Components, SmallEdge, ParkPham, Thinning, CliffSwitching, OuterTree, HarrisThinning, BackwardCore, BackwardGlobal, BackwardLocal, and MainCover—are proved with zero custom axioms. Outside the Lean archive, RESEARCH_NOTE.pdf proves the c_* = 1 sharpness examples of Theorem 1.1(b) (§4.4), both the r₀ ∈ {2, 3} exact-antiderivative refinements (1.753, 2.362) and the K_sub(r₀) specialization (M_ρ(G) ≥ τ_{ρ/K_sub(r₀)}(G) for r₀ ≥ 2) of Lemma 2.2(2)(ii), Theorem 1.2(b) (whose spanning universality upper bounds inherit Lemmas 2.9–2.10 of arXiv:2612.11595 through Theorem 1.2(a), while the complete exact K_r-free 1-density classification across all r ≥ 3, Δ ≥ 2 and first-moment lower bounds are self-contained), Corollaries 1.3–1.5, and Proposition 8.1 from first principles without external preprints.
 
-**Mechanization boundary:** Comparator (`comparator.json`) independently compares only `OneDensityUniversality.main_target` against `Challenge.lean`, establishing Theorem 1.2(a) (Conjecture 5.1 of Campos–Morris–Morris–Riordan, arXiv:2612.11595) conditional solely on the explicit hypothesis `CMMRCoverWeightLowerBound` packaging Lemmas 2.9 and 2.10 of arXiv:2612.11595, with only the three standard Lean axioms. Theorem 1.1 (`OneDensityUniversality.polylog_cover_probability_ineq` and `OneDensityUniversality.polylog_cover_probability_ineq_exp` in `MainCover.lean`) is an unconditional Lean-proved ingredient used inside the proof of `OneDensityUniversality.main_target` (checked by Lean's kernel via `lake build` and `leanchecker`, not separately targeted by `comparator.json`). Outside the Lean archive, `RESEARCH_NOTE.pdf` proves the sharp spanning specializations of Theorem 1.2(b)—whose universality upper bounds apply Theorem 1.2(a) and therefore inherit the pre-embedding and fragment-cover lemmas (Lemmas 2.9–2.10 of arXiv:2612.11595), while its extremal 1-density calculations (including the K_r-free 1-density characterization and strict separation from the Turán ceiling for every r ≥ 4 and every even q ≥ 4 at Δ = (r - 2)(q + 1) - 1, with unique minimal counterexample (4, 9)) and first-moment lower bounds are proved directly from first principles—as well as Corollaries 1.3–1.5 (hypergraph universality, lower tails, spread large deviations, and Question 7.1) and Proposition 8.1 (linear-in-K_* containers), which are proved completely from first principles without external preprints.
+**Mechanization boundary:** Comparator (comparator.json) independently compares OneDensityUniversality.main_target against Challenge.lean, verifying Theorem 1.2(a) (Conjecture 5.1 of Campos–Morris–Morris–Riordan, arXiv:2612.11595) conditional solely on the explicit hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms. Within the same Lean archive (verified by lake build and leanchecker, not separately targeted by comparator.json), all of Sections 2–4—including the full four-regime component-localized Theorem 1.1(a) (OneDensityUniversality.cover_probability_ineq_a in MainCover.lean), the (1 - ε) sharp-prefactor inequality of Theorem 1.1(b) (OneDensityUniversality.cover_probability_ineq_b in MainCover.lean), and the general [0/1]-Padé inequality (2.5) of Lemma 2.2(2)(ii) (OneDensityUniversality.smallEdge_pade_q71_bound in SmallEdge.lean)—are proved unconditionally with zero custom axioms. Outside the Lean archive, RESEARCH_NOTE.pdf proves the c_* = 1 sharpness examples (singletons and complete a-partite hypergraphs K_{b,...,b}^(a) in Theorem 1.1(b) / §4.4), both the r₀ ∈ {2, 3} exact-antiderivative refinements (1.753, 2.362) and the concluding K_sub(r₀) specialization (M_ρ(G) ≥ τ_{ρ/K_sub(r₀)}(G) for r₀ ≥ 2) of Lemma 2.2(2)(ii), Theorem 1.2(b) (whose universality upper bounds apply Theorem 1.2(a) and therefore inherit Lemmas 2.9–2.10 of arXiv:2612.11595, while its complete exact K_r-free 1-density classification across all r ≥ 3, Δ ≥ 2 and first-moment lower bounds are self-contained), Corollaries 1.3–1.5 (simultaneous optimal-palette rainbow and uncoloured hypergraph universality at (ln n)², log-free fixed-H and Poisson-rate universal lower tails, spread large deviations, and sublinear o(r) / single-log Question 7.1 bounds), and Proposition 8.1 (component-localized linear-in-K_*(H₀) containers), all proved completely from first principles without external preprints.
 
 See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module map, and full trust-base audit.
 
@@ -65,8 +79,8 @@ See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module 
 
 | check | result |
 |---|---|
-| Lean kernel & Comparator | PASS — `OneDensityUniversality.main_target` (conditional on `CMMRCoverWeightLowerBound`) independently verified against `Challenge.lean` via `lake comparator --paranoid`, and all proof modules (including the Lean-proved cover-probability ingredient `OneDensityUniversality.polylog_cover_probability_ineq` in `MainCover.lean`) verified with `lake build` and `leanchecker` (`0` `sorry` in proof modules; axioms: `propext`, `Quot.sound`, `Classical.choice`). |
-| Static anti-cheating scan | PASS (`files=13 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
+| Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `propext`, `Quot.sound`, `Classical.choice`). |
+| Static anti-cheating scan | PASS (`files=17 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
 | Frozen specification digests | `Challenge.lean` `d621cafacde9fd16…`, `Defs.lean` `9f4a36ba26ac485f…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
 | GitHub Actions preflight | [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar Mechanical Preflight on `main`. |
 
@@ -94,7 +108,7 @@ lake comparator --paranoid   # independent kernel & spec-equivalence check (Linu
 | [`Challenge.lean`](Challenge.lean) | **Trusted specification** (standalone problem definitions, sanity anchors, and target theorem) |
 | [`Defs.lean`](Defs.lean) | Shared definitions imported by proof modules (matching the definitions in `Challenge.lean`) |
 | [`Solution.lean`](Solution.lean) | Top-level Lean 4 proof assembly |
-| [`BackwardInd.lean`](BackwardInd.lean), [`CliffSwitching.lean`](CliffSwitching.lean), [`HardCore.lean`](HardCore.lean), [`HypergraphBase.lean`](HypergraphBase.lean), [`MainCover.lean`](MainCover.lean), [`OuterTree.lean`](OuterTree.lean), +4 more | Supporting Lean 4 proof modules |
+| [`BackwardCore.lean`](BackwardCore.lean), [`BackwardGlobal.lean`](BackwardGlobal.lean), [`BackwardLocal.lean`](BackwardLocal.lean), [`CliffSwitching.lean`](CliffSwitching.lean), [`Components.lean`](Components.lean), [`HardCore.lean`](HardCore.lean), +8 more | Supporting Lean 4 proof modules |
 | [`comparator.json`](comparator.json) | Comparator target declarations and permitted axiom list |
 | [`formalization.yaml`](formalization.yaml) | Machine-readable formalization metadata (Palomar / Mathlib initiative schema v0.4) |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Pinned Lean toolchain and Mathlib dependency versions |
@@ -125,7 +139,7 @@ Citation metadata is also provided in [`CITATION.cff`](CITATION.cff):
 ```bibtex
 @misc{le_2026_campos_morris_2612_11595_c4ab4903e,
   author       = {Linh V. H. Le},
-  title        = {A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs},
+  title        = {A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs},
   year         = {2026},
   doi          = {10.5281/zenodo.25362255},
   url          = {https://doi.org/10.5281/zenodo.25362255}

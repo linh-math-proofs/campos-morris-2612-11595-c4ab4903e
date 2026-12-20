@@ -43,8 +43,7 @@ structure OuterTreeResult (V₀ : Finset α) (ℋ₀ : Finset (Finset α)) (ρ' 
     ((leaves.filter (fun ℓ => decide (Disjoint J ℓ.D))).map
       (fun ℓ => ℓ.prob * hcMarg ℓ.V ℓ.ℋ ρ' (J \ ℓ.C))).sum ≤
     hcMarg V₀ ℋ₀ ρ' J
-  drift : ∀ d : ℝ, 0 < d → ∀ α_w : ℝ, 1 ≤ α_w → α_w ≤ 1 + d →
-    let lamD := (1 + d) / (Real.log (1 / β) - 1)
+  drift : ∀ α_w lamD : ℝ, 1 ≤ α_w → α_w / (Real.log (1 / β) - 1) ≤ lamD →
     (leaves.map (fun ℓ => ℓ.prob * (ℓ.D.card : ℝ))).sum ≤
       (α_w * expectedBlocked V₀ ℋ₀ ρ' + lamD * hcSlack V₀ ℋ₀ ρ') -
       (leaves.map (fun ℓ => ℓ.prob *
@@ -328,9 +327,7 @@ private def rule1_step {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {ρ' β 
         exact fun h => hJS h.1
       rw [hfilt]
       simpa using hcMarg_nonneg hℋ₀.1 hρ0 hρ1 J
-  · intro d hd α_w hα1 hα2
-    dsimp only
-    set lamD := (1 + d) / (Real.log (1 / β) - 1)
+  · intro α_w lamD hα1 hlam
     have hB : expectedBlocked V₁ ℋ₁ ρ' = expectedBlocked V₀ ℋ₀ ρ' - (S.card : ℝ) :=
       rule1_expectedBlocked_eq hℋ₀ hρ0 hρ1
     have hD : hcSlack V₁ ℋ₁ ρ' = hcSlack V₀ ℋ₀ ρ' :=
@@ -361,8 +358,7 @@ private def rule1_step {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {ρ' β 
         (T₁.leaves.map (fun ℓ => ℓ.prob *
           (α_w * expectedBlocked ℓ.V ℓ.ℋ ρ' + lamD * hcSlack ℓ.V ℓ.ℋ ρ'))).sum := rfl
     rw [hcomp]
-    have hT₁ := T₁.drift d hd α_w hα1 hα2
-    dsimp only at hT₁
+    have hT₁ := T₁.drift α_w lamD hα1 hlam
     rw [hB, hD] at hT₁
     have hScard_nonneg : (0 : ℝ) ≤ (S.card : ℝ) := Nat.cast_nonneg _
     have hle : (S.card : ℝ) ≤ α_w * (S.card : ℝ) := by nlinarith
@@ -752,19 +748,18 @@ private lemma rule2_negLogIndep_drift {V₀ : Finset α} {ℋ₀ : Finset (Finse
   linarith
 
 private lemma rule2_potential_drift {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {I : Finset α}
-    {ρ' β d α_w : ℝ} (hℋ₀ : IsAntichainOn V₀ ℋ₀) (hI : I ∈ indepSets V₀ ℋ₀) (hIne : I.Nonempty)
+    {ρ' β α_w lamD : ℝ} (hℋ₀ : IsAntichainOn V₀ ℋ₀) (hI : I ∈ indepSets V₀ ℋ₀) (hIne : I.Nonempty)
     (hρ0 : 0 < ρ') (hρ1 : ρ' < 1) (hβ0 : 0 < β) (hβ1 : β < Real.exp (-1))
     (hbad : hcMarg V₀ ℋ₀ ρ' I < (β * ρ') ^ I.card)
-    (hd : 0 < d) (hα2 : α_w ≤ 1 + d) :
+    (hα1 : 1 ≤ α_w) (hlam : α_w / (Real.log (1 / β) - 1) ≤ lamD) :
     let V₁ := V₀ \ I
     let ℋ₁ := minFamily (ℋ₀.image (· \ I))
     let ℋ₂ := minFamily (insert I ℋ₀)
     let pI := hcMarg V₀ ℋ₀ ρ' I
-    let lamD := (1 + d) / (Real.log (1 / β) - 1)
     pI * (α_w * expectedBlocked V₁ ℋ₁ ρ' + lamD * hcSlack V₁ ℋ₁ ρ') +
     (1 - pI) * (α_w * expectedBlocked V₀ ℋ₂ ρ' + lamD * hcSlack V₀ ℋ₂ ρ') ≤
       α_w * expectedBlocked V₀ ℋ₀ ρ' + lamD * hcSlack V₀ ℋ₀ ρ' := by
-  intro V₁ ℋ₁ ℋ₂ pI lamD
+  intro V₁ ℋ₁ ℋ₂ pI
   set ΔB := pI * expectedBlocked V₁ ℋ₁ ρ' + (1 - pI) * expectedBlocked V₀ ℋ₂ ρ' -
     expectedBlocked V₀ ℋ₀ ρ'
   set ΔM := pI * negLogIndep V₁ ℋ₁ ρ' + (1 - pI) * negLogIndep V₀ ℋ₂ ρ' -
@@ -791,7 +786,7 @@ private lemma rule2_potential_drift {V₀ : Finset α} {ℋ₀ : Finset (Finset 
     rw [one_div, Real.log_inv]
     linarith
   have hlogβ_sub_pos : 0 < Real.log (1 / β) - 1 := sub_pos.2 hlogβ_gt1
-  have hlamD_pos : 0 < lamD := div_pos (by linarith) hlogβ_sub_pos
+  have hlamD_pos : 0 < lamD := lt_of_lt_of_le (div_pos (by linarith) hlogβ_sub_pos) hlam
   have hΔM_div : Real.log (1 / β) * ΔB ≤ ΔM / Lρ := by
     rw [le_div_iff₀ hLρ_pos]
     have h1 : Real.log (1 / β) * ΔB * Lρ ≤ Real.log (1 / β) * ΔB * (ρ' / (1 - ρ')) :=
@@ -813,8 +808,8 @@ private lemma rule2_potential_drift {V₀ : Finset α} {ℋ₀ : Finset (Finset 
       pI * hcSlack V₁ ℋ₁ ρ' + (1 - pI) * hcSlack V₀ ℋ₂ ρ' - hcSlack V₀ ℋ₀ ρ' ≤
       -(Real.log (1 / β) - 1) * ΔB := by
     rw [hΔD]; linarith
-  have hlamD_mul : lamD * (Real.log (1 / β) - 1) = 1 + d :=
-    div_mul_cancel₀ (1 + d) hlogβ_sub_pos.ne'
+  have hlamD_mul : α_w ≤ lamD * (Real.log (1 / β) - 1) :=
+    (div_le_iff₀ hlogβ_sub_pos).1 hlam
   have hΔΨ :
       (pI * (α_w * expectedBlocked V₁ ℋ₁ ρ' + lamD * hcSlack V₁ ℋ₁ ρ') +
         (1 - pI) * (α_w * expectedBlocked V₀ ℋ₂ ρ' + lamD * hcSlack V₀ ℋ₂ ρ')) -
@@ -824,14 +819,13 @@ private lemma rule2_potential_drift {V₀ : Finset α} {ℋ₀ : Finset (Finset 
     ring
   have hbound :
       α_w * ΔB + lamD * (pI * hcSlack V₁ ℋ₁ ρ' + (1 - pI) * hcSlack V₀ ℋ₂ ρ' - hcSlack V₀ ℋ₀ ρ') ≤
-      (α_w - (1 + d)) * ΔB := by
+      (α_w - lamD * (Real.log (1 / β) - 1)) * ΔB := by
     calc α_w * ΔB +
           lamD * (pI * hcSlack V₁ ℋ₁ ρ' + (1 - pI) * hcSlack V₀ ℋ₂ ρ' - hcSlack V₀ ℋ₀ ρ')
         ≤ α_w * ΔB + lamD * (-(Real.log (1 / β) - 1) * ΔB) :=
           add_le_add le_rfl (mul_le_mul_of_nonneg_left hΔD_le hlamD_pos.le)
       _ = (α_w - lamD * (Real.log (1 / β) - 1)) * ΔB := by ring
-      _ = (α_w - (1 + d)) * ΔB := by rw [hlamD_mul]
-  have hnonpos : (α_w - (1 + d)) * ΔB ≤ 0 := by nlinarith
+  have hnonpos : (α_w - lamD * (Real.log (1 / β) - 1)) * ΔB ≤ 0 := by nlinarith
   linarith
 
 private noncomputable def rule2_step {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {I : Finset α} {ρ' β : ℝ}
@@ -948,9 +942,7 @@ private noncomputable def rule2_step {V₀ : Finset α} {ℋ₀ : Finset (Finset
     have h2 := mul_le_mul_of_nonneg_left (T₂.marg_partition_le J hJV₀) h1mpI_pos.le
     have hpart := rule2_marg_partition (J := J) hℋ₀ hI hIne hρ0 hρ1
     linarith
-  · intro d hd α_w hα1 hα2
-    dsimp only
-    set lamD := (1 + d) / (Real.log (1 / β) - 1)
+  · intro α_w lamD hα1 hlam
     rw [List.map_append, List.sum_append, List.map_append, List.sum_append]
     have hD1 :
         ((T₁.leaves.map lift₁).map (fun ℓ' => ℓ'.prob * (ℓ'.D.card : ℝ))).sum =
@@ -985,9 +977,9 @@ private noncomputable def rule2_step {V₀ : Finset α} {ℋ₀ : Finset (Finset
       refine List.map_congr_left fun ℓ _ => ?_
       simp only [Function.comp_apply, lift₂]; ring
     rw [hD1, hD2, hP1, hP2]
-    have hT₁ := mul_le_mul_of_nonneg_left (T₁.drift d hd α_w hα1 hα2) hpI_pos.le
-    have hT₂ := mul_le_mul_of_nonneg_left (T₂.drift d hd α_w hα1 hα2) h1mpI_pos.le
-    have hstep := rule2_potential_drift hℋ₀ hI hIne hρ0 hρ1 hβ0 hβ1 hbad hd hα2
+    have hT₁ := mul_le_mul_of_nonneg_left (T₁.drift α_w lamD hα1 hlam) hpI_pos.le
+    have hT₂ := mul_le_mul_of_nonneg_left (T₂.drift α_w lamD hα1 hlam) h1mpI_pos.le
+    have hstep := rule2_potential_drift hℋ₀ hI hIne hρ0 hρ1 hβ0 hβ1 hbad hα1 hlam
     linarith
   · intro ℓ' hℓ' E hE hdisj
     rcases List.mem_append.1 hℓ' with h1 | h2
@@ -1086,11 +1078,38 @@ theorem exists_outer_tree
           marg_partition_le := by
             intro J _; simp
           drift := by
-            intro d _ α_w _ _; simp
+            intro α_w lamD _ _; simp
           edge_descends := by
             intro ℓ hℓ E hE _; simp at hℓ; subst hℓ
             exact ⟨E, hE, by simp⟩
         }⟩
+
+/-- Theorem 3.3(1) in unnormalized slack form $D(\mathcal{H}, \rho')$:
+for every $\alpha \ge 1$ and $\mu_D > 0$ with $\mu_D (-\ln(1 - \rho')) \ge \frac{\alpha}{\ln(1/\beta) - 1}$,
+$\sum_\ell \pi_\ell |D_\ell| \le \Psi(\mathcal{H}_0) - \sum_\ell \pi_\ell \Psi(\mathcal{H}_\ell)$
+where $\Psi(\mathcal{H}) = \alpha B_{\rho'}(\mathcal{H}) + \mu_D D(\mathcal{H}, \rho')$. -/
+theorem outerTree_drift_unnorm
+    {V₀ : Finset α} {ℋ₀ : Finset (Finset α)} {ρ' β α_w μ_D : ℝ}
+    (T : OuterTreeResult V₀ ℋ₀ ρ' β)
+    (hρ0 : 0 < ρ') (hρ1 : ρ' < 1) (hα : 1 ≤ α_w)
+    (hμ : α_w / (Real.log (1 / β) - 1) ≤ μ_D * (- Real.log (1 - ρ'))) :
+    (T.leaves.map (fun ℓ => ℓ.prob * (ℓ.D.card : ℝ))).sum ≤
+      (α_w * expectedBlocked V₀ ℋ₀ ρ' + μ_D * hcUnnormSlack V₀ ℋ₀ ρ') -
+      (T.leaves.map (fun ℓ => ℓ.prob *
+        (α_w * expectedBlocked ℓ.V ℓ.ℋ ρ' + μ_D * hcUnnormSlack ℓ.V ℓ.ℋ ρ'))).sum := by
+  have h := T.drift α_w (μ_D * (- Real.log (1 - ρ'))) hα hμ
+  have h0 : μ_D * hcUnnormSlack V₀ ℋ₀ ρ' =
+      (μ_D * (- Real.log (1 - ρ'))) * hcSlack V₀ ℋ₀ ρ' := by
+    rw [hcUnnormSlack_eq_mul_hcSlack V₀ ℋ₀ hρ0 hρ1]; ring
+  have hL : T.leaves.map (fun ℓ => ℓ.prob *
+        (α_w * expectedBlocked ℓ.V ℓ.ℋ ρ' + μ_D * hcUnnormSlack ℓ.V ℓ.ℋ ρ')) =
+      T.leaves.map (fun ℓ => ℓ.prob *
+        (α_w * expectedBlocked ℓ.V ℓ.ℋ ρ' +
+          (μ_D * (- Real.log (1 - ρ'))) * hcSlack ℓ.V ℓ.ℋ ρ')) := by
+    refine List.map_congr_left fun ℓ _ => ?_
+    rw [hcUnnormSlack_eq_mul_hcSlack ℓ.V ℓ.ℋ hρ0 hρ1]; ring
+  rw [h0, hL]
+  exact h
 
 /-- Theorem 3.3(2) (4-Line Survival Contraction for any $c$-bad independent set $J$). -/
 theorem outerTree_survival_contraction
@@ -1163,8 +1182,7 @@ theorem outerTree_perEdge_survival_decay
         OuterLeaf.prob).sum <
     (binomLe k_cur (k_cur - k_next) : ℝ) * (c / β) ^ k_next := by
   classical
-  have hFtop : F ∈ fTop V ℋ 𝒢_rem k_next A :=
-    (Finset.mem_sdiff.1 (Finset.mem_filter.1 hF).1).1
+  have hFtop : F ∈ fTop V ℋ 𝒢_rem k_next A := (Finset.mem_filter.1 hF).1
   have hk_lt_F : k_next < F.card := (Finset.mem_filter.1 hFtop).2
   have hFkA : F ∈ kAStar V ℋ 𝒢_rem A := (Finset.mem_filter.1 hFtop).1
   have hFℋA : F ∈ thinRemHyp ℋ A := (Finset.mem_filter.1 hFkA).1
@@ -1235,7 +1253,7 @@ theorem outerTree_perEdge_survival_decay
       ∑ _J ∈ ℬ, (c / β) ^ k_next := by
     refine Finset.sum_lt_sum_of_nonempty hℬne fun J hJℬ => ?_
     rcases (Finset.mem_filter.1 hJℬ).2 with ⟨hJss, hJcard⟩
-    rcases uniform_c_badness hℋ hA hF hJss hJcard with ⟨hJind, hJbad⟩
+    rcases uniform_c_badness hℋ hA hρ0 hρ1 hγ0 hγ1 hc0 hF hJss hJcard with ⟨hJind, hJbad⟩
     have hJne : J.Nonempty := Finset.card_pos.1 (by omega)
     have hcontr := outerTree_survival_contraction T hρ'0 hρ'1 hc0 hcβ hβ1 hJind hJne hJbad
     have hcβ_pos : 0 ≤ c / β := (div_pos hc0 hβ0).le

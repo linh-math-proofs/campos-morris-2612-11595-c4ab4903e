@@ -102,6 +102,28 @@ noncomputable def expectedBlocked (V : Finset α) (ℋ : Finset (Finset α)) (ρ
 noncomputable def hcSlack (V : Finset α) (ℋ : Finset (Finset α)) (ρ : ℝ) : ℝ :=
   expectedBlocked V ℋ ρ - negLogIndep V ℋ ρ / (- Real.log (1 - ρ))
 
+/-- The unnormalized hard-core KL slack $D(\mathcal{H}, \rho) = (-\ln(1 - \rho)) B_\rho(\mathcal{H}) - M_\rho(\mathcal{H})$. -/
+noncomputable def hcUnnormSlack (V : Finset α) (ℋ : Finset (Finset α)) (ρ : ℝ) : ℝ :=
+  (- Real.log (1 - ρ)) * expectedBlocked V ℋ ρ - negLogIndep V ℋ ρ
+
+/-- The degree of vertex `v` in hypergraph `ℋ`, i.e., $|\{E \in \mathcal{H} : v \in E\}|$. -/
+def vertexDeg (ℋ : Finset (Finset α)) (v : α) : ℕ :=
+  (ℋ.filter fun E => v ∈ E).card
+
+/-- The maximum vertex degree $\Delta(\mathcal{H}) = \max_{v} |\{E \in \mathcal{H} : v \in E\}|$
+(with $\Delta(\emptyset) = 0$). -/
+def maxDeg (ℋ : Finset (Finset α)) : ℕ :=
+  (activeVerts ℋ).sup (vertexDeg ℋ)
+
+/-- The effective rank $r_0(\mathcal{H}) = \max(\{1\} \cup \{|E| : E \in \mathcal{H}\})$. -/
+def effRank (ℋ : Finset (Finset α)) : ℕ :=
+  max 1 (ℋ.sup Finset.card)
+
+/-- The halved small-edge multiplier $M(K_{\mathrm{sr}}) = \bigl(1 - \frac{1 + \ln(2 K_{\mathrm{sr}})}{2 K_{\mathrm{sr}}}\bigr)^{-1}$
+from Lemma 2.2(2)(a). -/
+noncomputable def smallEdgeMult (K_sr : ℝ) : ℝ :=
+  (1 - (1 + Real.log (2 * K_sr)) / (2 * K_sr))⁻¹
+
 /-- All valid covers of `ℱ` consisting of nonempty subsets of `V`. -/
 noncomputable def validCovers (V : Finset α) (ℱ : Finset (Finset α)) :
     Finset (Finset (Finset α)) :=
@@ -646,6 +668,58 @@ lemma card_powerset_filter_le (V : Finset α) (j : ℕ) :
     have c1 := (Finset.mem_powersetCard.1 h1).2
     have c2 := (Finset.mem_powersetCard.1 h2).2
     exact hne (c1.symm.trans c2)
+
+lemma hcUnnormSlack_eq_mul_hcSlack (V : Finset α) (ℋ : Finset (Finset α))
+    {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    hcUnnormSlack V ℋ ρ = (- Real.log (1 - ρ)) * hcSlack V ℋ ρ := by
+  have hpos : 0 < - Real.log (1 - ρ) := by
+    have := Real.log_neg (sub_pos.2 hρ1) (by linarith : 1 - ρ < 1)
+    linarith
+  unfold hcUnnormSlack hcSlack
+  rw [mul_sub, mul_div_cancel₀ _ hpos.ne']
+
+lemma vertexDeg_le_maxDeg (ℋ : Finset (Finset α)) (v : α) :
+    vertexDeg ℋ v ≤ maxDeg ℋ := by
+  by_cases hv : v ∈ activeVerts ℋ
+  · exact Finset.le_sup (f := vertexDeg ℋ) hv
+  · have hemp : ℋ.filter (fun E => v ∈ E) = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro E hE
+      rcases Finset.mem_filter.1 hE with ⟨hEℋ, hvE⟩
+      exact hv (Finset.mem_biUnion.2 ⟨E, hEℋ, hvE⟩)
+    simp [vertexDeg, hemp]
+
+lemma maxDeg_empty : maxDeg (∅ : Finset (Finset α)) = 0 := by
+  simp [maxDeg, activeVerts]
+
+lemma maxDeg_mono {ℋ₁ ℋ₂ : Finset (Finset α)} (hsub : ℋ₁ ⊆ ℋ₂) :
+    maxDeg ℋ₁ ≤ maxDeg ℋ₂ := by
+  unfold maxDeg
+  refine Finset.sup_le fun v _ => ?_
+  calc vertexDeg ℋ₁ v
+      ≤ vertexDeg ℋ₂ v := Finset.card_le_card (Finset.filter_subset_filter _ hsub)
+    _ ≤ maxDeg ℋ₂ := vertexDeg_le_maxDeg ℋ₂ v
+
+lemma effRank_ge_one (ℋ : Finset (Finset α)) : 1 ≤ effRank ℋ :=
+  le_max_left 1 _
+
+lemma card_le_effRank {ℋ : Finset (Finset α)} {E : Finset α} (hE : E ∈ ℋ) :
+    E.card ≤ effRank ℋ :=
+  le_trans (Finset.le_sup (f := Finset.card) hE) (le_max_right 1 _)
+
+lemma effRank_le_of_forall {ℋ : Finset (Finset α)} {r : ℕ} (hr : 1 ≤ r)
+    (hbound : ∀ E ∈ ℋ, E.card ≤ r) : effRank ℋ ≤ r :=
+  max_le hr (Finset.sup_le hbound)
+
+lemma effRank_mono {ℋ₁ ℋ₂ : Finset (Finset α)} (hsub : ℋ₁ ⊆ ℋ₂) :
+    effRank ℋ₁ ≤ effRank ℋ₂ :=
+  max_le_max_left 1 (Finset.sup_mono hsub)
+
+lemma effRank_le_card_activeVerts {ℋ : Finset (Finset α)}
+    (hne : 1 ≤ (activeVerts ℋ).card) :
+    effRank ℋ ≤ (activeVerts ℋ).card :=
+  effRank_le_of_forall hne fun E hE =>
+    Finset.card_le_card (Finset.subset_biUnion_of_mem id hE)
 
 end BasicLemmas
 

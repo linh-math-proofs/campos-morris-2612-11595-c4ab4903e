@@ -914,6 +914,401 @@ theorem sum_bernProb_filter_mono
         (Finset.insert_subset_insert a (Finset.mem_powerset.1 hYs)) hPY⟩
     nlinarith
 
+/-! ## Unnormalized Slack Nonnegativity & Lemma 2.1(4) (Harris Correlation and Marginal Bound) -/
+
+/-- Unnormalized hard-core KL slack $D(\mathcal{H}, \rho) \ge 0$ (Lemma 2.1(3)). -/
+theorem hcUnnormSlack_nonneg
+    {V : Finset α} {ℋ : Finset (Finset α)} {ρ : ℝ}
+    (hℋ : IsHypergraphOn V ℋ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+    0 ≤ hcUnnormSlack V ℋ ρ := by
+  unfold hcUnnormSlack
+  linarith [negLogIndep_le_neg_log_one_sub_mul_expectedBlocked hℋ hρ0 hρ1]
+
+/-- Lemma 2.1(4a) (Harris decreasing-event correlation inequality):
+under $V_\rho(W)$ ($\rho \in [0, 1]$), any two downward-closed families $\mathcal{A}, \mathcal{B} \subseteq 2^W$
+are positively correlated. -/
+theorem harris_decreasing_corr
+    (W : Finset α) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
+    (𝒜 ℬ : Finset (Finset α))
+    (h𝒜sub : 𝒜 ⊆ W.powerset) (hℬsub : ℬ ⊆ W.powerset)
+    (h𝒜down : ∀ S T : Finset α, S ⊆ T → T ∈ 𝒜 → S ∈ 𝒜)
+    (hℬdown : ∀ S T : Finset α, S ⊆ T → T ∈ ℬ → S ∈ ℬ) :
+    (∑ S ∈ 𝒜, bernProb W ρ S) * (∑ S ∈ ℬ, bernProb W ρ S) ≤
+      ∑ S ∈ 𝒜 ∩ ℬ, bernProb W ρ S := by
+  induction W using Finset.induction_on generalizing 𝒜 ℬ with
+  | empty =>
+    by_cases hA : (∅ : Finset α) ∈ 𝒜
+    · have hAeq : 𝒜 = {∅} := by
+        ext S
+        simp only [Finset.mem_singleton]
+        exact ⟨fun hS => Finset.subset_empty.1 (Finset.mem_powerset.1 (h𝒜sub hS)),
+          fun hS => hS ▸ hA⟩
+      by_cases hB : (∅ : Finset α) ∈ ℬ
+      · have hBeq : ℬ = {∅} := by
+          ext S
+          simp only [Finset.mem_singleton]
+          exact ⟨fun hS => Finset.subset_empty.1 (Finset.mem_powerset.1 (hℬsub hS)),
+            fun hS => hS ▸ hB⟩
+        simp [hAeq, hBeq, bernProb]
+      · have hBeq : ℬ = ∅ := by
+          rw [Finset.eq_empty_iff_forall_notMem]
+          intro S hS
+          have hSe : S = ∅ := Finset.subset_empty.1 (Finset.mem_powerset.1 (hℬsub hS))
+          exact hB (hSe ▸ hS)
+        simp [hBeq]
+    · have hAeq : 𝒜 = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro S hS
+        have hSe : S = ∅ := Finset.subset_empty.1 (Finset.mem_powerset.1 (h𝒜sub hS))
+        exact hA (hSe ▸ hS)
+      simp [hAeq]
+  | @insert a s ha ih =>
+    have hsplit : ∀ 𝒞 : Finset (Finset α), 𝒞 ⊆ (insert a s).powerset →
+        ∑ S ∈ 𝒞, bernProb (insert a s) ρ S =
+          (1 - ρ) * (∑ S ∈ s.powerset.filter (· ∈ 𝒞), bernProb s ρ S) +
+            ρ * (∑ S ∈ s.powerset.filter (fun S => insert a S ∈ 𝒞), bernProb s ρ S) := by
+      intro 𝒞 h𝒞sub
+      have h𝒞eq : 𝒞 = (insert a s).powerset.filter (· ∈ 𝒞) := by
+        ext S
+        simp only [Finset.mem_filter]
+        exact ⟨fun h => ⟨h𝒞sub h, h⟩, fun h => h.2⟩
+      conv_lhs => rw [h𝒞eq]
+      rw [Finset.sum_filter, sum_powerset_insert ha]
+      congr 1
+      · rw [Finset.sum_filter, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun S hS => ?_
+        split_ifs
+        · exact bernProb_insert_notMem ha (Finset.mem_powerset.1 hS)
+        · ring
+      · rw [Finset.sum_filter, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun S hS => ?_
+        split_ifs
+        · exact bernProb_insert_mem ha (Finset.mem_powerset.1 hS)
+        · ring
+    let 𝒜₀ := s.powerset.filter (· ∈ 𝒜)
+    let 𝒜₁ := s.powerset.filter (fun S => insert a S ∈ 𝒜)
+    let ℬ₀ := s.powerset.filter (· ∈ ℬ)
+    let ℬ₁ := s.powerset.filter (fun S => insert a S ∈ ℬ)
+    have hAB₀ : s.powerset.filter (· ∈ 𝒜 ∩ ℬ) = 𝒜₀ ∩ ℬ₀ := by
+      ext S
+      simp only [𝒜₀, ℬ₀, Finset.mem_inter, Finset.mem_filter]
+      tauto
+    have hAB₁ : s.powerset.filter (fun S => insert a S ∈ 𝒜 ∩ ℬ) = 𝒜₁ ∩ ℬ₁ := by
+      ext S
+      simp only [𝒜₁, ℬ₁, Finset.mem_inter, Finset.mem_filter]
+      tauto
+    have h𝒜₀down : ∀ S T : Finset α, S ⊆ T → T ∈ 𝒜₀ → S ∈ 𝒜₀ := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hTs, hT𝒜⟩
+      exact Finset.mem_filter.2
+        ⟨Finset.mem_powerset.2 (hST.trans (Finset.mem_powerset.1 hTs)), h𝒜down S T hST hT𝒜⟩
+    have hℬ₀down : ∀ S T : Finset α, S ⊆ T → T ∈ ℬ₀ → S ∈ ℬ₀ := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hTs, hTℬ⟩
+      exact Finset.mem_filter.2
+        ⟨Finset.mem_powerset.2 (hST.trans (Finset.mem_powerset.1 hTs)), hℬdown S T hST hTℬ⟩
+    have h𝒜₁down : ∀ S T : Finset α, S ⊆ T → T ∈ 𝒜₁ → S ∈ 𝒜₁ := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hTs, hT𝒜⟩
+      exact Finset.mem_filter.2
+        ⟨Finset.mem_powerset.2 (hST.trans (Finset.mem_powerset.1 hTs)),
+          h𝒜down (insert a S) (insert a T) (Finset.insert_subset_insert a hST) hT𝒜⟩
+    have hℬ₁down : ∀ S T : Finset α, S ⊆ T → T ∈ ℬ₁ → S ∈ ℬ₁ := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hTs, hTℬ⟩
+      exact Finset.mem_filter.2
+        ⟨Finset.mem_powerset.2 (hST.trans (Finset.mem_powerset.1 hTs)),
+          hℬdown (insert a S) (insert a T) (Finset.insert_subset_insert a hST) hTℬ⟩
+    have hih₀ := ih 𝒜₀ ℬ₀ (Finset.filter_subset _ _) (Finset.filter_subset _ _) h𝒜₀down hℬ₀down
+    have hih₁ := ih 𝒜₁ ℬ₁ (Finset.filter_subset _ _) (Finset.filter_subset _ _) h𝒜₁down hℬ₁down
+    have h𝒜₁sub₀ : 𝒜₁ ⊆ 𝒜₀ := by
+      intro S hS
+      rcases Finset.mem_filter.1 hS with ⟨hSs, hS𝒜⟩
+      exact Finset.mem_filter.2 ⟨hSs, h𝒜down S (insert a S) (Finset.subset_insert a S) hS𝒜⟩
+    have hℬ₁sub₀ : ℬ₁ ⊆ ℬ₀ := by
+      intro S hS
+      rcases Finset.mem_filter.1 hS with ⟨hSs, hSℬ⟩
+      exact Finset.mem_filter.2 ⟨hSs, hℬdown S (insert a S) (Finset.subset_insert a S) hSℬ⟩
+    have hA_le : ∑ S ∈ 𝒜₁, bernProb s ρ S ≤ ∑ S ∈ 𝒜₀, bernProb s ρ S :=
+      Finset.sum_le_sum_of_subset_of_nonneg h𝒜₁sub₀ (fun S _ _ => bernProb_nonneg s h0 h1 S)
+    have hB_le : ∑ S ∈ ℬ₁, bernProb s ρ S ≤ ∑ S ∈ ℬ₀, bernProb s ρ S :=
+      Finset.sum_le_sum_of_subset_of_nonneg hℬ₁sub₀ (fun S _ _ => bernProb_nonneg s h0 h1 S)
+    rw [hsplit 𝒜 h𝒜sub, hsplit ℬ hℬsub, hsplit (𝒜 ∩ ℬ) (Finset.inter_subset_left.trans h𝒜sub),
+      hAB₀, hAB₁]
+    have hdiff_nonneg :
+        0 ≤ ρ * (1 - ρ) *
+          ((∑ S ∈ 𝒜₀, bernProb s ρ S) - (∑ S ∈ 𝒜₁, bernProb s ρ S)) *
+          ((∑ S ∈ ℬ₀, bernProb s ρ S) - (∑ S ∈ ℬ₁, bernProb s ρ S)) :=
+      mul_nonneg
+        (mul_nonneg (mul_nonneg h0 (sub_nonneg.2 h1)) (sub_nonneg.2 hA_le))
+        (sub_nonneg.2 hB_le)
+    nlinarith
+
+private lemma bernProb_union_sdiff {V J Z : Finset α} {ρ : ℝ}
+    (hJV : J ⊆ V) (hZ : Z ⊆ V \ J) :
+    bernProb V ρ (J ∪ Z) = ρ ^ J.card * bernProb (V \ J) ρ Z := by
+  have hdisj : Disjoint J Z := Finset.disjoint_sdiff.mono_right hZ
+  have hJZV : J ∪ Z ⊆ V := Finset.union_subset hJV (hZ.trans Finset.sdiff_subset)
+  have hcard_union : (J ∪ Z).card = J.card + Z.card := Finset.card_union_of_disjoint hdisj
+  have hcard_V : (V \ J).card + J.card = V.card := Finset.card_sdiff_add_card_eq_card hJV
+  have hle_Z : Z.card ≤ (V \ J).card := Finset.card_le_card hZ
+  have hsub_card : V.card - (J.card + Z.card) = (V \ J).card - Z.card := by omega
+  simp only [bernProb, hZ, hJZV, ↓reduceIte, hcard_union, hsub_card, pow_add]
+  ring
+
+private lemma sum_bernProb_not_superset {W F : Finset α} {ρ : ℝ}
+    (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (hFne : F.Nonempty) (hFW : F ⊆ W) :
+    1 - ρ ≤ ∑ Z ∈ W.powerset.filter (fun Z => ¬ F ⊆ Z), bernProb W ρ Z := by
+  have hsum_sup : ∑ Z ∈ W.powerset.filter (F ⊆ ·), bernProb W ρ Z = ρ ^ F.card := by
+    calc ∑ Z ∈ W.powerset.filter (F ⊆ ·), bernProb W ρ Z
+        = ∑ U ∈ (W \ F).powerset, bernProb W ρ (F ∪ U) := by
+          symm
+          refine Finset.sum_bij (fun U _ => F ∪ U) ?_ ?_ ?_ ?_
+          · intro U hU
+            have hU' : U ⊆ W \ F := Finset.mem_powerset.1 hU
+            exact Finset.mem_filter.2
+              ⟨Finset.mem_powerset.2 (Finset.union_subset hFW (hU'.trans Finset.sdiff_subset)),
+                Finset.subset_union_left⟩
+          · intro U₁ hU₁ U₂ hU₂ heq
+            have hd1 : Disjoint F U₁ := Finset.disjoint_sdiff.mono_right (Finset.mem_powerset.1 hU₁)
+            have hd2 : Disjoint F U₂ := Finset.disjoint_sdiff.mono_right (Finset.mem_powerset.1 hU₂)
+            have := congrArg (· \ F) heq
+            simpa [Finset.union_sdiff_cancel_left hd1, Finset.union_sdiff_cancel_left hd2] using this
+          · intro Z hZ
+            rcases Finset.mem_filter.1 hZ with ⟨hZW, hFZ⟩
+            refine ⟨Z \ F, Finset.mem_powerset.2
+              (Finset.sdiff_subset_sdiff (Finset.mem_powerset.1 hZW) (Finset.Subset.refl F)),
+              Finset.union_sdiff_of_subset hFZ⟩
+          · intro _ _; rfl
+      _ = ∑ U ∈ (W \ F).powerset, ρ ^ F.card * bernProb (W \ F) ρ U :=
+          Finset.sum_congr rfl fun U hU => bernProb_union_sdiff hFW (Finset.mem_powerset.1 hU)
+      _ = ρ ^ F.card * ∑ U ∈ (W \ F).powerset, bernProb (W \ F) ρ U := by
+          rw [← Finset.mul_sum]
+      _ = ρ ^ F.card := by rw [sum_bernProb, mul_one]
+  have hpart :
+      (∑ Z ∈ W.powerset.filter (F ⊆ ·), bernProb W ρ Z) +
+        (∑ Z ∈ W.powerset.filter (fun Z => ¬ F ⊆ Z), bernProb W ρ Z) = 1 := by
+    rw [Finset.sum_filter_add_sum_filter_not, sum_bernProb]
+  have hpow : ρ ^ F.card ≤ ρ := by
+    calc ρ ^ F.card ≤ ρ ^ 1 := pow_le_pow_of_le_one h0 h1 hFne.card_pos
+      _ = ρ := pow_one ρ
+  linarith
+
+private lemma harris_avoid_family
+    (W : Finset α) {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
+    (𝒜 : Finset (Finset α)) (h𝒜sub : 𝒜 ⊆ W.powerset)
+    (h𝒜down : ∀ S T : Finset α, S ⊆ T → T ∈ 𝒜 → S ∈ 𝒜)
+    (𝒯 : Finset (Finset α)) (h𝒯 : ∀ F ∈ 𝒯, F.Nonempty ∧ F ⊆ W) :
+    (1 - ρ) ^ 𝒯.card * (∑ Z ∈ 𝒜, bernProb W ρ Z) ≤
+      ∑ Z ∈ 𝒜.filter (fun Z => ∀ F ∈ 𝒯, ¬ F ⊆ Z), bernProb W ρ Z := by
+  induction 𝒯 using Finset.induction_on with
+  | empty =>
+    simp
+  | @insert F 𝒯' hF ih =>
+    have h𝒯' : ∀ F' ∈ 𝒯', F'.Nonempty ∧ F' ⊆ W :=
+      fun F' hF' => h𝒯 F' (Finset.mem_insert_of_mem hF')
+    have hFprop := h𝒯 F (Finset.mem_insert_self F 𝒯')
+    let 𝒜' := 𝒜.filter (fun Z => ∀ F' ∈ 𝒯', ¬ F' ⊆ Z)
+    let ℬ := W.powerset.filter (fun Z => ¬ F ⊆ Z)
+    have hfilt_eq : 𝒜.filter (fun Z => ∀ F' ∈ insert F 𝒯', ¬ F' ⊆ Z) = 𝒜' ∩ ℬ := by
+      ext Z
+      simp only [𝒜', ℬ, Finset.mem_inter, Finset.mem_filter, Finset.mem_insert, forall_eq_or_imp]
+      constructor
+      · rintro ⟨hZ𝒜, hZF, hZ𝒯'⟩
+        exact ⟨⟨hZ𝒜, hZ𝒯'⟩, ⟨h𝒜sub hZ𝒜, hZF⟩⟩
+      · rintro ⟨⟨hZ𝒜, hZ𝒯'⟩, ⟨_, hZF⟩⟩
+        exact ⟨hZ𝒜, hZF, hZ𝒯'⟩
+    have h𝒜'sub : 𝒜' ⊆ W.powerset := (Finset.filter_subset _ _).trans h𝒜sub
+    have h𝒜'down : ∀ S T : Finset α, S ⊆ T → T ∈ 𝒜' → S ∈ 𝒜' := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hT𝒜, hT𝒯'⟩
+      exact Finset.mem_filter.2 ⟨h𝒜down S T hST hT𝒜, fun F' hF' hF'S => hT𝒯' F' hF' (hF'S.trans hST)⟩
+    have hℬdown : ∀ S T : Finset α, S ⊆ T → T ∈ ℬ → S ∈ ℬ := by
+      intro S T hST hT
+      rcases Finset.mem_filter.1 hT with ⟨hTW, hTF⟩
+      exact Finset.mem_filter.2
+        ⟨Finset.mem_powerset.2 (hST.trans (Finset.mem_powerset.1 hTW)), fun hFS => hTF (hFS.trans hST)⟩
+    have hcorr := harris_decreasing_corr W h0 h1 𝒜' ℬ h𝒜'sub (Finset.filter_subset _ _) h𝒜'down hℬdown
+    have hB_ge := sum_bernProb_not_superset h0 h1 hFprop.1 hFprop.2
+    have h𝒜'_nonneg : 0 ≤ ∑ Z ∈ 𝒜', bernProb W ρ Z :=
+      Finset.sum_nonneg fun Z _ => bernProb_nonneg W h0 h1 Z
+    have h1ρ : 0 ≤ 1 - ρ := sub_nonneg.2 h1
+    rw [hfilt_eq, Finset.card_insert_of_notMem hF, pow_succ']
+    calc (1 - ρ) * (1 - ρ) ^ 𝒯'.card * (∑ Z ∈ 𝒜, bernProb W ρ Z)
+        = (1 - ρ) * ((1 - ρ) ^ 𝒯'.card * (∑ Z ∈ 𝒜, bernProb W ρ Z)) := by ring
+      _ ≤ (1 - ρ) * (∑ Z ∈ 𝒜', bernProb W ρ Z) := mul_le_mul_of_nonneg_left (ih h𝒯') h1ρ
+      _ = (∑ Z ∈ 𝒜', bernProb W ρ Z) * (1 - ρ) := mul_comm _ _
+      _ ≤ (∑ Z ∈ 𝒜', bernProb W ρ Z) * (∑ Z ∈ ℬ, bernProb W ρ Z) :=
+          mul_le_mul_of_nonneg_left hB_ge h𝒜'_nonneg
+      _ ≤ ∑ Z ∈ 𝒜' ∩ ℬ, bernProb W ρ Z := hcorr
+
+/-- Lemma 2.1(4b) (Harris hard-core marginal lower bound):
+for $\Delta_0 \ge \max(1, \Delta(\mathcal{H}))$ and every nonempty $J \in \mathcal{I}(\mathcal{H})$,
+$p_J^{\mathcal{H}, \rho} \ge \rho^{|J|} (1 - \rho)^{|J| \Delta_0}$. -/
+theorem hcMarg_harris_lower_bound
+    {V : Finset α} {ℋ : Finset (Finset α)} {Δ₀ : ℕ} {ρ : ℝ} {J : Finset α}
+    (hℋ : IsHypergraphOn V ℋ) (hΔ₁ : 1 ≤ Δ₀) (hdeg : maxDeg ℋ ≤ Δ₀)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    (hJ : J ∈ indepSets V ℋ) (hJne : J.Nonempty) :
+    ρ ^ J.card * (1 - ρ) ^ (J.card * Δ₀) ≤ hcMarg V ℋ ρ J := by
+  have _ := hΔ₁
+  have _ := hJne
+  have hJV : J ⊆ V := (mem_indepSets.1 hJ).1
+  have hZpos : 0 < hcPartition V ℋ ρ := hcPartition_pos hℋ hρ0 hρ1
+  have hIpos : 0 < indepProb V ℋ ρ := indepProb_pos hℋ hρ0 hρ1
+  have hmarg_mul :
+      hcMarg V ℋ ρ J * indepProb V ℋ ρ =
+        ∑ Y ∈ (indepSets V ℋ).filter (J ⊆ ·), bernProb V ρ Y := by
+    unfold hcMarg
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun Y hY => ?_
+    have hYI : Y ∈ indepSets V ℋ := (Finset.mem_filter.1 hY).1
+    rw [indepProb_eq_mul_hcPartition V ℋ hρ1]
+    simp only [hcProb, hYI, ↓reduceIte]
+    have hZne : hcPartition V ℋ ρ ≠ 0 := hZpos.ne'
+    calc (activity ρ) ^ Y.card / hcPartition V ℋ ρ * ((1 - ρ) ^ V.card * hcPartition V ℋ ρ)
+        = (1 - ρ) ^ V.card * (activity ρ) ^ Y.card := by field_simp [hZne]
+      _ = bernProb V ρ Y := (bernProb_eq_pow_mul_activity hρ1 (mem_indepSets.1 hYI).1).symm
+  let ℋ_touch := ℋ.filter (fun E => (E ∩ J).Nonempty)
+  let ℋ_far := ℋ.filter (fun E => Disjoint E J)
+  let 𝒯 := ℋ_touch.image (· \ J)
+  have htouch_card : ℋ_touch.card ≤ J.card * Δ₀ := by
+    have hsub : ℋ_touch ⊆ J.biUnion (fun v => ℋ.filter (fun E => v ∈ E)) := by
+      intro E hE
+      rcases Finset.mem_filter.1 hE with ⟨hEℋ, ⟨v, hv⟩⟩
+      rcases Finset.mem_inter.1 hv with ⟨hvE, hvJ⟩
+      exact Finset.mem_biUnion.2 ⟨v, hvJ, Finset.mem_filter.2 ⟨hEℋ, hvE⟩⟩
+    calc ℋ_touch.card
+        ≤ (J.biUnion (fun v => ℋ.filter (fun E => v ∈ E))).card := Finset.card_le_card hsub
+      _ ≤ ∑ v ∈ J, (ℋ.filter (fun E => v ∈ E)).card := Finset.card_biUnion_le
+      _ = ∑ v ∈ J, vertexDeg ℋ v := rfl
+      _ ≤ ∑ _v ∈ J, Δ₀ := Finset.sum_le_sum fun v _ => (vertexDeg_le_maxDeg ℋ v).trans hdeg
+      _ = J.card * Δ₀ := by simp
+  have h𝒯_card : 𝒯.card ≤ J.card * Δ₀ := Finset.card_image_le.trans htouch_card
+  have h𝒯_prop : ∀ F ∈ 𝒯, F.Nonempty ∧ F ⊆ V \ J := by
+    intro F hF
+    rcases Finset.mem_image.1 hF with ⟨E, hE, rfl⟩
+    have hEℋ : E ∈ ℋ := (Finset.mem_filter.1 hE).1
+    refine ⟨Finset.sdiff_nonempty.2 ((mem_indepSets.1 hJ).2 E hEℋ), ?_⟩
+    exact Finset.sdiff_subset_sdiff (hℋ E hEℋ).2 (Finset.Subset.refl J)
+  let S_good := (indepSets (V \ J) ℋ_far).filter (fun Z => ∀ F ∈ 𝒯, ¬ F ⊆ Z)
+  have hsum_eq :
+      ∑ Y ∈ (indepSets V ℋ).filter (J ⊆ ·), bernProb V ρ Y =
+        ρ ^ J.card * ∑ Z ∈ S_good, bernProb (V \ J) ρ Z := by
+    rw [Finset.mul_sum]
+    symm
+    refine Finset.sum_bij (fun Z _ => J ∪ Z) ?_ ?_ ?_ ?_
+    · intro Z hZ
+      rcases Finset.mem_filter.1 hZ with ⟨hZfar, hZavoid⟩
+      rcases mem_indepSets.1 hZfar with ⟨hZVJ, hZno⟩
+      refine Finset.mem_filter.2 ⟨mem_indepSets.2
+        ⟨Finset.union_subset hJV (hZVJ.trans Finset.sdiff_subset), fun E hE hEJZ => ?_⟩,
+        Finset.subset_union_left⟩
+      by_cases hdisj : Disjoint E J
+      · refine hZno E (Finset.mem_filter.2 ⟨hE, hdisj⟩) fun x hx => ?_
+        rcases Finset.mem_union.1 (hEJZ hx) with hxJ | hxZ
+        · exact absurd hxJ (Finset.disjoint_left.1 hdisj hx)
+        · exact hxZ
+      · have hne : (E ∩ J).Nonempty := by
+          rw [Finset.nonempty_iff_ne_empty]
+          exact fun hemp => hdisj (Finset.disjoint_iff_inter_eq_empty.2 hemp)
+        have hFmem : E \ J ∈ 𝒯 :=
+          Finset.mem_image.2 ⟨E, Finset.mem_filter.2 ⟨hE, hne⟩, rfl⟩
+        refine hZavoid (E \ J) hFmem fun x hx => ?_
+        rcases Finset.mem_sdiff.1 hx with ⟨hxE, hxJ⟩
+        rcases Finset.mem_union.1 (hEJZ hxE) with hxJ' | hxZ
+        · exact absurd hxJ' hxJ
+        · exact hxZ
+    · intro Z₁ hZ₁ Z₂ hZ₂ heq
+      have hd1 : Disjoint J Z₁ :=
+        Finset.disjoint_sdiff.mono_right (mem_indepSets.1 (Finset.mem_filter.1 hZ₁).1).1
+      have hd2 : Disjoint J Z₂ :=
+        Finset.disjoint_sdiff.mono_right (mem_indepSets.1 (Finset.mem_filter.1 hZ₂).1).1
+      have := congrArg (· \ J) heq
+      simpa [Finset.union_sdiff_cancel_left hd1, Finset.union_sdiff_cancel_left hd2] using this
+    · intro Y hY
+      rcases Finset.mem_filter.1 hY with ⟨hYI, hJY⟩
+      rcases mem_indepSets.1 hYI with ⟨hYV, hYno⟩
+      refine ⟨Y \ J, Finset.mem_filter.2 ⟨mem_indepSets.2
+        ⟨Finset.sdiff_subset_sdiff hYV (Finset.Subset.refl J), fun E hE hEYJ =>
+          hYno E (Finset.mem_filter.1 hE).1 (hEYJ.trans Finset.sdiff_subset)⟩,
+        fun F hF hFYJ => ?_⟩, Finset.union_sdiff_of_subset hJY⟩
+      rcases Finset.mem_image.1 hF with ⟨E, hE, rfl⟩
+      refine hYno E (Finset.mem_filter.1 hE).1 fun x hxE => ?_
+      by_cases hxJ : x ∈ J
+      · exact hJY hxJ
+      · exact (Finset.mem_sdiff.1 (hFYJ (Finset.mem_sdiff.2 ⟨hxE, hxJ⟩))).1
+    · intro Z hZ
+      exact (bernProb_union_sdiff hJV (mem_indepSets.1 (Finset.mem_filter.1 hZ).1).1).symm
+  have hfar_hyp_VJ : IsHypergraphOn (V \ J) ℋ_far := by
+    intro E hE
+    rcases Finset.mem_filter.1 hE with ⟨hEℋ, hdisj⟩
+    refine ⟨(hℋ E hEℋ).1, fun x hx => Finset.mem_sdiff.2
+      ⟨(hℋ E hEℋ).2 hx, Finset.disjoint_left.1 hdisj hx⟩⟩
+  have hfar_hyp_V : IsHypergraphOn V ℋ_far :=
+    isHypergraphOn_subset (Finset.filter_subset _ _) hℋ
+  have hfar_indep_eq : indepProb (V \ J) ℋ_far ρ = indepProb V ℋ_far ρ := by
+    have h1 := negLogIndep_activeVerts hfar_hyp_VJ hρ0 hρ1
+    have h2 := negLogIndep_activeVerts hfar_hyp_V hρ0 hρ1
+    have hlog : Real.log (indepProb (V \ J) ℋ_far ρ) = Real.log (indepProb V ℋ_far ρ) := by
+      unfold negLogIndep at h1 h2
+      linarith
+    exact Real.log_injOn_pos (indepProb_pos hfar_hyp_VJ hρ0 hρ1)
+      (indepProb_pos hfar_hyp_V hρ0 hρ1) hlog
+  have hfar_ge : indepProb V ℋ ρ ≤ indepProb (V \ J) ℋ_far ρ := by
+    rw [hfar_indep_eq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg
+      (indepSets_subset_of_hypergraph_subset (Finset.filter_subset _ _))
+      (fun Y _ _ => bernProb_nonneg V hρ0.le hρ1.le Y)
+  have hS_good_ge :
+      (1 - ρ) ^ 𝒯.card * indepProb (V \ J) ℋ_far ρ ≤ ∑ Z ∈ S_good, bernProb (V \ J) ρ Z :=
+    harris_avoid_family (V \ J) hρ0.le hρ1.le (indepSets (V \ J) ℋ_far)
+      (Finset.filter_subset _ _) (fun S T hST hT => indepSets_downward hT hST) 𝒯 h𝒯_prop
+  have hpow_le : (1 - ρ) ^ (J.card * Δ₀) ≤ (1 - ρ) ^ 𝒯.card :=
+    pow_le_pow_of_le_one (sub_nonneg.2 hρ1.le) (by linarith) h𝒯_card
+  have hprod :
+      (ρ ^ J.card * (1 - ρ) ^ (J.card * Δ₀)) * indepProb V ℋ ρ ≤
+        hcMarg V ℋ ρ J * indepProb V ℋ ρ := by
+    rw [hmarg_mul, hsum_eq]
+    calc (ρ ^ J.card * (1 - ρ) ^ (J.card * Δ₀)) * indepProb V ℋ ρ
+        = ρ ^ J.card * ((1 - ρ) ^ (J.card * Δ₀) * indepProb V ℋ ρ) := by ring
+      _ ≤ ρ ^ J.card * ((1 - ρ) ^ 𝒯.card * indepProb (V \ J) ℋ_far ρ) := by
+          refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hρ0.le _)
+          exact mul_le_mul hpow_le hfar_ge hIpos.le (pow_nonneg (sub_nonneg.2 hρ1.le) _)
+      _ ≤ ρ ^ J.card * ∑ Z ∈ S_good, bernProb (V \ J) ρ Z :=
+          mul_le_mul_of_nonneg_left hS_good_ge (pow_nonneg hρ0.le _)
+  exact le_of_mul_le_mul_right hprod hIpos
+
+/-- Lemma 2.1(4c) (Strict half-density marginal lower bound for $\rho < \frac{1}{2\Delta_0}$):
+$p_J^{\mathcal{H}, \rho} > (\frac{1}{2} \rho)^{|J|}$. -/
+theorem hcMarg_harris_half_lower_bound
+    {V : Finset α} {ℋ : Finset (Finset α)} {Δ₀ : ℕ} {ρ : ℝ} {J : Finset α}
+    (hℋ : IsHypergraphOn V ℋ) (hΔ₁ : 1 ≤ Δ₀) (hdeg : maxDeg ℋ ≤ Δ₀)
+    (hρ0 : 0 < ρ) (hρ_lt : ρ < 1 / (2 * (Δ₀ : ℝ)))
+    (hJ : J ∈ indepSets V ℋ) (hJne : J.Nonempty) :
+    ((1 / 2 : ℝ) * ρ) ^ J.card < hcMarg V ℋ ρ J := by
+  have hΔ_ge1 : (1 : ℝ) ≤ (Δ₀ : ℝ) := by exact_mod_cast hΔ₁
+  have h2Δ_pos : (0 : ℝ) < 2 * (Δ₀ : ℝ) := by linarith
+  have hΔρ_lt : (Δ₀ : ℝ) * ρ < 1 / 2 := by
+    have hmul := (lt_div_iff₀ h2Δ_pos).1 hρ_lt
+    linarith
+  have hρ1 : ρ < 1 := by
+    have : 1 / (2 * (Δ₀ : ℝ)) ≤ 1 / 2 := by
+      rw [div_le_div_iff₀ h2Δ_pos (by norm_num : (0 : ℝ) < 2)]
+      linarith
+    linarith
+  have hbern : 1 - (Δ₀ : ℝ) * ρ ≤ (1 - ρ) ^ Δ₀ := by
+    have h := one_add_mul_le_pow (a := -ρ) (by linarith : (-2 : ℝ) ≤ -ρ) Δ₀
+    simpa [sub_eq_add_neg, mul_comm] using h
+  have hhalf_lt : (1 / 2 : ℝ) < (1 - ρ) ^ Δ₀ := by linarith
+  have hpow_lt : (1 / 2 : ℝ) ^ J.card < (1 - ρ) ^ (J.card * Δ₀) := by
+    rw [mul_comm, pow_mul]
+    exact pow_lt_pow_left₀ hhalf_lt (by norm_num) hJne.card_pos.ne'
+  have hmul_lt : ((1 / 2 : ℝ) * ρ) ^ J.card < ρ ^ J.card * (1 - ρ) ^ (J.card * Δ₀) := by
+    rw [mul_pow, mul_comm ((1 / 2 : ℝ) ^ J.card)]
+    exact mul_lt_mul_of_pos_left hpow_lt (pow_pos hρ0 _)
+  exact lt_of_lt_of_le hmul_lt (hcMarg_harris_lower_bound hℋ hΔ₁ hdeg hρ0 hρ1 hJ hJne)
+
 end HardCoreCalculus
 
 end OneDensityUniversality

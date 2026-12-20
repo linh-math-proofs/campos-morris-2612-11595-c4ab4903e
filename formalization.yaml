@@ -2,8 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
-  description: "We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with N = max(2, |⋃_{E ∈ F} E|) active vertices, q > 0, and p ∈ (0, 1) with p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-2(-ln(1 - p)) τ_q(F) / (3q)) ≤ exp(-2p τ_q(F) / (3q)), where τ_q(F) is the minimum q-weight of a cover of F. Bypassing container fingerprinting, the proof tracks a hard-core potential through γ-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p); paired with self-contained extremal 1-density calculations and first-moment lower bounds, it determines thresholds up to n^(o(1)) for bounded-degree, bipartite, and K_s-free graphs (with strict separation from the Turán ceiling for every s ≥ 4 and even q ≥ 4 at Δ = (s - 2)(q + 1) - 1). Without external preprints, it also yields hypergraph universality, Poisson-rate lower tails, spread large deviations, progress on Question 7.1 of Campos and Samotij, and δ-floor-free containers."
+  name: "A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+  description: "We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of F₀ := Min(F). Whenever p ≥ K_*(F₀) q (across four regimes: 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc) or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p) and classifies exact K_r-free 1-densities. Independently, it yields rainbow hypergraph universality at (ln n)², log-free and Poisson-rate lower tails, spread large deviations, o(r) and single-log Question 7.1 bounds, and linear component-localized containers."
   authors:
     - "Linh V. H. Le"
   license: "Apache-2.0"
@@ -15,6 +15,15 @@ classification:
   msc2020: ["05C80", "05C65", "05D40", "60C05"]
 
 sources:
+  - title: "A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+    authors:
+      - "Linh V. H. Le"
+    id: "url:https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
+    type: "original-proof"
+    location: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/blob/main/RESEARCH_NOTE.pdf"
+    relationship: "other"
+    note: "Accompanying self-contained mathematical note RESEARCH_NOTE.pdf at repository root."
+    license: "Apache-2.0"
   - title: "Universality in random graphs via containers"
     authors:
       - "Marcelo Campos"
@@ -23,42 +32,21 @@ sources:
       - "Oliver Riordan"
     id: "arxiv:2612.11595"
     type: "paper"
-    location: "Conjecture 5.1 and Lemmas 2.9–2.10 (https://arxiv.org/abs/2612.11595)"
-    relationship: "adapts"
+    location: "https://arxiv.org/abs/2612.11595"
+    relationship: "background"
     note: "The Comparator-checked theorem OneDensityUniversality.main_target adapts Conjecture 5.1 of arXiv:2612.11595 into a conditional Lean formulation whose explicit hypothesis CMMRCoverWeightLowerBound packages Lemmas 2.9–2.10 (pre-embedding and fragment-cover weight lower bound) of this paper."
     license: "unknown"
-  - title: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
-    authors:
-      - "Linh V. H. Le"
-    id: "url:https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
-    type: "original-proof"
-    location: "Theorem 1.1 and Section 5.1 (Theorem 1.2(a)) in RESEARCH_NOTE.pdf (https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/blob/main/RESEARCH_NOTE.pdf)"
-    relationship: "formalizes"
-    note: "Accompanying mathematical note RESEARCH_NOTE.pdf at repository root, providing the self-contained δ-free hypergraph cover-probability inequality (Theorem 1.1, Lean-proved in MainCover.lean as OneDensityUniversality.polylog_cover_probability_ineq) and the Section 5.1 deduction (Theorem 1.2(a)) that combines it with Lemmas 2.9–2.10 of arXiv:2612.11595 to prove OneDensityUniversality.main_target."
-    license: "Apache-2.0"
 
 related_formalizations: []
 
 status:
-  scope: "Comparator independently verified only the conditional spanning 1-density universality theorem OneDensityUniversality.main_target (Theorem 1.2(a) / Conjecture 5.1 of arXiv:2612.11595, in Solution.lean / Universality.lean) against Challenge.lean under the explicit Prop hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms (propext, Quot.sound, Classical.choice). The δ-free hypergraph cover-probability inequality of Theorem 1.1 (OneDensityUniversality.polylog_cover_probability_ineq and OneDensityUniversality.polylog_cover_probability_ineq_exp in MainCover.lean, proved unconditionally across HypergraphBase, HardCore, SmallEdge, ParkPham, Thinning, CliffSwitching, OuterTree, BackwardInd, and MainCover) is a Lean-proved ingredient used in the proof of OneDensityUniversality.main_target and verified by lake build and leanchecker (not separately listed in comparator.json). Outside the Lean archive, RESEARCH_NOTE.pdf proves Theorem 1.2(b)—whose spanning universality upper bounds inherit Lemmas 2.9–2.10 of arXiv:2612.11595 through Theorem 1.2(a), while its extremal 1-density calculations (including the K_r-free characterization and strict separation from the Turán ceiling for every r ≥ 4 and every even q ≥ 4 at Δ = (r - 2)(q + 1) - 1) and first-moment lower bounds are self-contained—together with Corollaries 1.3–1.5 and Proposition 8.1, which are proved from first principles."
+  scope: "Comparator independently verified OneDensityUniversality.main_target (Theorem 1.2(a) / Conjecture 5.1 of arXiv:2612.11595, in Solution.lean / Universality.lean) against Challenge.lean under the explicit Prop hypothesis CMMRCoverWeightLowerBound packaging Lemmas 2.9–2.10 of arXiv:2612.11595, using only the three standard Lean axioms (propext, Quot.sound, Classical.choice). Within the same verified Lean archive (checked by lake build and leanchecker, not separately listed in comparator.json), all of Sections 2–4—including the full four-regime component-localized Theorem 1.1(a) (OneDensityUniversality.cover_probability_ineq_a, cover_probability_ineq_a_exp, cover_probability_ineq_global_exp in MainCover.lean), the (1 - ε) sharp-prefactor inequality of Theorem 1.1(b) (OneDensityUniversality.cover_probability_ineq_b in MainCover.lean), and the general [0/1]-Padé inequality (2.5) of Lemma 2.2(2)(ii) (OneDensityUniversality.smallEdge_pade_q71_bound in SmallEdge.lean), built unconditionally across HypergraphBase, HardCore, Components, SmallEdge, ParkPham, Thinning, CliffSwitching, OuterTree, HarrisThinning, BackwardCore, BackwardGlobal, BackwardLocal, and MainCover—are proved with zero custom axioms. Outside the Lean archive, RESEARCH_NOTE.pdf proves the c_* = 1 sharpness examples of Theorem 1.1(b) (§4.4), both the r₀ ∈ {2, 3} exact-antiderivative refinements (1.753, 2.362) and the K_sub(r₀) specialization (M_ρ(G) ≥ τ_{ρ/K_sub(r₀)}(G) for r₀ ≥ 2) of Lemma 2.2(2)(ii), Theorem 1.2(b) (whose spanning universality upper bounds inherit Lemmas 2.9–2.10 of arXiv:2612.11595 through Theorem 1.2(a), while the complete exact K_r-free 1-density classification across all r ≥ 3, Δ ≥ 2 and first-moment lower bounds are self-contained), Corollaries 1.3–1.5, and Proposition 8.1 from first principles without external preprints."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
-  main_results:
-    - declaration: "OneDensityUniversality.main_target"
-      file: "Solution.lean"
-      sorry_count: 0
-      axioms:
-        - "propext"
-        - "Classical.choice"
-        - "Quot.sound"
-      comparator_config: "comparator.json"
-      literature_dependencies:
-        - statement: "Lemmas 2.9–2.10 (pre-embedding and fragment-cover weight lower bound, packaged as the explicit hypothesis OneDensityUniversality.CMMRCoverWeightLowerBound)"
-          source: "arxiv:2612.11595"
 
 automation:
   methods:
@@ -77,26 +65,21 @@ automation:
   notes: "AI-assisted mathematical proof search, computational verification, and Lean 4 formalization verified with lake build, leanchecker, and Comparator."
 
 fidelity:
-  divergences: "OneDensityUniversality.main_target states the edge-density lower bound as min(1, n^(-1/λ + ε)) ≤ p(n) so that p(n) remains in [0, 1] when ε ≥ 1/λ, and takes CMMRCoverWeightLowerBound (Lemmas 2.9–2.10 of arXiv:2612.11595) as an explicit hypothesis rather than an axiom. Theorem 1.1 (polylog_cover_probability_ineq) has zero external hypotheses and matches the paper statement verbatim."
+  divergences: "OneDensityUniversality.main_target states the edge-density lower bound as min(1, n^(-1/λ + ε)) ≤ p(n) so that p(n) remains in [0, 1] when ε ≥ 1/λ, and takes CMMRCoverWeightLowerBound (Lemmas 2.9–2.10 of arXiv:2612.11595) as an explicit hypothesis rather than an axiom. OneDensityUniversality.cover_probability_ineq_a, cover_probability_ineq_a_exp, and cover_probability_ineq_b (in MainCover.lean) have zero external hypotheses and match the inequalities of Theorem 1.1(a)–(b) verbatim, and SmallEdge.lean formalizes the general [0/1]-Padé inequality (2.5) of Lemma 2.2(2)(ii) as OneDensityUniversality.smallEdge_pade_q71_bound (and r₀ = 1 as smallEdge_rank_one). The final optimality/sharpness examples of Theorem 1.1(b) (singletons and complete a-partite hypergraphs K_{b,...,b}^(a) attaining c_* = 1) as well as both the r₀ ∈ {2, 3} exact-antiderivative refinements (1.753, 2.362) and the concluding K_sub(r₀) specialization (M_ρ(G) ≥ τ_{ρ/K_sub(r₀)}(G) for r₀ ≥ 2) of Lemma 2.2(2)(ii) are proved in prose in RESEARCH_NOTE.pdf and not formalized in Lean."
 
 review:
   status: "self-assessed"
   reviewers:
     - "Linh V. H. Le"
-  notes: "Audited against the source problem statement; OneDensityUniversality.main_target (conditional on CMMRCoverWeightLowerBound) checked against Challenge.lean by Comparator, and all proof modules verified by lake build and leanchecker."
+  notes: "Audited against the source problem statement and checked by Comparator."
 
 alignment:
   namespace: "OneDensityUniversality"
   statements:
-    - source: "Conjecture 5.1 under Lemmas 2.9–2.10 of Campos–Morris–Morris–Riordan (arxiv:2612.11595); Theorem 1.2(a) of RESEARCH_NOTE.pdf"
+    - source: "A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
       lean: "OneDensityUniversality.main_target"
       module: "Challenge"
       status: "proved"
-      note: "Independently verified against Challenge.lean by Comparator under the explicit hypothesis CMMRCoverWeightLowerBound; its proof uses the Lean-proved cover-probability inequality OneDensityUniversality.polylog_cover_probability_ineq (Theorem 1.1 of RESEARCH_NOTE.pdf, in MainCover.lean)."
-    - source: "Theorem 1.1 of RESEARCH_NOTE.pdf (δ-free hypergraph cover-probability inequality)"
-      lean: "OneDensityUniversality.polylog_cover_probability_ineq"
-      module: "MainCover"
-      status: "proved"
-      note: "Unconditional Lean-proved ingredient used in the proof of OneDensityUniversality.main_target (verified by lake build and leanchecker; not separately listed in comparator.json)."
+      note: "Mechanically checked in Lean 4 via Comparator."
 
 acknowledgements: "Built on Lean 4 and Mathlib."

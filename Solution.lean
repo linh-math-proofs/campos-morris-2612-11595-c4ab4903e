@@ -7,11 +7,13 @@ public import Universality
 # Solution: Spanning $1$-Density Universality in Random Graphs
 
 Top-level assembly proving `OneDensityUniversality.main_target` (Conjecture 5.1 of
-Campos–Morris–Morris–Riordan, arXiv:2612.11595) from the self-contained polylogarithmic
-hypergraph cover-probability inequality (`MainCover.polylog_cover_probability_ineq`,
-built on `HypergraphBase`, `HardCore`, `SmallEdge`, `ParkPham`, `Thinning`,
-`CliffSwitching`, `OuterTree`, and `BackwardInd`) together with the explicit hypothesis
-`CMMRCoverWeightLowerBound` (`Universality.main_target_proof`).
+Campos–Morris–Morris–Riordan, arXiv:2612.11595) from the self-contained component-localized,
+local-degree, and linear-$r_0$ hypergraph cover-probability inequality
+(`MainCover.cover_probability_ineq_a`, `MainCover.cover_probability_ineq_b`, built on
+`HypergraphBase`, `HardCore`, `Components`, `SmallEdge`, `ParkPham`, `Thinning`,
+`CliffSwitching`, `OuterTree`, `HarrisThinning`, `BackwardCore`, `BackwardGlobal`,
+and `BackwardLocal`) together with the explicit hypothesis `CMMRCoverWeightLowerBound`
+(`Universality.main_target_proof`).
 -/
 
 @[expose] public section

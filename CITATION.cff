@@ -1,16 +1,16 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
-title: "A δ-Free Polylogarithmic Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
+title: "A δ-Free Component-Localized Cover-Probability Inequality and 1-Density Universality in Random Graphs and Hypergraphs"
 version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
     family-names: "Le"
     orcid: "https://orcid.org/0009-0009-4743-5806"
-abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality: for every r-bounded hypergraph F on a finite set V₀ with N = max(2, |⋃_{E ∈ F} E|) active vertices, q > 0, and p ∈ (0, 1) with p ≥ min(30 r, 4 × 10⁵ (ln N)² ln(e r)) q, the p-random subset V_p ⊆ V₀ is independent in F with probability at most exp(-2(-ln(1 - p)) τ_q(F) / (3q)) ≤ exp(-2p τ_q(F) / (3q)), where τ_q(F) is the minimum q-weight of a cover of F. Bypassing container fingerprinting, the proof tracks a hard-core potential through γ-thinning, non-minimal cliff switching, and a two-rule decision tree. Combined with the pre-embedding and fragment-cover lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p); paired with self-contained extremal 1-density calculations and first-moment lower bounds, it determines thresholds up to n^(o(1)) for bounded-degree, bipartite, and K_s-free graphs (with strict separation from the Turán ceiling for every s ≥ 4 and even q ≥ 4 at Δ = (s - 2)(q + 1) - 1). Without external preprints, it also yields hypergraph universality, Poisson-rate lower tails, spread large deviations, progress on Question 7.1 of Campos and Samotij, and δ-floor-free containers."
+abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of F₀ := Min(F). Whenever p ≥ K_*(F₀) q (across four regimes: 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc) or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p) and classifies exact K_r-free 1-densities. Independently, it yields rainbow hypergraph universality at (ln n)², log-free and Poisson-rate lower tails, spread large deviations, o(r) and single-log Question 7.1 bounds, and linear component-localized containers."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
-date-released: "2026-12-19"
+date-released: "2026-12-20"
 doi: "10.5281/zenodo.25362255"
 identifiers:
   - type: doi

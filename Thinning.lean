@@ -1449,6 +1449,135 @@ theorem thin_kl_drift
   unfold hcSlack
   linarith
 
+/-- Lemma 2.4(1) (Shrinking-map edge-count invariance):
+if $f$ maps $\mathcal{B}$ injectively into $\mathcal{A}$ with $F \subseteq f(F)$, then $|\mathcal{B}| \le |\mathcal{A}|$. -/
+theorem shrinking_map_card_le
+    {𝒜 ℬ : Finset (Finset α)} (f : Finset α → Finset α)
+    (hmem : ∀ F ∈ ℬ, f F ∈ 𝒜) (hinj : Set.InjOn f ℬ) :
+    ℬ.card ≤ 𝒜.card :=
+  Finset.card_le_card_of_injOn f hmem hinj
+
+/-- Lemma 2.4(1) (Shrinking-map maximum-degree invariance):
+if $f$ maps $\mathcal{B}$ injectively into $\mathcal{A}$ with $F \subseteq f(F)$, then $\Delta(\mathcal{B}) \le \Delta(\mathcal{A})$. -/
+theorem shrinking_map_maxDeg_le
+    {𝒜 ℬ : Finset (Finset α)} (f : Finset α → Finset α)
+    (hmem : ∀ F ∈ ℬ, f F ∈ 𝒜) (hsub : ∀ F ∈ ℬ, F ⊆ f F) (hinj : Set.InjOn f ℬ) :
+    maxDeg ℬ ≤ maxDeg 𝒜 := by
+  unfold maxDeg
+  refine Finset.sup_le fun v _ => ?_
+  have hdeg_le : vertexDeg ℬ v ≤ vertexDeg 𝒜 v := by
+    unfold vertexDeg
+    refine Finset.card_le_card_of_injOn f ?_ ?_
+    · intro F hF
+      rcases Finset.mem_filter.1 hF with ⟨hFℬ, hvF⟩
+      exact Finset.mem_filter.2 ⟨hmem F hFℬ, hsub F hFℬ hvF⟩
+    · intro F₁ hF₁ F₂ hF₂ heq
+      exact hinj (Finset.mem_filter.1 hF₁).1 (Finset.mem_filter.1 hF₂).1 heq
+  exact hdeg_le.trans (vertexDeg_le_maxDeg 𝒜 v)
+
+/-- Lemma 2.4(1) specialization: $|\mathcal{H}_A| \le |\mathcal{H}|$ and $\Delta(\mathcal{H}_A) \le \Delta(\mathcal{H})$. -/
+theorem thinRemHyp_card_le (ℋ : Finset (Finset α)) (A : Finset α) :
+    (thinRemHyp ℋ A).card ≤ ℋ.card := by
+  classical
+  have hwit : ∀ F ∈ thinRemHyp ℋ A, ∃ E ∈ ℋ, E \ A = F := by
+    intro F hF
+    have hmin := minFamily_subset _ (Finset.mem_filter.1 hF).1
+    exact Finset.mem_image.1 hmin
+  let f : Finset α → Finset α := fun F => if h : F ∈ thinRemHyp ℋ A then (hwit F h).choose else ∅
+  refine shrinking_map_card_le f ?_ ?_
+  · intro F hF
+    simpa [f, hF] using (hwit F hF).choose_spec.1
+  · intro F₁ hF₁ F₂ hF₂ heq
+    have h₁ := (hwit F₁ hF₁).choose_spec.2
+    have h₂ := (hwit F₂ hF₂).choose_spec.2
+    have hf₁ : f F₁ = (hwit F₁ hF₁).choose := dif_pos hF₁
+    have hf₂ : f F₂ = (hwit F₂ hF₂).choose := dif_pos hF₂
+    rw [← h₁, ← h₂, ← hf₁, ← hf₂, heq]
+
+/-- Lemma 2.4(1) specialization: $\Delta(\mathcal{H}_A) \le \Delta(\mathcal{H})$. -/
+theorem thinRemHyp_maxDeg_le (ℋ : Finset (Finset α)) (A : Finset α) :
+    maxDeg (thinRemHyp ℋ A) ≤ maxDeg ℋ := by
+  classical
+  have hwit : ∀ F ∈ thinRemHyp ℋ A, ∃ E ∈ ℋ, E \ A = F := by
+    intro F hF
+    have hmin := minFamily_subset _ (Finset.mem_filter.1 hF).1
+    exact Finset.mem_image.1 hmin
+  let f : Finset α → Finset α := fun F => if h : F ∈ thinRemHyp ℋ A then (hwit F h).choose else ∅
+  refine shrinking_map_maxDeg_le f ?_ ?_ ?_
+  · intro F hF
+    simpa [f, hF] using (hwit F hF).choose_spec.1
+  · intro F hF
+    have hEq : f F \ A = F := by simpa [f, hF] using (hwit F hF).choose_spec.2
+    have hsub : f F \ A ⊆ f F := Finset.sdiff_subset
+    rwa [hEq] at hsub
+  · intro F₁ hF₁ F₂ hF₂ heq
+    have h₁ := (hwit F₁ hF₁).choose_spec.2
+    have h₂ := (hwit F₂ hF₂).choose_spec.2
+    have hf₁ : f F₁ = (hwit F₁ hF₁).choose := dif_pos hF₁
+    have hf₂ : f F₂ = (hwit F₂ hF₂).choose := dif_pos hF₂
+    rw [← h₁, ← h₂, ← hf₁, ← hf₂, heq]
+
+/-- Lemma 2.4(2) (Zero-Drift Exact Thinning Inequality):
+$\mathbb{E}_{A \sim \nu_\gamma}[D(\mathcal{H}_A, \rho')] \le D(\mathcal{H}, \rho)$. -/
+theorem thin_unnorm_kl_zero_drift
+    {V : Finset α} {ℋ : Finset (Finset α)} {ρ γ : ℝ}
+    (hℋ : IsAntichainOn V ℋ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hγ0 : 0 < γ) (hγ1 : γ < 1) :
+    ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+      hcUnnormSlack (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) ≤
+    hcUnnormSlack V ℋ ρ := by
+  have hρ'0 : 0 < thinNextDensity ρ γ := thinNextDensity_pos hρ0 hρ1 hγ0 hγ1
+  have hρ'1 : thinNextDensity ρ γ < 1 := thinNextDensity_lt_one hρ0 hρ1 hγ0 hγ1
+  have h1γρ : 0 < 1 - γ * ρ := by nlinarith
+  have h1ρ' : 0 < 1 - thinNextDensity ρ γ := sub_pos.2 hρ'1
+  have hprod : 1 - ρ = (1 - γ * ρ) * (1 - thinNextDensity ρ γ) := by
+    have h1m : 1 - thinNextDensity ρ γ = (1 - ρ) / (1 - γ * ρ) := by
+      unfold thinNextDensity
+      rw [one_sub_div h1γρ.ne']
+      ring
+    rw [h1m, mul_div_cancel₀ _ h1γρ.ne']
+  have hlog_add : - Real.log (1 - thinNextDensity ρ γ) + (- Real.log (1 - γ * ρ)) =
+      - Real.log (1 - ρ) := by
+    rw [hprod, Real.log_mul h1γρ.ne' h1ρ'.ne']
+    ring
+  have hB_decomp := expectedBlocked_thin_decomp hℋ hρ0 hρ1 hγ0 hγ1
+  have hM_decomp := negLogIndep_eq_thinKL_add hℋ hρ0 hρ1 hγ0 hγ1
+  have hKL_bound := thinKL_le_neg_log_mul_expectedBlocked hℋ.1 hρ0 hρ1 hγ0 hγ1
+  set L' : ℝ := - Real.log (1 - thinNextDensity ρ γ)
+  have hLHS :
+      ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+        hcUnnormSlack (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) =
+      L' * expectedBlocked V ℋ ρ - negLogIndep V ℋ ρ + thinKL V ℋ ρ γ := by
+    have hsplit :
+        ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+          hcUnnormSlack (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) =
+        L' * (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+          expectedBlocked (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ)) -
+        (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+          negLogIndep (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ)) := by
+      unfold hcUnnormSlack
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun A _ => by dsimp [L']; ring
+    have hB' :
+        expectedBlocked V ℋ ρ =
+          (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) +
+          ∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+            expectedBlocked (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ) := by
+      rw [hB_decomp, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun A _ => by ring
+    have hB_mul :
+        L' * expectedBlocked V ℋ ρ =
+          L' * (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A * (blockedSet V ℋ A).card) +
+          L' * (∑ A ∈ indepSets V ℋ, thinLaw V ℋ ρ γ A *
+            expectedBlocked (thinRemVerts V ℋ A) (thinRemHyp ℋ A) (thinNextDensity ρ γ)) := by
+      rw [hB', mul_add]
+    linarith [hsplit, hB_mul, hM_decomp]
+  rw [hLHS]
+  unfold hcUnnormSlack
+  have hB_eq : (- Real.log (1 - ρ)) * expectedBlocked V ℋ ρ =
+      L' * expectedBlocked V ℋ ρ + (- Real.log (1 - γ * ρ)) * expectedBlocked V ℋ ρ := by
+    rw [← hlog_add]; ring
+  linarith [hKL_bound, hB_eq]
+
 end GammaThinning
 
 end OneDensityUniversality
