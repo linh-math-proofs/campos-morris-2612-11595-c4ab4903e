@@ -2,6 +2,7 @@
 
 This guide is for human readers auditing the formalization on GitHub without installing Lean. The accompanying mathematical exposition is in [`RESEARCH_NOTE.pdf`](RESEARCH_NOTE.pdf).
 
+- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=1)
 - **Permanent archive (Zenodo Concept DOI):** [https://doi.org/10.5281/zenodo.25362255](https://doi.org/10.5281/zenodo.25362255)
 - **Source problem:** [arXiv:2612.11595](https://arxiv.org/abs/2612.11595)
 - **Pinned toolchain:** `leanprover/lean4:v4.36.0`, Mathlib `fc4f59e577fe`
@@ -242,6 +243,7 @@ Total Lean source: **17 modules** (**20,152 lines**).
 
 - **Static forbidden-token scan:** `files=17 violations=0` (strips Lean comments and string literals, then rejects `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, `csimp`, `skipKernelTC`, `Lean.Elab`, `Lean.Meta`, `IO.`, and `unsafeCast`; `Challenge.lean` target stubs exempt from `sorry` only).
 - **Kernel & Comparator replay:** Verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` against `comparator.json`.
+- **Palomar Registry:** Independently verified and registered as [`PALOMAR-2026-12-20-000168`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=1).
 - **CI mechanical preflight:** [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar's independent verification workflow on pushes to `main`.
 - **Pinned Lake packages (`lake-manifest.json`):** `mathlib` (`fc4f59e577`), `plausible` (`054b228ce0`), `LeanSearchClient` (`4fb58e749e`), `importGraph` (`8370c640af`), `proofwidgets` (`2f0f3520da`), `aesop` (`66ff77cf0c`), `Qq` (`ff055a2fcc`), `batteries` (`b4b25a3886`), `Cli` (`50810f72af`)
 
