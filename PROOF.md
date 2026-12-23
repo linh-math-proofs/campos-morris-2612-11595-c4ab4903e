@@ -4,7 +4,7 @@
 - **Repository:** <https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e>
 - **Source problem:** arXiv:2612.11595
 - **Zenodo DOI:** <https://doi.org/10.5281/zenodo.25362255>
-- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=1)
+- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2)
 - **Canonical files:** [`RESEARCH_NOTE.pdf`](RESEARCH_NOTE.pdf) · [`RESEARCH_NOTE.tex`](RESEARCH_NOTE.tex) · [`CITATION.cff`](CITATION.cff)
 
 ---

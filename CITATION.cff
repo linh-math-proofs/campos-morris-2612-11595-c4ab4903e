@@ -10,14 +10,14 @@ authors:
 abstract: "We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of the minimal antichain F₀ := Min(F), parameterized by maximum component size N_cc, rank r₀, degree Δ₀, and local-degree scale X_cc. Setting K_*(F₀) to the minimum of 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc, with minimum q-cover weight τ_q(F), whenever p ≥ K_*(F₀) q or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), with sharp asymptotic prefactor 1 - ε. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p), gives sharp bounded-degree and bipartite spanning thresholds, and yields spread large deviations and δ-floor-free linear-in-K_* hypergraph containers."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e"
-date-released: "2026-12-20"
+date-released: "2026-12-23"
 doi: "10.5281/zenodo.25362255"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25362255"
     description: "Zenodo Concept DOI (always resolves to the latest version)"
   - type: url
-    value: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=1"
+    value: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2"
     description: "Palomar Registry of Lean-verified mathematics (PALOMAR-2026-12-20-000168)"
 keywords:
   - "mathematics"
