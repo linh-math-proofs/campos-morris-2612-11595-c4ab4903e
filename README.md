@@ -1,12 +1,12 @@
 # A δ-Free Cover-Probability Inequality and Spanning 1-Density Universality in Random Graphs
 
-[![Palomar Verified (PALOMAR-2026-12-20-000168)](https://img.shields.io/badge/Palomar-Verified-2ea44f)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2) [![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml)
+[![Palomar Verified (PALOMAR-2026-12-20-000168)](https://img.shields.io/badge/Palomar-Verified-2ea44f)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3) [![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/campos-morris-2612-11595-c4ab4903e/actions/workflows/palomar-preflight.yml)
 
 **Author:** Linh V. H. Le (ORCID: [0009-0009-4743-5806](https://orcid.org/0009-0009-4743-5806))  
-**Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2)  
+**Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3)  
 **Zenodo Archive (Concept DOI):** [https://doi.org/10.5281/zenodo.25362255](https://doi.org/10.5281/zenodo.25362255)  
 **Source Problem:** [arXiv:2612.11595](https://arxiv.org/abs/2612.11595)  
-**Read:** [Overview](OVERVIEW.pdf) · [Research Note](RESEARCH_NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md) · [Palomar Registry](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2)
+**Read:** [Overview](OVERVIEW.pdf) · [Research Note](RESEARCH_NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md) · [Palomar Registry](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3)
 
 ## Quick Idea (Overview)
 
@@ -16,13 +16,14 @@
 
 We prove a self-contained, δ-free hypergraph cover-probability inequality localized to the 2-section connected components of the minimal antichain F₀ := Min(F), parameterized by maximum component size N_cc, rank r₀, degree Δ₀, and local-degree scale X_cc. Setting K_*(F₀) to the minimum of 5 r₀, 6,500 (ln N_cc) ln(e r₀), 1,800 Δ₀ ln(e r₀ Δ₀), and 20,000 X_cc, with minimum q-cover weight τ_q(F), whenever p ≥ K_*(F₀) q or min(p, 1/(2Δ₀)) ≥ 900 ln(e r₀ Δ₀) q, the p-random subset V_p ⊆ V₀ avoids F with probability at most (1 - p)^(2 τ_q(F) / (3q)), improving to the sharp asymptotic prefactor 1 - ε under a stronger ε-dependent threshold multiplier. A filtration-free finite-tree recursion tracks zero-drift hard-core slack via γ-thinning, cliff switching, and Harris thinning. Combined with lemmas of Campos, Morris, Morris, and Riordan, this resolves their spanning 1-density universality conjecture in G(n, p), gives sharp bounded-degree and bipartite spanning thresholds, and yields spread large deviations and δ-floor-free linear-in-K_* hypergraph containers.
 
+- **Conditional.** `OneDensityUniversality.main_target` takes one explicit `Prop` hypothesis ([`CMMRCoverWeightLowerBound`](Challenge.lean#L102)) defined in [`Challenge.lean`](Challenge.lean), assumed rather than proved (see [Trust base](#trust-base)).
 - **Axioms.** Every verified theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
 - **Versions.** Lean `v4.36.0` (`leanprover/lean4:v4.36.0`) and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - **Size.** 17 Lean modules (20,152 lines total), including the 142-line standalone specification [`Challenge.lean`](Challenge.lean).
 
 ## What is proved
 
-The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (142 lines, SHA-256 `d621cafacde9fd16…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks everything else.
+The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (142 lines, SHA-256 `d621cafacde9fd16…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks the proof modules. The checked theorem is an implication: `OneDensityUniversality.main_target` takes the explicit hypothesis [`CMMRCoverWeightLowerBound`](Challenge.lean#L102) as a `Prop` argument, and Lean's kernel checks only that it implies the conclusion. Reading it as an unconditional result additionally requires establishing, as a mathematical obligation outside Lean, that this exact Lean formulation is true (for example, that it follows from the cited published theorem it restates); Lean, Comparator, and the anti-cheating scan do not check this.
 
 | declaration | role | module |
 |---|---|---|
@@ -78,7 +79,7 @@ See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module 
 
 | check | result |
 |---|---|
-| Palomar Registry | VERIFIED — independently re-checked and registered as [`PALOMAR-2026-12-20-000168`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2). |
+| Palomar Registry | VERIFIED — independently re-checked and registered as [`PALOMAR-2026-12-20-000168`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3). |
 | Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `propext`, `Quot.sound`, `Classical.choice`). |
 | Static anti-cheating scan | PASS (`files=17 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
 | Frozen specification digests | `Challenge.lean` `d621cafacde9fd16…`, `Defs.lean` `9f4a36ba26ac485f…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
@@ -120,9 +121,12 @@ lake comparator --paranoid   # independent kernel & spec-equivalence check (Linu
 You trust:
 - the Lean `v4.36.0` kernel;
 - Mathlib (`fc4f59e577fe`) and its pinned dependencies in `lake-manifest.json`;
-- [`Challenge.lean`](Challenge.lean) (or the top-level theorem statements) and the Mathlib definitions it uses.
+- [`Challenge.lean`](Challenge.lean) (or the top-level theorem statements) and the Mathlib definitions it uses;
+- for an unconditional reading only: the truth of the explicit hypothesis [`CMMRCoverWeightLowerBound`](Challenge.lean#L102) as formulated in [`Challenge.lean`](Challenge.lean).
 
 All proof modules are compiled from source and checked by Lean's kernel.
+
+**Conditional result.** The checked theorem is an implication: `OneDensityUniversality.main_target` takes the explicit hypothesis [`CMMRCoverWeightLowerBound`](Challenge.lean#L102) as a `Prop` argument, and Lean's kernel checks only that it implies the conclusion. Reading it as an unconditional result additionally requires establishing, as a mathematical obligation outside Lean, that this exact Lean formulation is true (for example, that it follows from the cited published theorem it restates); Lean, Comparator, and the anti-cheating scan do not check this.
 
 ## Notes
 

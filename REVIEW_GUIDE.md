@@ -2,14 +2,14 @@
 
 This guide is for human readers auditing the formalization on GitHub without installing Lean. The accompanying mathematical exposition is in [`RESEARCH_NOTE.pdf`](RESEARCH_NOTE.pdf).
 
-- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2)
+- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-20-000168](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3)
 - **Permanent archive (Zenodo Concept DOI):** [https://doi.org/10.5281/zenodo.25362255](https://doi.org/10.5281/zenodo.25362255)
 - **Source problem:** [arXiv:2612.11595](https://arxiv.org/abs/2612.11595)
 - **Pinned toolchain:** `leanprover/lean4:v4.36.0`, Mathlib `fc4f59e577fe`
 
 ## 1. The trusted specification
 
-A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixes what is proved. It imports only Mathlib submodules and contains the definitions, sanity anchors, and target theorem statement(s). **This is the only Lean file whose mathematical meaning a human reviewer needs to check; Lean's kernel and Comparator check everything else.**
+A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixes what is proved. It imports only Mathlib submodules and contains the definitions, sanity anchors, and target theorem statement(s). **This is the only Lean file whose mathematical meaning a human reviewer needs to check; Lean's kernel and Comparator check the proof modules.** The checked theorem is an implication: `OneDensityUniversality.main_target` takes the explicit hypothesis [`CMMRCoverWeightLowerBound`](Challenge.lean#L102) as a `Prop` argument, and Lean's kernel checks only that it implies the conclusion. Reading it as an unconditional result additionally requires establishing, as a mathematical obligation outside Lean, that this exact Lean formulation is true (for example, that it follows from the cited published theorem it restates); Lean, Comparator, and the anti-cheating scan do not check this.
 
 | file | lines | SHA-256 |
 |---|---:|---|
@@ -20,6 +20,7 @@ A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixe
 **Comparator verification contract (`comparator.json`):**
 
 - **Target theorem(s):** `OneDensityUniversality.main_target`
+- **Explicit hypotheses (assumed, not proved):** [`CMMRCoverWeightLowerBound`](Challenge.lean#L102)
 - **Permitted axioms:** `propext, Quot.sound, Classical.choice`
 
 ### Verbatim `Challenge.lean`
@@ -243,7 +244,7 @@ Total Lean source: **17 modules** (**20,152 lines**).
 
 - **Static forbidden-token scan:** `files=17 violations=0` (strips Lean comments and string literals, then rejects `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, `csimp`, `skipKernelTC`, `Lean.Elab`, `Lean.Meta`, `IO.`, and `unsafeCast`; `Challenge.lean` target stubs exempt from `sorry` only).
 - **Kernel & Comparator replay:** Verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` against `comparator.json`.
-- **Palomar Registry:** Independently verified and registered as [`PALOMAR-2026-12-20-000168`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=2).
+- **Palomar Registry:** Independently verified and registered as [`PALOMAR-2026-12-20-000168`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000168&version=3).
 - **CI mechanical preflight:** [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar's independent verification workflow on pushes to `main`.
 - **Pinned Lake packages (`lake-manifest.json`):** `mathlib` (`fc4f59e577`), `plausible` (`054b228ce0`), `LeanSearchClient` (`4fb58e749e`), `importGraph` (`8370c640af`), `proofwidgets` (`2f0f3520da`), `aesop` (`66ff77cf0c`), `Qq` (`ff055a2fcc`), `batteries` (`b4b25a3886`), `Cli` (`50810f72af`)
 
@@ -253,6 +254,7 @@ Total Lean source: **17 modules** (**20,152 lines**).
 - The Lean `v4.36.0` kernel.
 - Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` and its dependencies pinned in `lake-manifest.json`.
 - [`Challenge.lean`](Challenge.lean) and the Mathlib definitions it references.
+- For an unconditional reading only: the truth of the explicit hypothesis [`CMMRCoverWeightLowerBound`](Challenge.lean#L102) as formulated in [`Challenge.lean`](Challenge.lean).
 
 **Not trusted:** All proof modules (`Solution.lean` and helper modules) are compiled from source and checked by Lean's kernel.
 
